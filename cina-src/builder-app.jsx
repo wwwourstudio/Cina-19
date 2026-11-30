@@ -51,6 +51,12 @@ function StudioBuilder({ creatorId }) {
   const [showMobileOutline, setShowMobileOutline] = usbAp(false);
   const [showMobileInspector, setShowMobileInspector] = usbAp(false);
 
+  // Mark body so corner AI Orb sits clear of Right Inspector swatches
+  uebAp(() => {
+    document.body.dataset.builderRoute = "1";
+    return () => { delete document.body.dataset.builderRoute; };
+  }, []);
+
   // Responsive viewport listener
   const [uiW, setUiW] = usbAp(typeof window !== "undefined" ? window.innerWidth : 1400);
   uebAp(() => {
@@ -309,15 +315,54 @@ function StudioBuilder({ creatorId }) {
     const capped = specs.length > lim.maxSections;
     if (capped) specs = specs.slice(0, lim.maxSections);
     const sections = specs.map(materializeSpec);
-    setActiveSections(sections);
+    if (tpl.themePatch) {
+      setPage(p => wbSyncActiveSections({ ...p, theme: { ...(p.theme || {}), ...tpl.themePatch } }, sections));
+    } else {
+      setActiveSections(sections);
+    }
     setInsertOpen(false);
     setSelectedId(null);
     if (window.toast) {
       window.toast(capped
         ? { title: "PLAN LIMIT", text: `"${tpl.name}" trimmed to ${lim.maxSections} sections on Free tier.`, kind: "warn" }
-        : { title: "LAYOUT APPLIED", text: `"${tpl.name}" applied to ${activePage.title} · Theme preserved.`, kind: "good" });
+        : { title: "TEMPLATE APPLIED", text: `"${tpl.name}" applied to ${activePage.title}.`, kind: "good" });
     }
   };
+
+  // Apply AI Site Architect plans generated from either CinaConciergeWidget orb chat or CinaAssistV2
+  const applyAiSitePlan = (plan) => {
+    if (!plan || typeof plan !== "object") return;
+    setPage(p => {
+      let next = { ...p };
+      if (plan.studioName) next.studioName = plan.studioName;
+      if (plan.theme) next.theme = { ...(next.theme || {}), ...plan.theme };
+      if (plan.header) next.header = { ...(next.header || {}), ...plan.header };
+      if (plan.footer) next.footer = { ...(next.footer || {}), ...plan.footer };
+      if (plan.defaultAnimation) next.defaultAnimation = plan.defaultAnimation;
+      if (Array.isArray(plan.sections) && plan.sections.length > 0) {
+        const built = plan.sections.map(s => materializeSpec({
+          type: s.type || "hero",
+          title: s.title,
+          inMenu: s.inMenu !== undefined ? !!s.inMenu : undefined,
+          width: s.width,
+          pad: s.pad,
+          animate: s.animate || plan.defaultAnimation || "fade-up",
+          props: s.props || {},
+        }));
+        next = wbSyncActiveSections(next, built);
+      }
+      return wbNormalizeSite(next, creator);
+    });
+    setSelectedId(null);
+  };
+
+  uebAp(() => {
+    const onAiApply = (ev) => {
+      if (ev && ev.detail) applyAiSitePlan(ev.detail);
+    };
+    window.addEventListener("cina:ai-apply-site", onAiApply);
+    return () => window.removeEventListener("cina:ai-apply-site", onAiApply);
+  }, []);
 
   const saveSectionAsTemplate = (id) => {
     const sec = activeSections.find(s => s.id === id);
@@ -568,8 +613,8 @@ function StudioBuilder({ creatorId }) {
         display: "flex", flexDirection: "column", alignItems: "center", padding: "10px 4px", gap: 6,
       }}>
         <button
-          onClick={() => { if (window.navigate) window.navigate("/"); else window.location.hash = "#/"; }}
-          title="Back to Cina Cinema"
+          onClick={() => { window.location.href = "Cina.html#site"; }}
+          title="Back to Studio Site Builder Hub"
           style={{
             width: 42, height: 34, marginBottom: 4, borderRadius: 2, background: "transparent",
             border: "1px solid var(--c-line)", color: "var(--c-ink-3)", cursor: "pointer",
@@ -956,7 +1001,7 @@ function StudioBuilder({ creatorId }) {
             <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
               <div>
                 <div className="t-mono" style={{ fontSize: 10, color: "var(--c-amber)", letterSpacing: ".14em", marginBottom: 8 }}>CURATED PALETTES</div>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 6 }}>
                   {(window.WB_GLOBAL_PALETTES || []).map(p => {
                     const on = String(page.theme?.bg).toLowerCase() === p.bg.toLowerCase() && String(page.theme?.accent).toLowerCase() === p.accent.toLowerCase();
                     return (
@@ -965,10 +1010,10 @@ function StudioBuilder({ creatorId }) {
                         onClick={() => updateTheme({ bg: p.bg, ink: p.ink, accent: p.accent })}
                         style={{
                           padding: 8, textAlign: "left", background: p.bg, color: p.ink, borderRadius: 2, cursor: "pointer",
-                          border: `1.5px solid ${on ? p.accent : "var(--c-line-2)"}`,
+                          border: `1.5px solid ${on ? p.accent : "var(--c-line-2)"}`, minWidth: 0, overflow: "hidden",
                         }}
                       >
-                        <div className="t-mono" style={{ fontSize: 10, fontWeight: 700, letterSpacing: ".08em" }}>{p.name}</div>
+                        <div className="t-mono" style={{ fontSize: 10, fontWeight: 700, letterSpacing: ".06em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{p.name}</div>
                         <div style={{ display: "flex", gap: 4, marginTop: 6 }}>
                           <span style={{ width: 12, height: 12, borderRadius: 1, background: p.bg, border: "1px solid rgba(128,128,128,.4)" }}/>
                           <span style={{ width: 12, height: 12, borderRadius: 1, background: p.ink }}/>
@@ -982,7 +1027,7 @@ function StudioBuilder({ creatorId }) {
 
               <div>
                 <div className="t-mono" style={{ fontSize: 10, color: "var(--c-amber)", letterSpacing: ".14em", marginBottom: 8 }}>TYPOGRAPHIC PAIRINGS</div>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 6 }}>
                   {(WB_FONT_PAIRINGS || []).map(pr => {
                     const active = page.theme?.headlineFont === pr.headline && page.theme?.bodyFont === pr.body;
                     return (
@@ -992,11 +1037,11 @@ function StudioBuilder({ creatorId }) {
                         style={{
                           padding: 8, textAlign: "left", background: active ? "rgba(var(--accent-rgb),.1)" : "var(--c-bg)",
                           border: `1px solid ${active ? "var(--c-amber)" : "var(--c-line)"}`,
-                          borderRadius: 2, cursor: "pointer", color: "var(--c-ink)",
+                          borderRadius: 2, cursor: "pointer", color: "var(--c-ink)", minWidth: 0, overflow: "hidden",
                         }}
                       >
                         <div style={{ fontFamily: wbFont(pr.headline), fontStyle: "italic", fontSize: 17 }}>Ag</div>
-                        <div className="t-mono" style={{ fontSize: 9.5, color: active ? "var(--c-amber)" : "var(--c-ink-4)", marginTop: 3 }}>{pr.name.toUpperCase()}</div>
+                        <div className="t-mono" style={{ fontSize: 9.5, color: active ? "var(--c-amber)" : "var(--c-ink-4)", marginTop: 3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{pr.name.toUpperCase()}</div>
                       </button>
                     );
                   })}
@@ -1142,125 +1187,143 @@ function StudioBuilder({ creatorId }) {
 
   const wrapLeft = (kids) => compactUI
     ? (showMobileOutline ? <CinaSheet side="left" title="Workspace" onClose={() => setShowMobileOutline(false)} width={phoneUI ? 360 : 350} bodyStyle={{ padding: 0, display: "flex", flexDirection: "column", overflow: "hidden" }}>{kids}</CinaSheet> : null)
-    : <aside style={{ borderRight: "1px solid var(--c-line)", display: "flex", flexDirection: "column", background: "var(--c-panel)", overflow: "hidden" }}>{kids}</aside>;
+    : <aside style={{ borderRight: "1px solid var(--c-line)", display: "flex", flexDirection: "column", background: "var(--c-panel)", overflow: "hidden", minWidth: 0, minHeight: 0, height: "100%" }}>{kids}</aside>;
 
   const wrapRight = (kids) => compactUI
     ? (showMobileInspector ? <CinaSheet title={selected ? "Section Inspector" : "Design System"} onClose={() => setShowMobileInspector(false)} width={phoneUI ? 400 : 380} bodyStyle={{ padding: 0 }}>{kids}</CinaSheet> : null)
-    : <aside style={{ borderLeft: "1px solid var(--c-line)", overflowY: "auto", overflowX: "hidden", minHeight: 0, height: "100vh", background: "var(--c-panel)" }}>{kids}</aside>;
+    : <aside style={{ borderLeft: "1px solid var(--c-line)", overflowY: "auto", overflowX: "hidden", minWidth: 0, minHeight: 0, height: "100%", background: "var(--c-panel)" }}>{kids}</aside>;
 
   return (
     <div style={{
       height: "100vh",
+      width: "100%",
       display: "grid",
-      gridTemplateColumns: compactUI ? "1fr" : "336px 1fr 324px",
-      gridTemplateRows: "100vh",
+      gridTemplateRows: "52px minmax(0, 1fr)",
+      gridTemplateColumns: "minmax(0, 1fr)",
       background: "var(--c-bg)",
       color: "var(--c-ink)",
       overflow: "hidden",
     }}>
-      {/* LEFT DOCKED RAIL */}
-      {wrapLeft(leftWorkspaceContent)}
+      {/* FULL-WIDTH ARCHITECTURAL TOOLBAR (Never clipped by Side Rails) */}
+      <BuilderToolbar
+        page={page}
+        activePage={activePage}
+        onSwitchPage={switchPage}
+        onOpenPageSeo={() => { setSelectedId(null); setRightDesignTab("seo"); if (compactUI) setShowMobileInspector(true); }}
+        editMode={editMode}
+        setEditMode={setEditMode}
+        previewMode={previewMode}
+        setPreviewMode={setPreviewMode}
+        dirty={dirty}
+        publish={publish}
+        viewLive={viewLive}
+        undo={undo}
+        redo={redo}
+        canUndo={history.current.past.length > 0}
+        canRedo={history.current.future.length > 0}
+        openVersions={() => setVersionsOpen(true)}
+        compactUI={compactUI}
+        onSections={() => { setShowMobileOutline(true); setShowMobileInspector(false); }}
+        onDesign={() => { setShowMobileInspector(true); setShowMobileOutline(false); }}
+        onPlan={() => setPlanOpen(true)}
+        onOpenAi={() => window.openCinaAiChat ? window.openCinaAiChat() : setAiOpen(true)}
+        onBackToSiteHub={() => { window.location.href = "Cina.html#site"; }}
+      />
 
-      {/* CENTER EDITORIAL FLUID CANVAS */}
-      <main style={{ display: "flex", flexDirection: "column", overflow: "hidden", minWidth: 0, gridColumn: compactUI ? "1" : "auto" }}>
-        <BuilderToolbar
-          page={page}
-          activePage={activePage}
-          onSwitchPage={switchPage}
-          onOpenPageSeo={() => { setSelectedId(null); setRightDesignTab("seo"); if (compactUI) setShowMobileInspector(true); }}
-          editMode={editMode}
-          setEditMode={setEditMode}
-          previewMode={previewMode}
-          setPreviewMode={setPreviewMode}
-          dirty={dirty}
-          publish={publish}
-          viewLive={viewLive}
-          undo={undo}
-          redo={redo}
-          canUndo={history.current.past.length > 0}
-          canRedo={history.current.future.length > 0}
-          openVersions={() => setVersionsOpen(true)}
-          compactUI={compactUI}
-          onSections={() => { setShowMobileOutline(true); setShowMobileInspector(false); }}
-          onDesign={() => { setShowMobileInspector(true); setShowMobileOutline(false); }}
-          onPlan={() => setPlanOpen(true)}
-        />
+      {/* PERCENTAGE-RESPONSIVE 3-COLUMN STUDIO WORKSPACE */}
+      <div style={{
+        display: "grid",
+        gridTemplateColumns: compactUI
+          ? "minmax(0, 1fr)"
+          : "clamp(264px, 21.5%, 336px) minmax(0, 1fr) clamp(288px, 23%, 356px)",
+        gridTemplateRows: "minmax(0, 1fr)",
+        width: "100%",
+        height: "100%",
+        minHeight: 0,
+        minWidth: 0,
+        overflow: "hidden",
+      }}>
+        {/* LEFT DOCKED RAIL */}
+        {wrapLeft(leftWorkspaceContent)}
 
-        <div
-          data-builder-canvas="true"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setSelectedId(null);
-          }}
-          style={{
-            flex: 1,
-            overflowY: "auto",
-            background: "#060608",
-            padding: previewMode === "desktop" ? 0 : 28,
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "flex-start",
-          }}
-        >
-          <PreviewCanvasV2
-            page={page}
-            activePage={activePage}
-            mode={previewMode}
-            editMode={editMode}
-            selectedId={selectedId}
-            onSelect={(id) => {
-              setSelectedId(id);
-              if (compactUI && id) { setShowMobileOutline(false); setShowMobileInspector(true); }
+        {/* CENTER EDITORIAL FLUID CANVAS */}
+        <main style={{ display: "flex", flexDirection: "column", overflow: "hidden", minWidth: 0, minHeight: 0, height: "100%" }}>
+          <div
+            data-builder-canvas="true"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setSelectedId(null);
             }}
-            onInsertAfter={(id) => {
-              setInsertAfter(id);
-              setInsertTab("blocks");
-              setInsertOpen(true);
+            style={{
+              flex: 1,
+              overflowY: "auto",
+              background: "#060608",
+              padding: previewMode === "desktop" ? 0 : "24px 20px 80px",
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "flex-start",
             }}
-            onDropPaletteAt={insertSectionAt}
-            onUpdateSectionProps={updateSection}
-            onSwitchPage={switchPage}
-            onMove={moveSection}
-            onRemove={removeSection}
-            onDuplicate={duplicateSection}
-            draggingId={draggingId}
-            dropTarget={dropTarget}
-            onDragStartSec={onDragStart}
-            onDragOverSec={onDragOverItem}
-            onDropSec={commitDrop}
-            onDragEndSec={onDragEnd}
-          />
-        </div>
-      </main>
-
-      {/* RIGHT DOCKED INSPECTOR */}
-      {wrapRight(
-        selected
-          ? React.createElement(window.SectionInspectorV3 || SectionInspectorV2, {
-              section: selected,
-              previewMode,
-              onChange: (p) => updateSection(selected.id, p),
-              onChangeMeta: (p) => updateSectionMeta(selected.id, p),
-              onMove: (d) => moveSection(selected.id, d),
-              onDuplicate: () => duplicateSection(selected.id),
-              onSaveTemplate: () => saveSectionAsTemplate(selected.id),
-              onBackToDesign: () => setSelectedId(null),
-              onOpenStoreCatalog: () => { setLeftTab("store"); if (compactUI) { setShowMobileInspector(false); setShowMobileOutline(true); } },
-              onRemove: () => removeSection(selected.id),
-            })
-          : <ThemeInspectorV2
+          >
+            <PreviewCanvasV2
               page={page}
               activePage={activePage}
-              activeTab={rightDesignTab}
-              onTabChange={setRightDesignTab}
-              onUpdate={updatePage}
-              onTheme={updateTheme}
-              onHeader={updateHeader}
-              onFooter={updateFooter}
-              onUpdatePageMeta={updatePageMeta}
-              previewMode={previewMode}
-              onOpenLogoStudio={() => setLogoStudioOpen(true)}
+              mode={previewMode}
+              editMode={editMode}
+              selectedId={selectedId}
+              onSelect={(id) => {
+                setSelectedId(id);
+                if (compactUI && id) { setShowMobileOutline(false); setShowMobileInspector(true); }
+              }}
+              onInsertAfter={(id) => {
+                setInsertAfter(id);
+                setInsertTab("blocks");
+                setInsertOpen(true);
+              }}
+              onDropPaletteAt={insertSectionAt}
+              onUpdateSectionProps={updateSection}
+              onSwitchPage={switchPage}
+              onMove={moveSection}
+              onRemove={removeSection}
+              onDuplicate={duplicateSection}
+              draggingId={draggingId}
+              dropTarget={dropTarget}
+              onDragStartSec={onDragStart}
+              onDragOverSec={onDragOverItem}
+              onDropSec={commitDrop}
+              onDragEndSec={onDragEnd}
             />
-      )}
+          </div>
+        </main>
+
+        {/* RIGHT DOCKED INSPECTOR */}
+        {wrapRight(
+          selected
+            ? React.createElement(window.SectionInspectorV3 || SectionInspectorV2, {
+                section: selected,
+                previewMode,
+                onChange: (p) => updateSection(selected.id, p),
+                onChangeMeta: (p) => updateSectionMeta(selected.id, p),
+                onMove: (d) => moveSection(selected.id, d),
+                onDuplicate: () => duplicateSection(selected.id),
+                onSaveTemplate: () => saveSectionAsTemplate(selected.id),
+                onBackToDesign: () => setSelectedId(null),
+                onOpenStoreCatalog: () => { setLeftTab("store"); if (compactUI) { setShowMobileInspector(false); setShowMobileOutline(true); } },
+                onRemove: () => removeSection(selected.id),
+              })
+            : <ThemeInspectorV2
+                page={page}
+                activePage={activePage}
+                activeTab={rightDesignTab}
+                onTabChange={setRightDesignTab}
+                onUpdate={updatePage}
+                onTheme={updateTheme}
+                onHeader={updateHeader}
+                onFooter={updateFooter}
+                onUpdatePageMeta={updatePageMeta}
+                previewMode={previewMode}
+                onOpenLogoStudio={() => setLogoStudioOpen(true)}
+              />
+        )}
+      </div>
 
       {/* Optional Sheets & Modals */}
       {planOpen && <BuilderPlanSheet page={page} onClose={() => setPlanOpen(false)} onPick={(id) => { updatePage({ tier: id, _upsell: null }); setPlanOpen(false); }}/>}
@@ -1311,8 +1374,8 @@ function StudioBuilder({ creatorId }) {
         <CinaAssistV2
           page={page}
           onClose={() => setAiOpen(false)}
-          onApply={(updates) => {
-            setPage(p => wbNormalizeSite({ ...p, ...updates }, creator));
+          onApply={(plan) => {
+            applyAiSitePlan(plan);
             setAiOpen(false);
           }}
         />

@@ -16301,48 +16301,97 @@ const WB_ACCENT_SWATCHES = [
   ...CINA_TOKENS.SITE.swatches.accent
 ];
 const WB_GLOBAL_PALETTES = [
-  { id: "darkroom", name: "Darkroom", bg: "#0A0A0C", panel: "#141418", ink: "#F3EFEA", accent: "#E48D3C", mood: "Matte obsidian & warm amber" },
+  { id: "darkroom", name: "Darkroom", bg: "#0A0A0C", panel: "#141418", ink: "#F3EFEA", accent: "#E48D3C", mood: "Obsidian & warm amber" },
   { id: "criterion", name: "Criterion", bg: "#101214", panel: "#181C20", ink: "#F4F5F7", accent: "#D9B46F", mood: "Archival slate & champagne" },
-  { id: "paper", name: "Gallery Paper", bg: "#F6F3EE", panel: "#EDE8DF", ink: "#171614", accent: "#B8472A", mood: "Warm alabaster & vermilion" },
-  { id: "silver", name: "Silver Gelatin", bg: "#0E0E10", panel: "#17171B", ink: "#EDEDEF", accent: "#C4C9D4", mood: "Pure editorial monochrome" },
+  { id: "paper", name: "Gallery Paper", bg: "#F6F3EE", panel: "#EDE8DF", ink: "#171614", accent: "#B8472A", mood: "Alabaster & vermilion" },
+  { id: "silver", name: "Silver Gelatin", bg: "#0E0E10", panel: "#17171B", ink: "#EDEDEF", accent: "#C4C9D4", mood: "Pure monochrome" },
   { id: "oxblood", name: "Oxblood Print", bg: "#12090B", panel: "#1D1013", ink: "#F5EAEB", accent: "#DF6A5E", mood: "Safelight noir & crimson" },
-  { id: "sage", name: "Atelier Moss", bg: "#0D1210", panel: "#151D1A", ink: "#EDF2EE", accent: "#8BC198", mood: "Mineral green & bone" }
+  { id: "sage", name: "Atelier Moss", bg: "#0D1210", panel: "#151D1A", ink: "#EDF2EE", accent: "#8BC198", mood: "Mineral green & bone" },
+  { id: "cobalt", name: "Midnight Cobalt", bg: "#080C18", panel: "#10172B", ink: "#EEF2FA", accent: "#6CA0F6", mood: "Deep marine & sapphire" },
+  { id: "bone", name: "Warm Newsprint", bg: "#EFECE6", panel: "#E4DFD6", ink: "#191816", accent: "#2B5948", mood: "Broadsheet & forest green" },
+  { id: "emerald", name: "Celluloid Acid", bg: "#070D0A", panel: "#0E1812", ink: "#ECFFF3", accent: "#3ED598", mood: "Nocturne emerald & mint" },
+  { id: "plum", name: "Velvet Giallo", bg: "#110B14", panel: "#1C1321", ink: "#F6EEF9", accent: "#E06C9F", mood: "Technicolor plum & rose" }
 ];
 const WB_FONTS = {
-  display: { label: "Fraunces \xB7 italic", css: "var(--f-display)", free: true },
-  sans: { label: "Geist sans", css: "var(--f-sans)", free: true },
-  mono: { label: "JetBrains mono", css: "var(--f-mono)", free: true },
-  playfair: { label: "Playfair Display", css: "'Playfair Display', Georgia, serif", gf: "Playfair+Display:ital,wght@0,400..900;1,400..900", free: true },
-  dmserif: { label: "DM Serif Display", css: "'DM Serif Display', Georgia, serif", gf: "DM+Serif+Display:ital@0;1", free: true },
-  cormorant: { label: "Cormorant Garamond", css: "'Cormorant Garamond', Georgia, serif", gf: "Cormorant+Garamond:ital,wght@0,400..700;1,400..700", free: true },
-  spectral: { label: "Spectral", css: "'Spectral', Georgia, serif", gf: "Spectral:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600", free: true },
-  crimson: { label: "Crimson Pro", css: "'Crimson Pro', Georgia, serif", gf: "Crimson+Pro:ital,wght@0,300..700;1,300..700", free: true },
-  grotesk: { label: "Space Grotesk", css: "'Space Grotesk', 'Geist', sans-serif", gf: "Space+Grotesk:wght@300..700", free: true },
-  archivo: { label: "Archivo", css: "'Archivo', 'Geist', sans-serif", gf: "Archivo:ital,wght@0,300..800;1,300..800", free: true },
-  worksans: { label: "Work Sans", css: "'Work Sans', 'Geist', sans-serif", gf: "Work+Sans:ital,wght@0,300..700;1,300..700", free: true }
+  // Core studio primitives
+  display: { label: "Fraunces \xB7 Serif", cat: "Serif", css: "var(--f-display)", gf: "Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900", free: true },
+  sans: { label: "Geist \xB7 Sans", cat: "Sans", css: "var(--f-sans)", gf: "", free: true },
+  mono: { label: "JetBrains Mono", cat: "Mono", css: "var(--f-mono)", gf: "JetBrains+Mono:wght@400;500;700", free: true },
+  // Editorial & Awwwards Display Serifs
+  playfair: { label: "Playfair Display", cat: "Serif", css: "'Playfair Display', Georgia, serif", gf: "Playfair+Display:ital,wght@0,400..900;1,400..900", free: true },
+  instrument: { label: "Instrument Serif", cat: "Serif", css: "'Instrument Serif', Georgia, serif", gf: "Instrument+Serif:ital@0;1", free: true },
+  cormorant: { label: "Cormorant Garamond", cat: "Serif", css: "'Cormorant Garamond', Georgia, serif", gf: "Cormorant+Garamond:ital,wght@0,400..700;1,400..700", free: true },
+  bodoni: { label: "Bodoni Moda", cat: "Serif", css: "'Bodoni Moda', Georgia, serif", gf: "Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900", free: true },
+  dmserif: { label: "DM Serif Display", cat: "Serif", css: "'DM Serif Display', Georgia, serif", gf: "DM+Serif+Display:ital@0;1", free: true },
+  newsreader: { label: "Newsreader", cat: "Serif", css: "'Newsreader', Georgia, serif", gf: "Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700", free: true },
+  spectral: { label: "Spectral", cat: "Serif", css: "'Spectral', Georgia, serif", gf: "Spectral:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600", free: true },
+  crimson: { label: "Crimson Pro", cat: "Serif", css: "'Crimson Pro', Georgia, serif", gf: "Crimson+Pro:ital,wght@0,300..700;1,300..700", free: true },
+  cinzel: { label: "Cinzel", cat: "Display", css: "'Cinzel', Georgia, serif", gf: "Cinzel:wght@400..800", free: true },
+  ebgaramond: { label: "EB Garamond", cat: "Serif", css: "'EB Garamond', Georgia, serif", gf: "EB+Garamond:ital,wght@0,400..800;1,400..800", free: true },
+  prata: { label: "Prata", cat: "Serif", css: "'Prata', Georgia, serif", gf: "Prata", free: true },
+  // Avant-Garde & Awwwards Display Sans
+  syne: { label: "Syne \xB7 Avant-Garde", cat: "Display", css: "'Syne', sans-serif", gf: "Syne:wght@400..800", free: true },
+  unbounded: { label: "Unbounded", cat: "Display", css: "'Unbounded', sans-serif", gf: "Unbounded:wght@300..800", free: true },
+  bricolage: { label: "Bricolage Grotesque", cat: "Display", css: "'Bricolage Grotesque', sans-serif", gf: "Bricolage+Grotesque:opsz,wght@12..96,300..800", free: true },
+  bebas: { label: "Bebas Neue", cat: "Display", css: "'Bebas Neue', sans-serif", gf: "Bebas+Neue", free: true },
+  anton: { label: "Anton", cat: "Display", css: "'Anton', sans-serif", gf: "Anton", free: true },
+  // Architectural & Modern Sans
+  grotesk: { label: "Space Grotesk", cat: "Sans", css: "'Space Grotesk', sans-serif", gf: "Space+Grotesk:wght@300..700", free: true },
+  plusjakarta: { label: "Plus Jakarta Sans", cat: "Sans", css: "'Plus Jakarta Sans', sans-serif", gf: "Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800", free: true },
+  outfit: { label: "Outfit", cat: "Sans", css: "'Outfit', sans-serif", gf: "Outfit:wght@300..800", free: true },
+  sora: { label: "Sora", cat: "Sans", css: "'Sora', sans-serif", gf: "Sora:wght@300..800", free: true },
+  archivo: { label: "Archivo", cat: "Sans", css: "'Archivo', sans-serif", gf: "Archivo:ital,wght@0,300..800;1,300..800", free: true },
+  worksans: { label: "Work Sans", cat: "Sans", css: "'Work Sans', sans-serif", gf: "Work+Sans:ital,wght@0,300..700;1,300..700", free: true },
+  inter: { label: "Inter", cat: "Sans", css: "'Inter', sans-serif", gf: "Inter:wght@300..800", free: true },
+  dmsans: { label: "DM Sans", cat: "Sans", css: "'DM Sans', sans-serif", gf: "DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700", free: true },
+  manrope: { label: "Manrope", cat: "Sans", css: "'Manrope', sans-serif", gf: "Manrope:wght@300..800", free: true },
+  // Editorial Monospace
+  spacemono: { label: "Space Mono", cat: "Mono", css: "'Space Mono', monospace", gf: "Space+Mono:ital,wght@0,400;0,700;1,400", free: true },
+  ibmmono: { label: "IBM Plex Mono", cat: "Mono", css: "'IBM Plex Mono', monospace", gf: "IBM+Plex+Mono:wght@400;500;700", free: true }
 };
 const WB_FONT_PAIRINGS = [
   { name: "Darkroom", headline: "display", body: "sans", free: true },
+  { name: "Awwwards", headline: "instrument", body: "inter", free: true },
+  { name: "Avant-Garde", headline: "syne", body: "manrope", free: true },
+  { name: "Broadsheet", headline: "bodoni", body: "newsreader", free: true },
+  { name: "Brutalist", headline: "unbounded", body: "spacemono", free: true },
   { name: "Terminal", headline: "mono", body: "sans", free: true },
-  { name: "Gallery", headline: "sans", body: "sans", free: true },
   { name: "Playbill", headline: "playfair", body: "worksans", free: true },
   { name: "Marquee", headline: "dmserif", body: "archivo", free: true },
   { name: "Festival", headline: "cormorant", body: "spectral", free: true },
-  { name: "Criterion", headline: "grotesk", body: "worksans", free: true },
-  { name: "Novella", headline: "crimson", body: "archivo", free: true }
+  { name: "Criterion", headline: "grotesk", body: "plusjakarta", free: true },
+  { name: "Novella", headline: "crimson", body: "dmsans", free: true },
+  { name: "Cinema Poster", headline: "bebas", body: "outfit", free: true }
 ];
-function wbFont(key) {
-  const f = WB_FONTS[key] || WB_FONTS.display;
-  if (f.gf && typeof document !== "undefined" && !document.getElementById("wb-font-" + key)) {
-    const l = document.createElement("link");
-    l.id = "wb-font-" + key;
-    l.rel = "stylesheet";
-    l.href = "https://fonts.googleapis.com/css2?family=" + f.gf + "&display=swap";
-    document.head.appendChild(l);
-  }
-  return f.css;
+function wbInjectGoogleFontLink(id, familyQuery) {
+  if (typeof document === "undefined" || !familyQuery) return;
+  const safeId = "wb-font-" + String(id).replace(/[^a-zA-Z0-9_-]/g, "_");
+  if (document.getElementById(safeId)) return;
+  const l = document.createElement("link");
+  l.id = safeId;
+  l.rel = "stylesheet";
+  l.href = "https://fonts.googleapis.com/css2?family=" + familyQuery + "&display=swap";
+  document.head.appendChild(l);
 }
-if (typeof window !== "undefined") Object.assign(window, { WB_FONTS, wbFont });
+function wbFont(keyOrFamily) {
+  const raw = String(keyOrFamily || "display").trim();
+  if (WB_FONTS[raw]) {
+    const f = WB_FONTS[raw];
+    if (f.gf) wbInjectGoogleFontLink(raw, f.gf);
+    return f.css;
+  }
+  const byLabel = Object.entries(WB_FONTS).find(([, f]) => f.label.toLowerCase() === raw.toLowerCase());
+  if (byLabel) {
+    if (byLabel[1].gf) wbInjectGoogleFontLink(byLabel[0], byLabel[1].gf);
+    return byLabel[1].css;
+  }
+  const cleanName = raw.replace(/['"]/g, "").trim();
+  if (!cleanName || cleanName === "inherit") return WB_FONTS.display.css;
+  const query = encodeURIComponent(cleanName).replace(/%20/g, "+") + ":ital,wght@0,400;0,600;0,700;1,400";
+  wbInjectGoogleFontLink("gf-" + cleanName.toLowerCase(), query);
+  return `'${cleanName}', Georgia, sans-serif`;
+}
+if (typeof window !== "undefined") Object.assign(window, { WB_FONTS, WB_FONT_PAIRINGS, WB_GLOBAL_PALETTES, wbFont });
 function wbBtnCss(t, accent, variant = "primary") {
   const rad = t && t.btnRadius != null ? Number(t.btnRadius) : 2;
   const st = t && t.btnStyle || "solid";
@@ -16448,6 +16497,32 @@ function wbLoadStoreCatalog(creatorId) {
 function wbSaveStoreCatalog(list) {
   try {
     localStorage.setItem("cina:studio-store", JSON.stringify(list));
+    window.dispatchEvent(new Event("cina:store-changed"));
+  } catch {
+  }
+}
+const DEFAULT_STORE_SETTINGS = {
+  currency: "USD",
+  symbol: "$",
+  flatShipping: 8,
+  freeShippingOver: 75,
+  taxRatePct: 8.5,
+  promoCode: "SAFELIGHT10",
+  promoPct: 10,
+  fulfillmentNote: "Archival tubes & mailers \xB7 ships worldwide in 3\u20135 business days",
+  allowPrintful: false
+};
+function wbLoadStoreSettings() {
+  try {
+    const raw = JSON.parse(localStorage.getItem("cina:store-settings") || "null");
+    if (raw && typeof raw === "object") return { ...DEFAULT_STORE_SETTINGS, ...raw };
+  } catch {
+  }
+  return { ...DEFAULT_STORE_SETTINGS };
+}
+function wbSaveStoreSettings(next) {
+  try {
+    localStorage.setItem("cina:store-settings", JSON.stringify(next));
     window.dispatchEvent(new Event("cina:store-changed"));
   } catch {
   }
@@ -17223,6 +17298,9 @@ Object.assign(window, {
   wbSeedStoreIfNeeded,
   wbLoadStoreCatalog,
   wbSaveStoreCatalog,
+  DEFAULT_STORE_SETTINGS,
+  wbLoadStoreSettings,
+  wbSaveStoreSettings,
   wbSlugify,
   wbMakePageTemplate,
   DEFAULT_PAGE_V2,
@@ -17264,6 +17342,7 @@ Object.assign(window, {
   try { if (typeof WB_GLOBAL_PALETTES !== "undefined") window["WB_GLOBAL_PALETTES"] = WB_GLOBAL_PALETTES; } catch (_) {}
   try { if (typeof WB_FONTS !== "undefined") window["WB_FONTS"] = WB_FONTS; } catch (_) {}
   try { if (typeof WB_FONT_PAIRINGS !== "undefined") window["WB_FONT_PAIRINGS"] = WB_FONT_PAIRINGS; } catch (_) {}
+  try { if (typeof wbInjectGoogleFontLink !== "undefined") window["wbInjectGoogleFontLink"] = wbInjectGoogleFontLink; } catch (_) {}
   try { if (typeof wbFont !== "undefined") window["wbFont"] = wbFont; } catch (_) {}
   try { if (typeof wbBtnCss !== "undefined") window["wbBtnCss"] = wbBtnCss; } catch (_) {}
   try { if (typeof wbRadiusPx !== "undefined") window["wbRadiusPx"] = wbRadiusPx; } catch (_) {}
@@ -17271,6 +17350,9 @@ Object.assign(window, {
   try { if (typeof wbSeedStoreIfNeeded !== "undefined") window["wbSeedStoreIfNeeded"] = wbSeedStoreIfNeeded; } catch (_) {}
   try { if (typeof wbLoadStoreCatalog !== "undefined") window["wbLoadStoreCatalog"] = wbLoadStoreCatalog; } catch (_) {}
   try { if (typeof wbSaveStoreCatalog !== "undefined") window["wbSaveStoreCatalog"] = wbSaveStoreCatalog; } catch (_) {}
+  try { if (typeof DEFAULT_STORE_SETTINGS !== "undefined") window["DEFAULT_STORE_SETTINGS"] = DEFAULT_STORE_SETTINGS; } catch (_) {}
+  try { if (typeof wbLoadStoreSettings !== "undefined") window["wbLoadStoreSettings"] = wbLoadStoreSettings; } catch (_) {}
+  try { if (typeof wbSaveStoreSettings !== "undefined") window["wbSaveStoreSettings"] = wbSaveStoreSettings; } catch (_) {}
   try { if (typeof wbSlugify !== "undefined") window["wbSlugify"] = wbSlugify; } catch (_) {}
   try { if (typeof wbMakePageTemplate !== "undefined") window["wbMakePageTemplate"] = wbMakePageTemplate; } catch (_) {}
   try { if (typeof DEFAULT_PAGE_V2 !== "undefined") window["DEFAULT_PAGE_V2"] = DEFAULT_PAGE_V2; } catch (_) {}
@@ -18689,6 +18771,8 @@ function SectionRendererV2({ section, page, mode, selected, editable, onClick, o
     background: accent,
     boxShadow: `0 0 10px ${accent}`
   } }, /* @__PURE__ */ React.createElement("span", { style: { position: "absolute", [where === "top" ? "top" : "bottom"]: -4, left: 18, width: 11, height: 11, borderRadius: "50%", background: accent } }));
+  const secAlign = (section.props || {})._align || null;
+  const topRule = !!(section.props || {})._topRule;
   const wrap = (children, opts = {}) => /* @__PURE__ */ React.createElement(
     "div",
     {
@@ -18705,6 +18789,8 @@ function SectionRendererV2({ section, page, mode, selected, editable, onClick, o
         position: "relative",
         margin: `${secMargin}px 0`,
         padding: opts.padless ? 0 : `${secPadY}px ${widthMode === "full" ? 0 : 32}px`,
+        borderTop: topRule ? `1px solid ${accent}33` : void 0,
+        textAlign: secAlign || void 0,
         outline: selected ? `1.5px solid ${accent}` : "1px solid transparent",
         outlineOffset: -1,
         cursor: editable ? "pointer" : "default",
@@ -19058,7 +19144,9 @@ function BuilderToolbar({
   compactUI,
   onSections,
   onDesign,
-  onPlan
+  onPlan,
+  onOpenAi,
+  onBackToSiteHub
 }) {
   const pagesList = Array.isArray(page.pages) && page.pages.length ? page.pages : [{ id: "home", title: "Home", slug: "", isHome: true, sections: page.sections || [] }];
   const curPage = activePage || pagesList[0];
@@ -19108,15 +19196,15 @@ function BuilderToolbar({
     ["phone", "Phone", "Mobile \xB7 390px", /* @__PURE__ */ React.createElement("svg", { key: "p", width: "14", height: "14", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.8", strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ React.createElement("rect", { x: "7", y: "2", width: "10", height: "20", rx: "2.2" }), /* @__PURE__ */ React.createElement("path", { d: "M11 18.5h2" }))]
   ];
   return /* @__PURE__ */ React.createElement("div", { className: "builder-toolbar", role: "toolbar", "aria-label": "Site builder toolbar" }, /* @__PURE__ */ React.createElement("style", null, `
-        .builder-toolbar{position:relative;z-index:20;height:52px;min-height:52px;padding:0 12px;border-bottom:1px solid var(--c-line);display:flex;align-items:center;gap:8px;background:var(--c-panel);flex-shrink:0}
-        .btb{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:2px;border:1px solid var(--c-line-2);background:transparent;color:var(--c-ink-2);font:500 var(--fs-label)/1 var(--f-sans);cursor:pointer;white-space:nowrap;flex-shrink:0;transition:border-color .15s,color .15s,background .15s}
+        .builder-toolbar{position:relative;z-index:20;width:100%;box-sizing:border-box;height:52px;min-height:52px;padding:0 12px;border-bottom:1px solid var(--c-line);display:flex;align-items:center;gap:6px;background:var(--c-panel);flex-shrink:0;overflow:hidden}
+        .btb{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 9px;border-radius:2px;border:1px solid var(--c-line-2);background:transparent;color:var(--c-ink-2);font:500 var(--fs-label)/1 var(--f-sans);cursor:pointer;white-space:nowrap;flex-shrink:0;transition:border-color .15s,color .15s,background .15s}
         .btb:hover:not(:disabled){color:var(--c-ink);border-color:var(--c-ink-3)}
         .btb:disabled{opacity:.38;cursor:default}
-        .btb--quiet{border-color:transparent;padding:0 8px}
+        .btb--quiet{border-color:transparent;padding:0 7px}
         .btb--primary{background:var(--c-amber);border-color:var(--c-amber);color:var(--c-on-amber);font-weight:600}
         .btb--primary:hover:not(:disabled){color:var(--c-on-amber);border-color:var(--c-amber-x);background:var(--c-amber-x)}
         .btb-seg{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--c-line);border-radius:2px;background:var(--c-bg);flex-shrink:0}
-        .btb-seg .btb{border-color:transparent;height:24px;padding:0 8px}
+        .btb-seg .btb{border-color:transparent;height:24px;padding:0 7px}
         .btb-seg .btb[aria-pressed="true"]{background:var(--c-panel-3);color:var(--c-ink)}
         .btb-div{width:1px;height:20px;background:var(--c-line);flex-shrink:0}
         .btb-save{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--c-ink-3);white-space:nowrap;flex-shrink:0}
@@ -19124,9 +19212,21 @@ function BuilderToolbar({
         .btb-save[data-dirty="1"] i{background:var(--c-amber)}
         .btb-page-pop{position:absolute;top:calc(100% + 6px);left:0;width:250px;background:var(--c-panel);border:1px solid var(--c-line-2);border-radius:2px;box-shadow:0 18px 44px rgba(0,0,0,.72);padding:6px;z-index:60}
         @media (max-width:1380px){.builder-toolbar .btb-opt{display:none}}
-        @media (max-width:1120px){.builder-toolbar .btb-x{display:none}}
-        @media (max-width:920px){.builder-toolbar .btb-x2{display:none}.builder-toolbar{gap:5px;padding:0 8px}}
-      `), compactUI && /* @__PURE__ */ React.createElement("button", { className: "btb", onClick: onSections, title: "Pages & sections rail" }, /* @__PURE__ */ React.createElement("svg", { width: "14", height: "14", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.8", strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ React.createElement("path", { d: "M4 6h16M4 12h16M4 18h16" })), "Workspace"), /* @__PURE__ */ React.createElement("div", { ref: pageMenuRef, style: { position: "relative", flexShrink: 0 } }, /* @__PURE__ */ React.createElement(
+        @media (max-width:1180px){.builder-toolbar .btb-x{display:none}}
+        @media (max-width:960px){.builder-toolbar .btb-x2{display:none}.builder-toolbar{gap:4px;padding:0 8px}}
+      `), /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      className: "btb",
+      onClick: () => {
+        if (onBackToSiteHub) onBackToSiteHub();
+        else window.location.href = "Cina.html#site";
+      },
+      title: "Back to Studio Site Builder Hub"
+    },
+    /* @__PURE__ */ React.createElement("svg", { width: "13", height: "13", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2" }, /* @__PURE__ */ React.createElement("path", { d: "M15 18l-6-6 6-6" })),
+    /* @__PURE__ */ React.createElement("span", { className: "btb-x" }, "Site Hub")
+  ), compactUI && /* @__PURE__ */ React.createElement("button", { className: "btb", onClick: onSections, title: "Pages & sections rail" }, /* @__PURE__ */ React.createElement("svg", { width: "14", height: "14", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.8", strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ React.createElement("path", { d: "M4 6h16M4 12h16M4 18h16" })), "Workspace"), /* @__PURE__ */ React.createElement("div", { ref: pageMenuRef, style: { position: "relative", flexShrink: 0 } }, /* @__PURE__ */ React.createElement(
     "button",
     {
       className: "btb",
@@ -19189,7 +19289,17 @@ function BuilderToolbar({
       }
     },
     "Active page SEO & slug \u2192"
-  )))), /* @__PURE__ */ React.createElement("span", { className: "btb-div" }), /* @__PURE__ */ React.createElement("button", { className: "btb btb--quiet", onClick: undo, disabled: !canUndo, title: "Undo \xB7 \u2318Z", "aria-label": "Undo" }, /* @__PURE__ */ React.createElement("svg", { width: "14", height: "14", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.8", strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ React.createElement("polyline", { points: "9 14 4 9 9 4" }), /* @__PURE__ */ React.createElement("path", { d: "M20 20v-7a4 4 0 0 0-4-4H4" })), /* @__PURE__ */ React.createElement("span", { className: "btb-opt" }, "Undo")), /* @__PURE__ */ React.createElement("button", { className: "btb btb--quiet", onClick: redo, disabled: !canRedo, title: "Redo \xB7 \u2318\u21E7Z", "aria-label": "Redo" }, /* @__PURE__ */ React.createElement("svg", { width: "14", height: "14", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.8", strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ React.createElement("polyline", { points: "15 14 20 9 15 4" }), /* @__PURE__ */ React.createElement("path", { d: "M4 20v-7a4 4 0 0 1 4-4h12" })), /* @__PURE__ */ React.createElement("span", { className: "btb-opt" }, "Redo")), openVersions && /* @__PURE__ */ React.createElement("button", { className: "btb btb--quiet", onClick: openVersions, title: "Published snapshots history", "aria-label": "Versions" }, /* @__PURE__ */ React.createElement("svg", { width: "14", height: "14", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.8", strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ React.createElement("path", { d: "M3 3v5h5" }), /* @__PURE__ */ React.createElement("path", { d: "M3.05 13A9 9 0 1 0 6 5.3L3 8" }), /* @__PURE__ */ React.createElement("path", { d: "M12 7v5l4 2" })), /* @__PURE__ */ React.createElement("span", { className: "btb-opt" }, "History")), /* @__PURE__ */ React.createElement("span", { className: "btb-div btb-x" }), /* @__PURE__ */ React.createElement("div", { className: "btb-seg", role: "group", "aria-label": "Preview viewport" }, devices.map(([k, label, title, icon]) => /* @__PURE__ */ React.createElement("button", { key: k, className: "btb", "aria-pressed": previewMode === k, onClick: () => setPreviewMode(k), title, "aria-label": label }, icon, /* @__PURE__ */ React.createElement("span", { className: "btb-opt" }, label)))), setEditMode && /* @__PURE__ */ React.createElement("div", { className: "btb-seg", role: "group", "aria-label": "Canvas interaction mode" }, /* @__PURE__ */ React.createElement("button", { className: "btb", "aria-pressed": !!editMode, onClick: () => setEditMode(true), title: "Direct click-to-edit copy & section controls" }, /* @__PURE__ */ React.createElement("span", null, "Edit")), /* @__PURE__ */ React.createElement("button", { className: "btb", "aria-pressed": !editMode, onClick: () => setEditMode(false), title: "Interactive preview \u2014 test links, FAQ & storefront actions" }, /* @__PURE__ */ React.createElement("span", null, "Preview"))), /* @__PURE__ */ React.createElement("span", { className: "btb-save btb-x", "data-dirty": dirty ? "1" : "0", title: dirty ? "Unsaved changes in working draft" : "Published changes are live" }, /* @__PURE__ */ React.createElement("i", null), /* @__PURE__ */ React.createElement("span", null, dirty ? "Draft" : "Saved")), /* @__PURE__ */ React.createElement("span", { style: { flex: 1, minWidth: 4 } }), /* @__PURE__ */ React.createElement(
+  )))), /* @__PURE__ */ React.createElement("span", { className: "btb-div" }), /* @__PURE__ */ React.createElement("button", { className: "btb btb--quiet", onClick: undo, disabled: !canUndo, title: "Undo \xB7 \u2318Z", "aria-label": "Undo" }, /* @__PURE__ */ React.createElement("svg", { width: "14", height: "14", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.8", strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ React.createElement("polyline", { points: "9 14 4 9 9 4" }), /* @__PURE__ */ React.createElement("path", { d: "M20 20v-7a4 4 0 0 0-4-4H4" })), /* @__PURE__ */ React.createElement("span", { className: "btb-opt" }, "Undo")), /* @__PURE__ */ React.createElement("button", { className: "btb btb--quiet", onClick: redo, disabled: !canRedo, title: "Redo \xB7 \u2318\u21E7Z", "aria-label": "Redo" }, /* @__PURE__ */ React.createElement("svg", { width: "14", height: "14", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.8", strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ React.createElement("polyline", { points: "15 14 20 9 15 4" }), /* @__PURE__ */ React.createElement("path", { d: "M4 20v-7a4 4 0 0 1 4-4h12" })), /* @__PURE__ */ React.createElement("span", { className: "btb-opt" }, "Redo")), openVersions && /* @__PURE__ */ React.createElement("button", { className: "btb btb--quiet", onClick: openVersions, title: "Published snapshots history", "aria-label": "Versions" }, /* @__PURE__ */ React.createElement("svg", { width: "14", height: "14", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.8", strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ React.createElement("path", { d: "M3 3v5h5" }), /* @__PURE__ */ React.createElement("path", { d: "M3.05 13A9 9 0 1 0 6 5.3L3 8" }), /* @__PURE__ */ React.createElement("path", { d: "M12 7v5l4 2" })), /* @__PURE__ */ React.createElement("span", { className: "btb-opt" }, "History")), /* @__PURE__ */ React.createElement("span", { className: "btb-div btb-x" }), /* @__PURE__ */ React.createElement("div", { className: "btb-seg", role: "group", "aria-label": "Preview viewport" }, devices.map(([k, label, title, icon]) => /* @__PURE__ */ React.createElement("button", { key: k, className: "btb", "aria-pressed": previewMode === k, onClick: () => setPreviewMode(k), title, "aria-label": label }, icon, /* @__PURE__ */ React.createElement("span", { className: "btb-opt" }, label)))), setEditMode && /* @__PURE__ */ React.createElement("div", { className: "btb-seg", role: "group", "aria-label": "Canvas interaction mode" }, /* @__PURE__ */ React.createElement("button", { className: "btb", "aria-pressed": !!editMode, onClick: () => setEditMode(true), title: "Direct click-to-edit copy & section controls" }, /* @__PURE__ */ React.createElement("span", null, "Edit")), /* @__PURE__ */ React.createElement("button", { className: "btb", "aria-pressed": !editMode, onClick: () => setEditMode(false), title: "Interactive preview \u2014 test links, FAQ & storefront actions" }, /* @__PURE__ */ React.createElement("span", null, "Preview"))), /* @__PURE__ */ React.createElement("span", { className: "btb-save btb-x", "data-dirty": dirty ? "1" : "0", title: dirty ? "Unsaved changes in working draft" : "Published changes are live" }, /* @__PURE__ */ React.createElement("i", null), /* @__PURE__ */ React.createElement("span", null, dirty ? "Draft" : "Saved")), /* @__PURE__ */ React.createElement("span", { style: { flex: 1, minWidth: 4 } }), onOpenAi && /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      className: "btb",
+      onClick: onOpenAi,
+      title: "Chat with Cina AI Architect to design or rebuild your site",
+      style: { borderColor: "rgba(var(--accent-rgb),.45)", color: "var(--c-amber)", background: "rgba(var(--accent-rgb),.08)" }
+    },
+    /* @__PURE__ */ React.createElement("span", null, "\u2726"),
+    /* @__PURE__ */ React.createElement("span", { className: "t-mono btb-x2", style: { fontSize: 10.5, letterSpacing: ".08em", fontWeight: 700 } }, "AI BUILD")
+  ), /* @__PURE__ */ React.createElement(
     "button",
     {
       className: "btb",
@@ -19393,17 +19503,21 @@ function ThemeInspectorV2({
   const pgSeo = curPg.seo || {};
   const contrast = wbContrast(t.bg, t.ink);
   const palettes = window.WB_GLOBAL_PALETTES || [];
+  const [fontQuery, setFontQuery] = usbIn("");
+  const [fontCat, setFontCat] = usbIn("All");
+  const allFontEntries = Object.entries(window.WB_FONTS || {});
+  const filteredFontOptions = allFontEntries.filter(([, f]) => (fontCat === "All" || f.cat === fontCat) && (!fontQuery.trim() || f.label.toLowerCase().includes(fontQuery.toLowerCase()))).map(([k, f]) => [k, f.label]);
   const TABS = [
     ["colors", "Colors"],
     ["type", "Type"],
-    ["layout", "Spacing & UI"],
+    ["layout", "Spacing"],
     ["seo", "Page SEO"],
-    ["chrome", "Header & Footer"],
+    ["chrome", "Chrome"],
     ["identity", "Domain"]
   ];
   const curBtnPreview = wbBtnCss ? wbBtnCss(t, t.accent, "primary") : { background: t.accent, color: t.bg };
   const secBtnPreview = wbBtnCss ? wbBtnCss(t, t.accent, "secondary") : { border: `1px solid ${t.accent}`, color: t.accent };
-  return /* @__PURE__ */ React.createElement("div", { style: { padding: "18px 16px", display: "flex", flexDirection: "column" } }, /* @__PURE__ */ React.createElement("div", { style: { paddingBottom: 14 } }, /* @__PURE__ */ React.createElement("div", { className: "t-mono", style: { fontSize: "var(--fs-label)", color: "var(--c-amber)", letterSpacing: ".16em" } }, "DESIGN SYSTEM"), /* @__PURE__ */ React.createElement("div", { className: "t-display", style: { fontStyle: "italic", fontSize: "var(--fs-title)", fontWeight: 500, marginTop: 4 } }, "Global Styles & SEO"), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "var(--fs-label)", color: "var(--c-ink-3)", marginTop: 4, lineHeight: 1.5 } }, "Sitewide palettes, typography scale, spacing rhythm, and page SEO. Click copy directly on the canvas to edit text.")), /* @__PURE__ */ React.createElement(CinaTabs, { tabs: TABS, value: tab, onChange: pickTab, style: { margin: "0 -16px", padding: "0 8px" } }), /* @__PURE__ */ React.createElement(InsGroup, { label: "Color Palette", tabbed: true, open: tab === "colors" }, /* @__PURE__ */ React.createElement(FieldV2, { label: "CURATED PALETTES" }, /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 } }, palettes.map((p) => {
+  return /* @__PURE__ */ React.createElement("div", { style: { padding: "16px 14px 80px", boxSizing: "border-box", width: "100%", display: "flex", flexDirection: "column", minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { paddingBottom: 12 } }, /* @__PURE__ */ React.createElement("div", { className: "t-mono", style: { fontSize: "var(--fs-label)", color: "var(--c-amber)", letterSpacing: ".16em" } }, "DESIGN SYSTEM"), /* @__PURE__ */ React.createElement("div", { className: "t-display", style: { fontStyle: "italic", fontSize: "var(--fs-title)", fontWeight: 500, marginTop: 4 } }, "Global Styles & SEO"), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "var(--fs-label)", color: "var(--c-ink-3)", marginTop: 4, lineHeight: 1.45 } }, "Sitewide palettes, Google Fonts, spacing rhythm, and SEO. Click copy on canvas to edit.")), /* @__PURE__ */ React.createElement(CinaTabs, { tabs: TABS, value: tab, onChange: pickTab, style: { margin: 0, padding: 0, flexWrap: "wrap", rowGap: 2 } }), /* @__PURE__ */ React.createElement(InsGroup, { label: "Color Palette", tabbed: true, open: tab === "colors" }, /* @__PURE__ */ React.createElement(FieldV2, { label: "CURATED PALETTES" }, /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 6, width: "100%", boxSizing: "border-box" } }, palettes.map((p) => {
     const on = String(t.bg).toLowerCase() === p.bg.toLowerCase() && String(t.accent).toLowerCase() === p.accent.toLowerCase();
     return /* @__PURE__ */ React.createElement(
       "button",
@@ -19412,20 +19526,23 @@ function ThemeInspectorV2({
         onClick: () => onTheme({ bg: p.bg, ink: p.ink, accent: p.accent }),
         title: p.mood,
         style: {
-          padding: "9px 10px",
+          padding: "8px 9px",
           textAlign: "left",
           cursor: "pointer",
           borderRadius: 2,
           background: p.bg,
           color: p.ink,
+          minWidth: 0,
+          overflow: "hidden",
+          boxSizing: "border-box",
           border: `1.5px solid ${on ? p.accent : "var(--c-line-2)"}`,
           display: "flex",
           flexDirection: "column",
-          gap: 6
+          gap: 5
         }
       },
-      /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 } }, /* @__PURE__ */ React.createElement("span", { className: "t-mono", style: { fontSize: 10.5, letterSpacing: ".1em", fontWeight: 700 } }, p.name.toUpperCase()), /* @__PURE__ */ React.createElement("span", { style: { display: "inline-flex", gap: 3 } }, /* @__PURE__ */ React.createElement("span", { style: { width: 9, height: 9, borderRadius: "50%", background: p.ink, border: "1px solid rgba(128,128,128,.3)" } }), /* @__PURE__ */ React.createElement("span", { style: { width: 9, height: 9, borderRadius: "50%", background: p.accent } }))),
-      /* @__PURE__ */ React.createElement("span", { style: { fontSize: 10.5, opacity: 0.72, lineHeight: 1.25, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, p.mood)
+      /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 4, minWidth: 0 } }, /* @__PURE__ */ React.createElement("span", { className: "t-mono", style: { fontSize: 10, letterSpacing: ".06em", fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, p.name.toUpperCase()), /* @__PURE__ */ React.createElement("span", { style: { display: "inline-flex", gap: 3, flexShrink: 0 } }, /* @__PURE__ */ React.createElement("span", { style: { width: 8, height: 8, borderRadius: "50%", background: p.ink, border: "1px solid rgba(128,128,128,.3)" } }), /* @__PURE__ */ React.createElement("span", { style: { width: 8, height: 8, borderRadius: "50%", background: p.accent } }))),
+      /* @__PURE__ */ React.createElement("span", { style: { fontSize: 10, opacity: 0.72, lineHeight: 1.25, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, p.mood)
     );
   }))), /* @__PURE__ */ React.createElement("div", { style: {
     display: "flex",
@@ -19439,14 +19556,18 @@ function ThemeInspectorV2({
     fontSize: 11,
     fontWeight: 700,
     color: contrast >= 4.5 ? "var(--c-good)" : "var(--c-warn)"
-  } }, contrast.toFixed(1), ":1 \xB7 ", contrast >= 7 ? "AAA" : contrast >= 4.5 ? "AA PASS" : "LOW")), /* @__PURE__ */ React.createElement(FieldV2, { label: "CUSTOM COLOR TOKENS" }, /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr", gap: 8 } }, /* @__PURE__ */ React.createElement(ColorRow, { label: "CANVAS BACKGROUND", value: t.bg || "#0A0A0C", onChange: (v) => onTheme({ bg: v }) }), /* @__PURE__ */ React.createElement(ColorRow, { label: "PRIMARY INK", value: t.ink || "#F3EFEA", onChange: (v) => onTheme({ ink: v }) }), /* @__PURE__ */ React.createElement(ColorRow, { label: "ACCENT", value: t.accent || "#E48D3C", onChange: (v) => onTheme({ accent: v }) })), /* @__PURE__ */ React.createElement("div", { className: "t-mono", style: { fontSize: "var(--fs-label)", color: "var(--c-ink-4)", letterSpacing: ".14em", margin: "12px 0 6px" } }, "SURFACE SWATCHES"), /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(9, 1fr)", gap: 5 } }, WB_BG_SWATCHES.map((c) => /* @__PURE__ */ React.createElement("button", { key: c, onClick: () => onTheme({ bg: c }), title: c, style: {
+  } }, contrast.toFixed(1), ":1 \xB7 ", contrast >= 7 ? "AAA" : contrast >= 4.5 ? "AA PASS" : "LOW")), /* @__PURE__ */ React.createElement(FieldV2, { label: "CUSTOM COLOR TOKENS" }, /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 8 } }, /* @__PURE__ */ React.createElement(ColorRow, { label: "CANVAS BACKGROUND", value: t.bg || "#0A0A0C", onChange: (v) => onTheme({ bg: v }) }), /* @__PURE__ */ React.createElement(ColorRow, { label: "PRIMARY INK", value: t.ink || "#F3EFEA", onChange: (v) => onTheme({ ink: v }) }), /* @__PURE__ */ React.createElement(ColorRow, { label: "ACCENT", value: t.accent || "#E48D3C", onChange: (v) => onTheme({ accent: v }) })), /* @__PURE__ */ React.createElement("div", { className: "t-mono", style: { fontSize: "var(--fs-label)", color: "var(--c-ink-4)", letterSpacing: ".14em", margin: "12px 0 6px" } }, "SURFACE SWATCHES"), /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(9, minmax(0, 1fr))", gap: 4, width: "100%" } }, WB_BG_SWATCHES.map((c) => /* @__PURE__ */ React.createElement("button", { key: c, onClick: () => onTheme({ bg: c }), title: c, style: {
+    width: "100%",
     aspectRatio: "1",
+    padding: 0,
     borderRadius: 2,
     cursor: "pointer",
     background: c,
     border: (t.bg || "").toLowerCase() === c.toLowerCase() ? "2px solid var(--c-amber)" : "1px solid var(--c-line-2)"
-  } }))), /* @__PURE__ */ React.createElement("div", { className: "t-mono", style: { fontSize: "var(--fs-label)", color: "var(--c-ink-4)", letterSpacing: ".14em", margin: "12px 0 6px" } }, "ACCENT SWATCHES"), /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(9, 1fr)", gap: 5 } }, WB_ACCENT_SWATCHES.map((c) => /* @__PURE__ */ React.createElement("button", { key: c, onClick: () => onTheme({ accent: c }), title: c, style: {
+  } }))), /* @__PURE__ */ React.createElement("div", { className: "t-mono", style: { fontSize: "var(--fs-label)", color: "var(--c-ink-4)", letterSpacing: ".14em", margin: "12px 0 6px" } }, "ACCENT SWATCHES"), /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(9, minmax(0, 1fr))", gap: 4, width: "100%" } }, WB_ACCENT_SWATCHES.map((c) => /* @__PURE__ */ React.createElement("button", { key: c, onClick: () => onTheme({ accent: c }), title: c, style: {
+    width: "100%",
     aspectRatio: "1",
+    padding: 0,
     borderRadius: 2,
     cursor: "pointer",
     background: c,
@@ -19457,28 +19578,78 @@ function ThemeInspectorV2({
     color: t.ink,
     border: "1px solid var(--c-line-2)",
     borderRadius: 2
-  } }, /* @__PURE__ */ React.createElement("div", { className: "t-mono", style: { fontSize: 10, color: t.accent, letterSpacing: ".14em", marginBottom: 4 } }, "TYPE SPECIMEN"), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: wbFont(t.headlineFont), fontStyle: "italic", fontSize: 22 * (t.fontScale || 1), lineHeight: 1.08 } }, page.studioName), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: wbFont(t.bodyFont), fontSize: 12.5 * (t.fontScale || 1), opacity: 0.78, marginTop: 6, lineHeight: 1.45 } }, "The quick frame jumps over grain, framing silence with sharp typography.")), /* @__PURE__ */ React.createElement(FieldV2, { label: "CURATED FONT PAIRINGS" }, /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 } }, WB_FONT_PAIRINGS.map((pr) => {
+  } }, /* @__PURE__ */ React.createElement("div", { className: "t-mono", style: { fontSize: 10, color: t.accent, letterSpacing: ".14em", marginBottom: 4 } }, "LIVE GOOGLE FONT SPECIMEN"), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: wbFont(t.headlineFont), fontStyle: "italic", fontSize: 22 * (t.fontScale || 1), lineHeight: 1.08 } }, page.studioName), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: wbFont(t.bodyFont), fontSize: 12.5 * (t.fontScale || 1), opacity: 0.78, marginTop: 6, lineHeight: 1.45 } }, "The quick frame jumps over grain, framing silence with sharp typography.")), /* @__PURE__ */ React.createElement(FieldV2, { label: "CURATED FONT PAIRINGS" }, /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 6 } }, WB_FONT_PAIRINGS.map((pr) => {
     const active = t.headlineFont === pr.headline && t.bodyFont === pr.body;
     return /* @__PURE__ */ React.createElement(
       "button",
       {
         key: pr.name,
         onClick: () => onTheme({ headlineFont: pr.headline, bodyFont: pr.body }),
-        title: `${WB_FONTS[pr.headline].label} headlines \xB7 ${WB_FONTS[pr.body].label} body`,
+        title: `${WB_FONTS[pr.headline]?.label || pr.headline} \xB7 ${WB_FONTS[pr.body]?.label || pr.body}`,
         style: {
-          padding: "9px 10px 7px",
+          padding: "8px 9px 7px",
           textAlign: "left",
           cursor: "pointer",
           borderRadius: 2,
           background: active ? "rgba(var(--accent-rgb),.10)" : "var(--c-bg)",
           border: `1px solid ${active ? "var(--c-amber)" : "var(--c-line-2)"}`,
-          color: "var(--c-ink)"
+          color: "var(--c-ink)",
+          minWidth: 0,
+          overflow: "hidden"
         }
       },
       /* @__PURE__ */ React.createElement("span", { style: { display: "block", fontFamily: wbFont(pr.headline), fontStyle: "italic", fontSize: "var(--fs-lead)", lineHeight: 1.1 } }, "Ag"),
-      /* @__PURE__ */ React.createElement("span", { className: "t-mono", style: { display: "block", fontSize: 10, letterSpacing: ".12em", color: active ? "var(--c-amber)" : "var(--c-ink-4)", marginTop: 4, textTransform: "uppercase" } }, pr.name)
+      /* @__PURE__ */ React.createElement("span", { className: "t-mono", style: { display: "block", fontSize: 9.5, letterSpacing: ".08em", color: active ? "var(--c-amber)" : "var(--c-ink-4)", marginTop: 4, textTransform: "uppercase", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, pr.name)
     );
-  })), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 8, marginTop: 10 } }, /* @__PURE__ */ React.createElement(SelectV2, { label: "Headline font", value: t.headlineFont || "display", onChange: (v) => onTheme({ headlineFont: v }), options: Object.entries(WB_FONTS).map(([k, f]) => [k, f.label]) }), /* @__PURE__ */ React.createElement(SelectV2, { label: "Body font", value: t.bodyFont || "sans", onChange: (v) => onTheme({ bodyFont: v }), options: Object.entries(WB_FONTS).map(([k, f]) => [k, f.label]) }))), /* @__PURE__ */ React.createElement(FieldV2, { label: `BASE TYPE SCALE${bpKey ? " \xB7 " + layoutBP.toUpperCase() : ""}` }, /* @__PURE__ */ React.createElement(SliderV2, { label: "Text scale", min: 0.7, max: 1.5, step: 0.05, value: fsVal, onChange: (v) => onTheme({ [fsKey]: v }), fmt: (v) => v.toFixed(2) + "\xD7" }))), /* @__PURE__ */ React.createElement(InsGroup, { label: "Spacing & Shapes", tabbed: true, open: tab === "layout" }, /* @__PURE__ */ React.createElement(FieldV2, { label: "DEVICE BREAKPOINT OVERRIDES" }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 4, padding: 3, background: "var(--c-bg)", border: "1px solid var(--c-line-2)", borderRadius: 2, marginBottom: 10 } }, [["desktop", "Desktop"], ["tablet", "Tablet"], ["mobile", "Mobile"]].map(([id, l]) => /* @__PURE__ */ React.createElement("button", { key: id, onClick: () => setLayoutBP(id), style: {
+  }))), /* @__PURE__ */ React.createElement(FieldV2, { label: "GOOGLE FONTS LIBRARY (30+ & CUSTOM)" }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 4, marginBottom: 8 } }, ["All", "Serif", "Display", "Sans", "Mono"].map((cat) => /* @__PURE__ */ React.createElement("button", { key: cat, onClick: () => setFontCat(cat), style: {
+    padding: "3px 7px",
+    borderRadius: 2,
+    cursor: "pointer",
+    background: fontCat === cat ? "rgba(var(--accent-rgb),.14)" : "var(--c-bg)",
+    border: `1px solid ${fontCat === cat ? "var(--c-amber)" : "var(--c-line)"}`,
+    color: fontCat === cat ? "var(--c-amber)" : "var(--c-ink-3)",
+    fontFamily: "var(--f-mono)",
+    fontSize: 9.5,
+    letterSpacing: ".08em"
+  } }, cat))), /* @__PURE__ */ React.createElement("input", { value: fontQuery, onChange: (e) => setFontQuery(e.target.value), placeholder: "Search fonts\u2026", style: { ...inpV2, marginBottom: 8 } }), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 8 } }, /* @__PURE__ */ React.createElement(
+    SelectV2,
+    {
+      label: "Headline font",
+      value: WB_FONTS[t.headlineFont] ? t.headlineFont : "display",
+      onChange: (v) => onTheme({ headlineFont: v }),
+      options: filteredFontOptions.length ? filteredFontOptions : allFontEntries.map(([k, f]) => [k, f.label])
+    }
+  ), /* @__PURE__ */ React.createElement(
+    SelectV2,
+    {
+      label: "Body font",
+      value: WB_FONTS[t.bodyFont] ? t.bodyFont : "sans",
+      onChange: (v) => onTheme({ bodyFont: v }),
+      options: allFontEntries.map(([k, f]) => [k, f.label])
+    }
+  ), /* @__PURE__ */ React.createElement("div", { style: { padding: 10, background: "var(--c-bg)", border: "1px dashed var(--c-line-2)", borderRadius: 2, display: "flex", flexDirection: "column", gap: 6 } }, /* @__PURE__ */ React.createElement("span", { className: "t-mono", style: { fontSize: 9.5, color: "var(--c-amber)", letterSpacing: ".12em" } }, "USE ANY GOOGLE FONT BY NAME"), /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      value: WB_FONTS[t.headlineFont] ? "" : t.headlineFont || "",
+      placeholder: "Headline Google Font (e.g. Libre Baskerville)",
+      onChange: (e) => {
+        const v = e.target.value.trim();
+        if (v) onTheme({ headlineFont: v });
+      },
+      style: inpV2
+    }
+  ), /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      value: WB_FONTS[t.bodyFont] ? "" : t.bodyFont || "",
+      placeholder: "Body Google Font (e.g. Plus Jakarta Sans)",
+      onChange: (e) => {
+        const v = e.target.value.trim();
+        if (v) onTheme({ bodyFont: v });
+      },
+      style: inpV2
+    }
+  )))), /* @__PURE__ */ React.createElement(FieldV2, { label: `BASE TYPE SCALE${bpKey ? " \xB7 " + layoutBP.toUpperCase() : ""}` }, /* @__PURE__ */ React.createElement(SliderV2, { label: "Text scale", min: 0.7, max: 1.5, step: 0.05, value: fsVal, onChange: (v) => onTheme({ [fsKey]: v }), fmt: (v) => v.toFixed(2) + "\xD7" }))), /* @__PURE__ */ React.createElement(InsGroup, { label: "Spacing & Shapes", tabbed: true, open: tab === "layout" }, /* @__PURE__ */ React.createElement(FieldV2, { label: "DEVICE BREAKPOINT OVERRIDES" }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 4, padding: 3, background: "var(--c-bg)", border: "1px solid var(--c-line-2)", borderRadius: 2, marginBottom: 10 } }, [["desktop", "Desktop"], ["tablet", "Tablet"], ["mobile", "Mobile"]].map(([id, l]) => /* @__PURE__ */ React.createElement("button", { key: id, onClick: () => setLayoutBP(id), style: {
     flex: 1,
     height: 26,
     borderRadius: 2,
@@ -20014,127 +20185,46 @@ function CinaAssistV2({ page, onClose, onApply }) {
   const [thinking, setThinking] = usbMd(false);
   const [response, setResponse] = usbMd(null);
   const CHIPS = [
-    "Make it feel like a darkroom \u2014 red, hand-crafted, mono.",
-    "More minimal \u2014 strip everything and lean into white space.",
-    "Brighter, paper-like, editorial \u2014 magazine vibe.",
-    "Add a parallax hero and reorder for film-first feel.",
-    "A 90s VHS aesthetic \u2014 purple, scanlines, urgent."
+    "Awwwards darkroom noir with Instrument Serif, vinyl store, and 2 director essays.",
+    "Editorial gallery paper look \u2014 Bodoni Moda, vermilion accent, filmography & press.",
+    "Syne avant-garde midnight cobalt hub with branched cinema, cast vault & drops.",
+    "Minimalist Venice Biennale portfolio \u2014 serif hero, film list & clean inquiry form.",
+    "Episodic thriller hub with video reel hero, episode drops, FAQ & newsletter."
   ];
-  const localDesign = (text) => {
-    const q = (text || "").toLowerCase();
-    const has = (...ws) => ws.some((w) => q.includes(w));
-    if (has("darkroom", "red", "oxblood", "blood", "hand-crafted", "mono"))
-      return {
-        summary: "Darkroom: near-black warm bg, oxblood accent, framed header, mono footer, slow fades.",
-        theme: { ...CINA_TOKENS.SITE.themes.noir },
-        defaultAnimation: "fade-in",
-        header: { preset: "framed", transparent: false },
-        footer: { preset: "stacked-mono" }
-      };
-    if (has("paper", "bright", "editorial", "magazine", "light"))
-      return {
-        summary: "Editorial paper: warm ivory page, ink type, terracotta accent, centered wordmark.",
-        theme: { ...CINA_TOKENS.SITE.themes.paper },
-        defaultAnimation: "fade-up",
-        header: { preset: "wordmark-center", transparent: false },
-        footer: { preset: "single-line" }
-      };
-    if (has("vhs", "90s", "scanline", "purple", "urgent"))
-      return {
-        summary: "VHS: deep violet bg, electric purple accent, live ticker header, blur reveals.",
-        theme: { ...CINA_TOKENS.SITE.themes.violet },
-        defaultAnimation: "blur",
-        header: { preset: "ticker", transparent: false },
-        footer: { preset: "marquee-tail" }
-      };
-    if (has("minimal", "strip", "white space", "clean", "quiet"))
-      return {
-        summary: "Minimal: strip the chrome \u2014 logo-only header, single-line footer, no entrance motion.",
-        theme: { ...CINA_TOKENS.SITE.themes.mono },
-        defaultAnimation: "none",
-        header: { preset: "logo-only", transparent: true },
-        footer: { preset: "single-line" }
-      };
-    if (has("ocean", "blue", "cold", "sea"))
-      return {
-        summary: "Cold open: ink-blue page, steel accent, transparent header over the hero.",
-        theme: { ...CINA_TOKENS.SITE.themes.marine },
-        defaultAnimation: "fade-up",
-        header: { preset: "transparent", transparent: true },
-        footer: { preset: "directory" }
-      };
-    if (has("gold", "lux", "premiere", "gala", "prestige"))
-      return {
-        summary: "Prestige: black-tie page, champagne-gold accent, split-bar header with a CTA.",
-        theme: { ...CINA_TOKENS.SITE.themes.ochre },
-        defaultAnimation: "zoom",
-        header: { preset: "split-bar", transparent: false },
-        footer: { preset: "big-cta" }
-      };
-    if (has("forest", "green", "natural", "organic"))
-      return {
-        summary: "Undergrowth: moss-dark page, sage accent, hamburger header, manifesto footer.",
-        theme: { ...CINA_TOKENS.SITE.themes.moss },
-        defaultAnimation: "fade-up",
-        header: { preset: "hamburger", transparent: false },
-        footer: { preset: "manifesto" }
-      };
-    if (has("parallax", "film-first", "cinematic", "cinema"))
-      return {
-        summary: "Film-first: transparent header floating over a parallax hero, zoom-in sections.",
-        defaultAnimation: "zoom",
-        header: { preset: "transparent", transparent: true },
-        footer: { preset: "big-cta" }
-      };
-    let h = 0;
-    for (let i = 0; i < q.length; i++) h = h * 31 + q.charCodeAt(i) >>> 0;
-    const hue = h % 360;
-    const accent = `hsl(${hue}, 48%, 62%)`;
-    return {
-      summary: `A dark room keyed to your words \u2014 accent pulled to hue ${hue}\xB0, soft fades, right-aligned wordmark.`,
-      theme: { bg: tkc("bg"), ink: tkc("ink"), accent },
-      defaultAnimation: "fade-up",
-      header: { preset: "wordmark-right", transparent: false },
-      footer: { preset: "stacked-mono" }
-    };
-  };
   const ask = async (text) => {
+    const clean = String(text || "").trim();
+    if (!clean) return;
     setThinking(true);
     setResponse(null);
     try {
-      if (!window.claude || !window.claude.complete) {
-        setResponse(localDesign(text));
+      const res = await fetch("/api/ai/site-builder", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          prompt: clean,
+          studioName: page?.studioName || "Voss Studio",
+          currentTheme: page?.theme || {}
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || data.error) {
+        setResponse({ error: true, summary: data.error || `Server error (${res.status})` });
         return;
       }
-      const r = await window.claude.complete(`You are Cina, design AI for filmmaker studio websites.
-Current theme: ${JSON.stringify(page.theme)}
-Current sections: ${page.sections.map((s) => s.type).join(", ")}
-User asks: "${text}"
-Respond VALID JSON only, no fences:
-{
-  "summary": "one sentence about what you'd change",
-  "theme": { "bg": "#hex", "ink": "#hex", "accent": "#hex" },
-  "defaultAnimation": "fade-up|fade-in|slide-left|zoom|blur|none",
-  "header": { "preset": "wordmark-right|wordmark-center|logo-only|hamburger|split-bar|framed|transparent|ticker", "transparent": true },
-  "footer": { "preset": "stacked-mono|single-line|big-cta|manifesto|directory|marquee-tail" }
-}
-Only include keys you want to change. Be opinionated and specific.`);
-      const j = JSON.parse(r.match(/\{[\s\S]*\}/)?.[0] || "{}");
-      setResponse(j.summary ? j : localDesign(text));
+      const plan = data.plan || data;
+      setResponse(plan);
     } catch (e) {
-      setResponse(localDesign(text));
+      setResponse({
+        error: true,
+        summary: e instanceof Error ? e.message : "Could not connect to AI Site Architect."
+      });
     } finally {
       setThinking(false);
     }
   };
   const apply = () => {
-    if (!response) return;
-    const updates = {};
-    if (response.theme) updates.theme = { ...page.theme, ...response.theme };
-    if (response.header) updates.header = { ...page.header, ...response.header };
-    if (response.footer) updates.footer = { ...page.footer, ...response.footer };
-    if (response.defaultAnimation) updates.defaultAnimation = response.defaultAnimation;
-    onApply(updates);
+    if (!response || response.error) return;
+    onApply(response);
   };
   return /* @__PURE__ */ React.createElement("div", { onClick: onClose, style: {
     position: "fixed",
@@ -20147,7 +20237,7 @@ Only include keys you want to change. Be opinionated and specific.`);
     justifyContent: "center",
     padding: 24
   } }, /* @__PURE__ */ React.createElement("div", { onClick: (e) => e.stopPropagation(), style: {
-    width: 600,
+    width: 620,
     maxWidth: "100%",
     background: "var(--c-panel)",
     border: "1px solid var(--c-line-2)",
@@ -20155,26 +20245,29 @@ Only include keys you want to change. Be opinionated and specific.`);
     padding: 28,
     display: "flex",
     flexDirection: "column",
-    gap: 18
-  } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "t-mono", style: { fontSize: "var(--fs-label)", color: "var(--c-amber)", letterSpacing: ".16em" } }, "\u2726 CINA \xB7 DESIGN ASSIST"), /* @__PURE__ */ React.createElement("h2", { className: "t-display", style: { fontStyle: "italic", fontSize: "var(--fs-title)", fontWeight: 500, margin: "6px 0 8px" } }, "Tell Cina the vibe."), /* @__PURE__ */ React.createElement("p", { style: { fontSize: "var(--fs-body)", color: "var(--c-ink-3)", margin: 0 } }, "One sentence. Cina rewrites theme + header + footer + animation.")), /* @__PURE__ */ React.createElement(
+    gap: 18,
+    maxHeight: "90vh",
+    overflowY: "auto"
+  } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "t-mono", style: { fontSize: "var(--fs-label)", color: "var(--c-amber)", letterSpacing: ".16em" } }, "\u2726 CINA \xB7 AI SITE ARCHITECT"), /* @__PURE__ */ React.createElement("h2", { className: "t-display", style: { fontStyle: "italic", fontSize: "var(--fs-title)", fontWeight: 500, margin: "6px 0 8px" } }, "Describe your Awwwards website."), /* @__PURE__ */ React.createElement("p", { style: { fontSize: "var(--fs-body)", color: "var(--c-ink-3)", margin: 0 } }, "Cina generates palette, Google Fonts, layout sections, store items, and blog essays directly onto your canvas.")), /* @__PURE__ */ React.createElement(
     "textarea",
     {
       value: prompt,
       onChange: (e) => setPrompt(e.target.value),
-      placeholder: "Cinema feel \xB7 transparent header \xB7 zoom-in sections \xB7 oxblood accent.",
+      placeholder: "Brutalist editorial portfolio in warm paper tones, Instrument Serif headlines, vinyl merch store, and director notebook\u2026",
       rows: 3,
       autoFocus: true,
       style: { ...inpV2, resize: "vertical", fontSize: "var(--fs-body)" }
     }
   ), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6, flexWrap: "wrap" } }, CHIPS.map((p) => /* @__PURE__ */ React.createElement("button", { key: p, onClick: () => setPrompt(p), style: {
-    padding: "5px 10px",
+    padding: "6px 10px",
     fontSize: "var(--fs-label)",
+    textAlign: "left",
     background: "var(--c-bg)",
     border: "1px solid var(--c-line-2)",
-    borderRadius: "var(--r-3)",
+    borderRadius: 2,
     color: "var(--c-ink-2)",
     cursor: "pointer"
-  } }, p))), response && !response.error && /* @__PURE__ */ React.createElement("div", { style: { background: "var(--c-bg)", border: "1px solid var(--c-amber)", borderRadius: "var(--r-2)", padding: 14 } }, /* @__PURE__ */ React.createElement("div", { className: "t-mono", style: { fontSize: "var(--fs-label)", color: "var(--c-amber)", letterSpacing: ".16em", marginBottom: 8 } }, "CINA SUGGESTS"), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "var(--fs-body)", fontStyle: "italic", fontFamily: "var(--f-display)", marginBottom: 10 } }, '"', response.summary, '"'), response.theme && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6, marginTop: 10 } }, response.theme.bg && /* @__PURE__ */ React.createElement("div", { title: "bg", style: { width: 28, height: 28, background: response.theme.bg, border: "1px solid var(--c-line-2)" } }), response.theme.ink && /* @__PURE__ */ React.createElement("div", { title: "ink", style: { width: 28, height: 28, background: response.theme.ink, border: "1px solid var(--c-line-2)" } }), response.theme.accent && /* @__PURE__ */ React.createElement("div", { title: "accent", style: { width: 28, height: 28, background: response.theme.accent, border: "1px solid var(--c-line-2)" } }))), response?.error && /* @__PURE__ */ React.createElement("div", { style: { fontSize: "var(--fs-body)", color: "var(--c-blood-l)" } }, response.summary), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "flex-end", gap: 8 } }, /* @__PURE__ */ React.createElement("button", { onClick: onClose, style: smBtnV2, "aria-label": "Close", title: "Close" }, "Close"), response && !response.error ? /* @__PURE__ */ React.createElement("button", { onClick: apply, style: { ...smBtnV2, background: "var(--c-amber)", color: "var(--c-on-amber)", border: "none", fontWeight: 700 } }, "Apply changes") : /* @__PURE__ */ React.createElement("button", { onClick: () => ask(prompt), disabled: !prompt.trim() || thinking, style: { ...smBtnV2, background: prompt.trim() && !thinking ? "var(--c-amber)" : "var(--c-line-2)", color: prompt.trim() && !thinking ? tkc("on-amber") : "var(--c-ink-4)", border: "none", fontWeight: 700, cursor: prompt.trim() && !thinking ? "pointer" : "default" } }, thinking ? "Thinking\u2026" : "Ask Cina"))));
+  } }, p))), response && !response.error && /* @__PURE__ */ React.createElement("div", { style: { background: "var(--c-bg)", border: "1px solid var(--c-amber)", borderRadius: "var(--r-2)", padding: 14 } }, /* @__PURE__ */ React.createElement("div", { className: "t-mono", style: { fontSize: "var(--fs-label)", color: "var(--c-amber)", letterSpacing: ".16em", marginBottom: 8 } }, "ARCHITECT PLAN READY"), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "var(--fs-body)", fontStyle: "italic", fontFamily: "var(--f-display)", marginBottom: 10 } }, '"', response.summary, '"'), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" } }, response.theme?.bg && /* @__PURE__ */ React.createElement("div", { title: `bg: ${response.theme.bg}`, style: { width: 24, height: 24, background: response.theme.bg, border: "1px solid var(--c-line-2)" } }), response.theme?.ink && /* @__PURE__ */ React.createElement("div", { title: `ink: ${response.theme.ink}`, style: { width: 24, height: 24, background: response.theme.ink, border: "1px solid var(--c-line-2)" } }), response.theme?.accent && /* @__PURE__ */ React.createElement("div", { title: `accent: ${response.theme.accent}`, style: { width: 24, height: 24, background: response.theme.accent, border: "1px solid var(--c-line-2)" } }), response.theme?.headlineFont && /* @__PURE__ */ React.createElement("span", { className: "t-mono", style: { fontSize: 10.5, color: "var(--c-ink-3)" } }, "TYPE: ", response.theme.headlineFont, " / ", response.theme.bodyFont || "sans"), Array.isArray(response.sections) && /* @__PURE__ */ React.createElement("span", { className: "t-mono", style: { fontSize: 10.5, color: "var(--c-amber)" } }, response.sections.length, " SECTIONS"))), response?.error && /* @__PURE__ */ React.createElement("div", { style: { padding: "10px 12px", background: "rgba(185,65,52,0.14)", border: "1px solid var(--c-blood)", borderRadius: 2, fontSize: "var(--fs-body)", color: "var(--c-blood-l)" } }, response.summary), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "flex-end", gap: 8 } }, /* @__PURE__ */ React.createElement("button", { onClick: onClose, style: smBtnV2, "aria-label": "Close", title: "Close" }, "Close"), response && !response.error && /* @__PURE__ */ React.createElement("button", { onClick: () => ask(prompt), disabled: !prompt.trim() || thinking, style: smBtnV2 }, "Regenerate"), response && !response.error ? /* @__PURE__ */ React.createElement("button", { onClick: apply, style: { ...smBtnV2, background: "var(--c-amber)", color: "var(--c-on-amber)", border: "none", fontWeight: 700 } }, "Apply to Canvas \u2192") : /* @__PURE__ */ React.createElement("button", { onClick: () => ask(prompt), disabled: !prompt.trim() || thinking, style: { ...smBtnV2, background: prompt.trim() && !thinking ? "var(--c-amber)" : "var(--c-line-2)", color: prompt.trim() && !thinking ? tkc("on-amber") : "var(--c-ink-4)", border: "none", fontWeight: 700, cursor: prompt.trim() && !thinking ? "pointer" : "default" } }, thinking ? "Composing Site\u2026" : "Generate Site"))));
 }
 Object.assign(window, { VersionsModalV2, LogoStudio, CinaAssistV2 });
 
@@ -20227,6 +20320,12 @@ function StudioBuilder({ creatorId }) {
   const [planOpen, setPlanOpen] = usbAp(false);
   const [showMobileOutline, setShowMobileOutline] = usbAp(false);
   const [showMobileInspector, setShowMobileInspector] = usbAp(false);
+  uebAp(() => {
+    document.body.dataset.builderRoute = "1";
+    return () => {
+      delete document.body.dataset.builderRoute;
+    };
+  }, []);
   const [uiW, setUiW] = usbAp(typeof window !== "undefined" ? window.innerWidth : 1400);
   uebAp(() => {
     const on = () => setUiW(window.innerWidth);
@@ -20469,13 +20568,49 @@ function StudioBuilder({ creatorId }) {
     const capped = specs.length > lim.maxSections;
     if (capped) specs = specs.slice(0, lim.maxSections);
     const sections = specs.map(materializeSpec);
-    setActiveSections(sections);
+    if (tpl.themePatch) {
+      setPage((p) => wbSyncActiveSections({ ...p, theme: { ...p.theme || {}, ...tpl.themePatch } }, sections));
+    } else {
+      setActiveSections(sections);
+    }
     setInsertOpen(false);
     setSelectedId(null);
     if (window.toast) {
-      window.toast(capped ? { title: "PLAN LIMIT", text: `"${tpl.name}" trimmed to ${lim.maxSections} sections on Free tier.`, kind: "warn" } : { title: "LAYOUT APPLIED", text: `"${tpl.name}" applied to ${activePage.title} \xB7 Theme preserved.`, kind: "good" });
+      window.toast(capped ? { title: "PLAN LIMIT", text: `"${tpl.name}" trimmed to ${lim.maxSections} sections on Free tier.`, kind: "warn" } : { title: "TEMPLATE APPLIED", text: `"${tpl.name}" applied to ${activePage.title}.`, kind: "good" });
     }
   };
+  const applyAiSitePlan = (plan) => {
+    if (!plan || typeof plan !== "object") return;
+    setPage((p) => {
+      let next = { ...p };
+      if (plan.studioName) next.studioName = plan.studioName;
+      if (plan.theme) next.theme = { ...next.theme || {}, ...plan.theme };
+      if (plan.header) next.header = { ...next.header || {}, ...plan.header };
+      if (plan.footer) next.footer = { ...next.footer || {}, ...plan.footer };
+      if (plan.defaultAnimation) next.defaultAnimation = plan.defaultAnimation;
+      if (Array.isArray(plan.sections) && plan.sections.length > 0) {
+        const built = plan.sections.map((s) => materializeSpec({
+          type: s.type || "hero",
+          title: s.title,
+          inMenu: s.inMenu !== void 0 ? !!s.inMenu : void 0,
+          width: s.width,
+          pad: s.pad,
+          animate: s.animate || plan.defaultAnimation || "fade-up",
+          props: s.props || {}
+        }));
+        next = wbSyncActiveSections(next, built);
+      }
+      return wbNormalizeSite(next, creator);
+    });
+    setSelectedId(null);
+  };
+  uebAp(() => {
+    const onAiApply = (ev) => {
+      if (ev && ev.detail) applyAiSitePlan(ev.detail);
+    };
+    window.addEventListener("cina:ai-apply-site", onAiApply);
+    return () => window.removeEventListener("cina:ai-apply-site", onAiApply);
+  }, []);
   const saveSectionAsTemplate = (id) => {
     const sec = activeSections.find((s) => s.id === id);
     if (sec && window.wbSaveSection) window.wbSaveSection(sec);
@@ -20725,10 +20860,9 @@ function StudioBuilder({ creatorId }) {
     "button",
     {
       onClick: () => {
-        if (window.navigate) window.navigate("/");
-        else window.location.hash = "#/";
+        window.location.href = "Cina.html#site";
       },
-      title: "Back to Cina Cinema",
+      title: "Back to Studio Site Builder Hub",
       style: {
         width: 42,
         height: 34,
@@ -21136,7 +21270,7 @@ function StudioBuilder({ creatorId }) {
       },
       "\xD7"
     )
-  ))))), leftTab === "design" && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 14 } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "t-mono", style: { fontSize: 10, color: "var(--c-amber)", letterSpacing: ".14em", marginBottom: 8 } }, "CURATED PALETTES"), /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 } }, (window.WB_GLOBAL_PALETTES || []).map((p) => {
+  ))))), leftTab === "design" && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 14 } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "t-mono", style: { fontSize: 10, color: "var(--c-amber)", letterSpacing: ".14em", marginBottom: 8 } }, "CURATED PALETTES"), /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 6 } }, (window.WB_GLOBAL_PALETTES || []).map((p) => {
     const on = String(page.theme?.bg).toLowerCase() === p.bg.toLowerCase() && String(page.theme?.accent).toLowerCase() === p.accent.toLowerCase();
     return /* @__PURE__ */ React.createElement(
       "button",
@@ -21150,13 +21284,15 @@ function StudioBuilder({ creatorId }) {
           color: p.ink,
           borderRadius: 2,
           cursor: "pointer",
-          border: `1.5px solid ${on ? p.accent : "var(--c-line-2)"}`
+          border: `1.5px solid ${on ? p.accent : "var(--c-line-2)"}`,
+          minWidth: 0,
+          overflow: "hidden"
         }
       },
-      /* @__PURE__ */ React.createElement("div", { className: "t-mono", style: { fontSize: 10, fontWeight: 700, letterSpacing: ".08em" } }, p.name),
+      /* @__PURE__ */ React.createElement("div", { className: "t-mono", style: { fontSize: 10, fontWeight: 700, letterSpacing: ".06em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, p.name),
       /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 4, marginTop: 6 } }, /* @__PURE__ */ React.createElement("span", { style: { width: 12, height: 12, borderRadius: 1, background: p.bg, border: "1px solid rgba(128,128,128,.4)" } }), /* @__PURE__ */ React.createElement("span", { style: { width: 12, height: 12, borderRadius: 1, background: p.ink } }), /* @__PURE__ */ React.createElement("span", { style: { width: 12, height: 12, borderRadius: 1, background: p.accent } }))
     );
-  }))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "t-mono", style: { fontSize: 10, color: "var(--c-amber)", letterSpacing: ".14em", marginBottom: 8 } }, "TYPOGRAPHIC PAIRINGS"), /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 } }, (WB_FONT_PAIRINGS || []).map((pr) => {
+  }))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "t-mono", style: { fontSize: 10, color: "var(--c-amber)", letterSpacing: ".14em", marginBottom: 8 } }, "TYPOGRAPHIC PAIRINGS"), /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 6 } }, (WB_FONT_PAIRINGS || []).map((pr) => {
     const active = page.theme?.headlineFont === pr.headline && page.theme?.bodyFont === pr.body;
     return /* @__PURE__ */ React.createElement(
       "button",
@@ -21170,11 +21306,13 @@ function StudioBuilder({ creatorId }) {
           border: `1px solid ${active ? "var(--c-amber)" : "var(--c-line)"}`,
           borderRadius: 2,
           cursor: "pointer",
-          color: "var(--c-ink)"
+          color: "var(--c-ink)",
+          minWidth: 0,
+          overflow: "hidden"
         }
       },
       /* @__PURE__ */ React.createElement("div", { style: { fontFamily: wbFont(pr.headline), fontStyle: "italic", fontSize: 17 } }, "Ag"),
-      /* @__PURE__ */ React.createElement("div", { className: "t-mono", style: { fontSize: 9.5, color: active ? "var(--c-amber)" : "var(--c-ink-4)", marginTop: 3 } }, pr.name.toUpperCase())
+      /* @__PURE__ */ React.createElement("div", { className: "t-mono", style: { fontSize: 9.5, color: active ? "var(--c-amber)" : "var(--c-ink-4)", marginTop: 3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, pr.name.toUpperCase())
     );
   }))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "t-mono", style: { fontSize: 10, color: "var(--c-ink-3)", letterSpacing: ".14em", marginBottom: 8 } }, "OPEN IN RIGHT INSPECTOR"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 5 } }, [
     ["colors", "Colors & Contrast Swatches"],
@@ -21309,17 +21447,18 @@ function StudioBuilder({ creatorId }) {
       prod.image ? "Change Photo" : "Add Photo"
     ), /* @__PURE__ */ React.createElement("button", { onClick: () => deleteProduct(prod.id), style: { ...smBtnV2, padding: "6px 8px", color: "var(--c-blood-l)", borderColor: "var(--c-blood)" } }, "Delete"))));
   }))))));
-  const wrapLeft = (kids) => compactUI ? showMobileOutline ? /* @__PURE__ */ React.createElement(CinaSheet, { side: "left", title: "Workspace", onClose: () => setShowMobileOutline(false), width: phoneUI ? 360 : 350, bodyStyle: { padding: 0, display: "flex", flexDirection: "column", overflow: "hidden" } }, kids) : null : /* @__PURE__ */ React.createElement("aside", { style: { borderRight: "1px solid var(--c-line)", display: "flex", flexDirection: "column", background: "var(--c-panel)", overflow: "hidden" } }, kids);
-  const wrapRight = (kids) => compactUI ? showMobileInspector ? /* @__PURE__ */ React.createElement(CinaSheet, { title: selected ? "Section Inspector" : "Design System", onClose: () => setShowMobileInspector(false), width: phoneUI ? 400 : 380, bodyStyle: { padding: 0 } }, kids) : null : /* @__PURE__ */ React.createElement("aside", { style: { borderLeft: "1px solid var(--c-line)", overflowY: "auto", overflowX: "hidden", minHeight: 0, height: "100vh", background: "var(--c-panel)" } }, kids);
+  const wrapLeft = (kids) => compactUI ? showMobileOutline ? /* @__PURE__ */ React.createElement(CinaSheet, { side: "left", title: "Workspace", onClose: () => setShowMobileOutline(false), width: phoneUI ? 360 : 350, bodyStyle: { padding: 0, display: "flex", flexDirection: "column", overflow: "hidden" } }, kids) : null : /* @__PURE__ */ React.createElement("aside", { style: { borderRight: "1px solid var(--c-line)", display: "flex", flexDirection: "column", background: "var(--c-panel)", overflow: "hidden", minWidth: 0, minHeight: 0, height: "100%" } }, kids);
+  const wrapRight = (kids) => compactUI ? showMobileInspector ? /* @__PURE__ */ React.createElement(CinaSheet, { title: selected ? "Section Inspector" : "Design System", onClose: () => setShowMobileInspector(false), width: phoneUI ? 400 : 380, bodyStyle: { padding: 0 } }, kids) : null : /* @__PURE__ */ React.createElement("aside", { style: { borderLeft: "1px solid var(--c-line)", overflowY: "auto", overflowX: "hidden", minWidth: 0, minHeight: 0, height: "100%", background: "var(--c-panel)" } }, kids);
   return /* @__PURE__ */ React.createElement("div", { style: {
     height: "100vh",
+    width: "100%",
     display: "grid",
-    gridTemplateColumns: compactUI ? "1fr" : "336px 1fr 324px",
-    gridTemplateRows: "100vh",
+    gridTemplateRows: "52px minmax(0, 1fr)",
+    gridTemplateColumns: "minmax(0, 1fr)",
     background: "var(--c-bg)",
     color: "var(--c-ink)",
     overflow: "hidden"
-  } }, wrapLeft(leftWorkspaceContent), /* @__PURE__ */ React.createElement("main", { style: { display: "flex", flexDirection: "column", overflow: "hidden", minWidth: 0, gridColumn: compactUI ? "1" : "auto" } }, /* @__PURE__ */ React.createElement(
+  } }, /* @__PURE__ */ React.createElement(
     BuilderToolbar,
     {
       page,
@@ -21351,9 +21490,22 @@ function StudioBuilder({ creatorId }) {
         setShowMobileInspector(true);
         setShowMobileOutline(false);
       },
-      onPlan: () => setPlanOpen(true)
+      onPlan: () => setPlanOpen(true),
+      onOpenAi: () => window.openCinaAiChat ? window.openCinaAiChat() : setAiOpen(true),
+      onBackToSiteHub: () => {
+        window.location.href = "Cina.html#site";
+      }
     }
-  ), /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement("div", { style: {
+    display: "grid",
+    gridTemplateColumns: compactUI ? "minmax(0, 1fr)" : "clamp(264px, 21.5%, 336px) minmax(0, 1fr) clamp(288px, 23%, 356px)",
+    gridTemplateRows: "minmax(0, 1fr)",
+    width: "100%",
+    height: "100%",
+    minHeight: 0,
+    minWidth: 0,
+    overflow: "hidden"
+  } }, wrapLeft(leftWorkspaceContent), /* @__PURE__ */ React.createElement("main", { style: { display: "flex", flexDirection: "column", overflow: "hidden", minWidth: 0, minHeight: 0, height: "100%" } }, /* @__PURE__ */ React.createElement(
     "div",
     {
       "data-builder-canvas": "true",
@@ -21364,7 +21516,7 @@ function StudioBuilder({ creatorId }) {
         flex: 1,
         overflowY: "auto",
         background: "#060608",
-        padding: previewMode === "desktop" ? 0 : 28,
+        padding: previewMode === "desktop" ? 0 : "24px 20px 80px",
         display: "flex",
         justifyContent: "center",
         alignItems: "flex-start"
@@ -21438,7 +21590,7 @@ function StudioBuilder({ creatorId }) {
         onOpenLogoStudio: () => setLogoStudioOpen(true)
       }
     )
-  ), planOpen && /* @__PURE__ */ React.createElement(BuilderPlanSheet, { page, onClose: () => setPlanOpen(false), onPick: (id) => {
+  )), planOpen && /* @__PURE__ */ React.createElement(BuilderPlanSheet, { page, onClose: () => setPlanOpen(false), onPick: (id) => {
     updatePage({ tier: id, _upsell: null });
     setPlanOpen(false);
   } }), insertOpen && /* @__PURE__ */ React.createElement(
@@ -21485,8 +21637,8 @@ function StudioBuilder({ creatorId }) {
     {
       page,
       onClose: () => setAiOpen(false),
-      onApply: (updates) => {
-        setPage((p) => wbNormalizeSite({ ...p, ...updates }, creator));
+      onApply: (plan) => {
+        applyAiSitePlan(plan);
         setAiOpen(false);
       }
     }
@@ -21787,7 +21939,7 @@ function SectionInspectorV3({ section, onChange, onChangeMeta, onMove, onRemove,
       }
     },
     "\u2190 Design System"
-  ), /* @__PURE__ */ React.createElement("span", { className: "t-mono", style: { fontSize: 10, color: "var(--c-ink-4)", letterSpacing: ".06em" } }, "Click text on canvas to edit")), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 12 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 12, alignItems: "flex-start" } }, /* @__PURE__ */ React.createElement("div", { style: { width: 96, flexShrink: 0 } }, window.BlockThumb ? React.createElement(window.BlockThumb, { type: section.type, accent: tkc("amber") }) : null), /* @__PURE__ */ React.createElement("div", { style: { minWidth: 0, flex: 1 } }, /* @__PURE__ */ React.createElement("div", { className: "t-mono", style: { fontSize: "var(--fs-label)", color: "var(--c-amber)", letterSpacing: ".16em" } }, "SECTION"), /* @__PURE__ */ React.createElement("div", { className: "t-display", style: { fontStyle: "italic", fontSize: "var(--fs-lead)", fontWeight: 500, marginTop: 3, lineHeight: 1.05 } }, meta?.name), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "var(--fs-label)", color: "var(--c-ink-3)", marginTop: 3, lineHeight: 1.4 } }, meta?.desc))), /* @__PURE__ */ React.createElement(RestyleRowI3, { section, onChange, onChangeMeta })), /* @__PURE__ */ React.createElement(CinaTabs, { tabs: i3Tabs, value: i3Tab, onChange: setI3Tab, style: { margin: "0 -18px", padding: "0 10px" } }), i3Tab === "layout" && section.type !== "spacer" && section.type !== "footer" && /* @__PURE__ */ React.createElement(GroupI3, { flat: true, title: "SECTION SETTINGS", defaultOpen: true }, /* @__PURE__ */ React.createElement(FieldI3, { label: "SECTION TITLE", hint: "Names this section \u2014 used as its menu label." }, /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement("span", { className: "t-mono", style: { fontSize: 10, color: "var(--c-ink-4)", letterSpacing: ".06em" } }, "Click text on canvas to edit")), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 12 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 12, alignItems: "flex-start" } }, /* @__PURE__ */ React.createElement("div", { style: { width: 96, flexShrink: 0 } }, window.BlockThumb ? React.createElement(window.BlockThumb, { type: section.type, accent: tkc("amber") }) : null), /* @__PURE__ */ React.createElement("div", { style: { minWidth: 0, flex: 1 } }, /* @__PURE__ */ React.createElement("div", { className: "t-mono", style: { fontSize: "var(--fs-label)", color: "var(--c-amber)", letterSpacing: ".16em" } }, "SECTION"), /* @__PURE__ */ React.createElement("div", { className: "t-display", style: { fontStyle: "italic", fontSize: "var(--fs-lead)", fontWeight: 500, marginTop: 3, lineHeight: 1.05 } }, meta?.name), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "var(--fs-label)", color: "var(--c-ink-3)", marginTop: 3, lineHeight: 1.4 } }, meta?.desc))), /* @__PURE__ */ React.createElement(RestyleRowI3, { section, onChange, onChangeMeta })), /* @__PURE__ */ React.createElement(CinaTabs, { tabs: i3Tabs, value: i3Tab, onChange: setI3Tab, style: { margin: 0, padding: 0, flexWrap: "wrap", rowGap: 2 } }), i3Tab === "layout" && section.type !== "spacer" && section.type !== "footer" && /* @__PURE__ */ React.createElement(GroupI3, { flat: true, title: "SECTION SETTINGS", defaultOpen: true }, /* @__PURE__ */ React.createElement(FieldI3, { label: "SECTION TITLE", hint: "Names this section \u2014 used as its menu label." }, /* @__PURE__ */ React.createElement(
     "input",
     {
       value: section.title || "",
@@ -21819,7 +21971,15 @@ function SectionInspectorV3({ section, onChange, onChangeMeta, onMove, onRemove,
       onChange: (v) => onChangeMeta({ margin: v }),
       options: [["none", "None"], ["sm", "Small"], ["md", "Medium"], ["lg", "Large"]]
     }
-  )), i3Tab === "type" && section.type !== "spacer" && /* @__PURE__ */ React.createElement(GroupI3, { flat: true, title: "TYPOGRAPHY", defaultOpen: false }, /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement(
+    SelI3,
+    {
+      label: "Content alignment",
+      value: p._align || "inherit",
+      onChange: (v) => set({ _align: v === "inherit" ? null : v }),
+      options: [["inherit", "Default"], ["left", "Left aligned"], ["center", "Centered"]]
+    }
+  ), /* @__PURE__ */ React.createElement(TogI3, { label: "Top hairline rule", value: !!p._topRule, onChange: (v) => set({ _topRule: v }) })), i3Tab === "type" && section.type !== "spacer" && /* @__PURE__ */ React.createElement(GroupI3, { flat: true, title: "TYPOGRAPHY", defaultOpen: false }, /* @__PURE__ */ React.createElement(
     SlI3,
     {
       label: "Heading size",
@@ -21847,9 +22007,17 @@ function SectionInspectorV3({ section, onChange, onChangeMeta, onMove, onRemove,
       label: "Font family",
       value: (p._typo || {}).headline || "inherit",
       onChange: (v) => set({ _typo: { ...p._typo || {}, headline: v === "inherit" ? null : v } }),
-      options: [["inherit", "Theme default"], ["display", "Display \xB7 serif"], ["sans", "Sans"], ["mono", "Mono"]]
+      options: [["inherit", "Theme default"], ...Object.entries(window.WB_FONTS || {}).map(([k, f]) => [k, f.label])]
     }
-  ), /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement(FieldI3, { label: "CUSTOM GOOGLE FONT (ANY)", hint: "Type any Google Fonts name (e.g. Libre Baskerville, Oswald, Lora)" }, /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      value: WB_FONTS[(p._typo || {}).headline] ? "" : (p._typo || {}).headline || "",
+      placeholder: "e.g. Libre Baskerville",
+      onChange: (e) => set({ _typo: { ...p._typo || {}, headline: e.target.value.trim() || null } }),
+      style: inpI3
+    }
+  )), /* @__PURE__ */ React.createElement(
     SelI3,
     {
       label: "Weight",
@@ -22466,12 +22634,14 @@ function variantsForV3(type) {
     ],
     store: [
       { id: "grid", name: "3-up grid", desc: "Three large product cards", metaPatch: {}, propsPatch: { layout: "grid" } },
-      { id: "row", name: "4-up row", desc: "Tighter product row", metaPatch: { width: "wide" }, propsPatch: { layout: "row" } }
+      { id: "row", name: "4-up row", desc: "Tighter product row", metaPatch: { width: "wide" }, propsPatch: { layout: "row" } },
+      { id: "panel", name: "Framed showcase", desc: "Products on raised gallery panel", metaPatch: { pad: "spacious" }, propsPatch: { layout: "grid", _bgTone: "panel" } }
     ],
     films: [
       { id: "poster", name: "Caption below", desc: "Clean poster, title beneath", metaPatch: {}, propsPatch: { layout: "poster" } },
       { id: "overlay", name: "Title on image", desc: "Poster with overlaid title", metaPatch: {}, propsPatch: { layout: "overlay" } },
-      { id: "list", name: "Filmography", desc: "Horizontal list rows", metaPatch: { width: "container" }, propsPatch: { layout: "list" } }
+      { id: "list", name: "Filmography", desc: "Horizontal list rows", metaPatch: { width: "container" }, propsPatch: { layout: "list" } },
+      { id: "wide-wall", name: "Wide exhibition", desc: "Full width catalog wall", metaPatch: { width: "wide" }, propsPatch: { layout: "poster", count: 9 } }
     ],
     marquee: [
       { id: "slow", name: "Slow drift", desc: "Calm 30s loop", metaPatch: {}, propsPatch: { speed: 30 } },
@@ -22509,6 +22679,58 @@ function variantsForV3(type) {
 }
 window.variantsForV3 = variantsForV3;
 const PAGE_TEMPLATES = [
+  {
+    id: "awwwards-monolith",
+    name: "Awwwards Monolith",
+    tag: "SOTD \xB7 BOLD",
+    blurb: "Architectural parallax staging, high-contrast Instrument Serif headlines, stats band, live merch & dispatches.",
+    themePatch: { bg: "#08080A", ink: "#F5F2EB", accent: "#E48D3C", headlineFont: "instrument", bodyFont: "inter", radius: 0, btnStyle: "outline", btnRadius: 0 },
+    specs: [
+      { type: "hero-parallax", title: "Home", width: "full", pad: "spacious", props: { kicker: "OFFICIAL SELECTION \xB7 ATELIER", sub: "Form, tension, and light calibrated for large screens.", bgImage: "noir-rain", overlay: 0.52, cta: { label: "Explore catalog", href: "#films" } } },
+      { type: "marquee", width: "full", props: { text: "ATELIER CINEMA \xB7 35MM SCAN \xB7 INTERACTIVE PREMIERES \xB7 ARCHIVAL PRINTS", speed: 20 } },
+      { type: "stats", width: "full", props: { _bgTone: "deep" } },
+      { type: "featured", title: "Spotlight", width: "wide" },
+      { type: "films", title: "Works", inMenu: true, width: "wide", props: { layout: "overlay", count: 6 } },
+      { type: "gallery", title: "Plates", inMenu: true, width: "wide", props: { count: 9 } },
+      { type: "store", title: "Editions", inMenu: true, props: { layout: "grid" } },
+      { type: "blog", title: "Notebook", inMenu: true },
+      { type: "newsletter" },
+      { type: "footer" }
+    ]
+  },
+  {
+    id: "gallery-paper",
+    name: "Gallery Broadsheet",
+    tag: "EDITORIAL",
+    blurb: "Warm gallery paper palette, Bodoni Moda serif typography, critic pull quotes & exhibition grid.",
+    themePatch: { bg: "#F6F3EE", ink: "#171614", accent: "#B8472A", headlineFont: "bodoni", bodyFont: "newsreader", radius: 2, btnStyle: "underline", btnRadius: 0 },
+    specs: [
+      { type: "hero-split", title: "Home", props: { kicker: "ATELIER JOURNAL", sub: "Restored celluloid prints, critical essays, and limited clothbound monographs.", bgImage: "desert" } },
+      { type: "press", title: "Critics", inMenu: true, props: { _bgTone: "panel" } },
+      { type: "films", title: "Catalog", inMenu: true, props: { layout: "list", count: 8 } },
+      { type: "awards", title: "Laurels", inMenu: true },
+      { type: "blog", title: "Dispatches", inMenu: true },
+      { type: "store", title: "Books & Prints", inMenu: true },
+      { type: "contact", title: "Contact", inMenu: true },
+      { type: "footer" }
+    ]
+  },
+  {
+    id: "avant-noir",
+    name: "Avant-Garde Noir",
+    tag: "CONCEPT",
+    blurb: "Syne kinetic display typography, midnight cobalt/slate accents, interactive branched premieres & cast vault.",
+    themePatch: { bg: "#080C18", ink: "#EEF2FA", accent: "#6CA0F6", headlineFont: "syne", bodyFont: "manrope", radius: 4, btnStyle: "solid", btnRadius: 2 },
+    specs: [
+      { type: "hero-video", title: "Home", width: "full", props: { kicker: "BRANCHED CINEMA", sub: "Every fork leaves a trace. Enter the live screening room." } },
+      { type: "branched-shelf", title: "Branched", inMenu: true },
+      { type: "actor-vault", title: "Cast", inMenu: true, width: "wide" },
+      { type: "trailers-shelf", title: "Reels", inMenu: true },
+      { type: "shop-nft", title: "Patronage", inMenu: true },
+      { type: "newsletter" },
+      { type: "footer" }
+    ]
+  },
   {
     id: "film-first",
     name: "Film-first",
@@ -23031,13 +23253,20 @@ function WBScaler({ designWidth, children }) {
     const [placed, setPlaced] = useState(false);
     const [hasStore, setHasStore] = useState(() => storeConnected());
     const [inBuilder, setInBuilder] = useState(isInBuilder);
+    const [storeCfg, setStoreCfg] = useState(() => window.wbLoadStoreSettings ? window.wbLoadStoreSettings() : { symbol: "$", flatShipping: 8, freeShippingOver: 75, taxRatePct: 8.5, promoCode: "SAFELIGHT10", promoPct: 10, fulfillmentNote: "Ships worldwide \xB7 3\u20135 business days" });
+    const [promoInput, setPromoInput] = useState("");
+    const [promoApplied, setPromoApplied] = useState(false);
     useEffect(() => {
       const onChange = () => setList([...items]);
       const onOpen = () => {
         setPlaced(false);
         setOpen(true);
+        if (window.wbLoadStoreSettings) setStoreCfg(window.wbLoadStoreSettings());
       };
-      const onStore = () => setHasStore(storeConnected());
+      const onStore = () => {
+        setHasStore(storeConnected());
+        if (window.wbLoadStoreSettings) setStoreCfg(window.wbLoadStoreSettings());
+      };
       const onHash = () => setInBuilder(isInBuilder());
       bus.addEventListener("change", onChange);
       window.addEventListener("cina:cart-open", onOpen);
@@ -23050,8 +23279,16 @@ function WBScaler({ designWidth, children }) {
         window.removeEventListener("hashchange", onHash);
       };
     }, []);
+    const sym = storeCfg.symbol || "$";
     const count = list.reduce((n, i) => n + i.qty, 0);
     const subtotal = list.reduce((n, i) => n + i.qty * (Number(i.price) || 0), 0);
+    const discount = promoApplied && storeCfg.promoPct ? subtotal * (Number(storeCfg.promoPct) / 100) : 0;
+    const discountedSub = Math.max(0, subtotal - discount);
+    const freeThreshold = Number(storeCfg.freeShippingOver || 0);
+    const shipping = discountedSub === 0 ? 0 : freeThreshold > 0 && discountedSub >= freeThreshold ? 0 : Number(storeCfg.flatShipping || 0);
+    const tax = discountedSub * (Number(storeCfg.taxRatePct || 0) / 100);
+    const grandTotal = discountedSub + shipping + tax;
+    const toFreeShip = freeThreshold > 0 ? Math.max(0, freeThreshold - discountedSub) : 0;
     const setQty = (k, d) => {
       items = items.map((i) => key(i) === k ? { ...i, qty: Math.max(0, i.qty + d) } : i).filter((i) => i.qty > 0);
       emit();
@@ -23095,15 +23332,30 @@ function WBScaler({ designWidth, children }) {
       flexDirection: "column",
       fontFamily: "var(--f-sans, system-ui)",
       color: `var(--c-ink, ${tkc("ink")})`
-    } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 10, padding: "18px 20px", borderBottom: `1px solid var(--c-line, ${tkc("line")})` } }, /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "var(--f-display, Georgia, serif)", fontStyle: "italic", fontSize: "var(--fs-title)" } }, inBuilder ? "Cart drawer preview" : "Your bag"), /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "var(--f-mono, monospace)", fontSize: "var(--fs-label)", color: `var(--c-ink-4, ${tkc("ink-3")})`, letterSpacing: ".14em", fontVariantNumeric: "tabular-nums" } }, count, " ITEM", count === 1 ? "" : "S"), /* @__PURE__ */ React.createElement("span", { style: { flex: 1 } }), /* @__PURE__ */ React.createElement("button", { onClick: () => setOpen(false), "aria-label": "Close bag", style: { width: 32, height: 32, borderRadius: "2px", background: "transparent", border: `1px solid var(--c-line-2, ${tkc("line")})`, color: `var(--c-ink-3, ${tkc("ink-3")})`, cursor: "pointer" } }, "\u2715")), placed ? /* @__PURE__ */ React.createElement("div", { style: { flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14, padding: 30, textAlign: "center" } }, /* @__PURE__ */ React.createElement("div", { style: { width: 48, height: 48, borderRadius: "2px", background: "rgba(95,165,106,.15)", color: `var(--c-good, ${tkc("good")})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "var(--fs-title)", border: "1px solid rgba(95,165,106,.35)" } }, "\u2713"), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "var(--f-display, Georgia, serif)", fontStyle: "italic", fontSize: "var(--fs-title)" } }, "Order placed."), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "var(--fs-body)", color: `var(--c-ink-3, ${tkc("ink-3")})`, lineHeight: 1.5, maxWidth: 260 } }, "A confirmation is on its way. Print-on-demand items ship in 3\u20135 days."), /* @__PURE__ */ React.createElement("button", { onClick: () => setOpen(false), style: ctaStyle() }, "Keep browsing")) : list.length === 0 ? /* @__PURE__ */ React.createElement("div", { style: { flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12, padding: 30, textAlign: "center", color: `var(--c-ink-3, ${tkc("ink-3")})` } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "var(--f-display, Georgia, serif)", fontStyle: "italic", fontSize: "var(--fs-title)", color: `var(--c-ink-2, ${tkc("ink-2")})` } }, "Your bag is empty."), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "var(--fs-body)", lineHeight: 1.55, maxWidth: 260 } }, "Add any merch edition from the storefront section or seed a test item below to test checkout inside the builder."), /* @__PURE__ */ React.createElement("button", { onClick: () => {
+    } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 10, padding: "18px 20px", borderBottom: `1px solid var(--c-line, ${tkc("line")})` } }, /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "var(--f-display, Georgia, serif)", fontStyle: "italic", fontSize: "var(--fs-title)" } }, inBuilder ? "Cart drawer preview" : "Your bag"), /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "var(--f-mono, monospace)", fontSize: "var(--fs-label)", color: `var(--c-ink-4, ${tkc("ink-3")})`, letterSpacing: ".14em", fontVariantNumeric: "tabular-nums" } }, count, " ITEM", count === 1 ? "" : "S"), /* @__PURE__ */ React.createElement("span", { style: { flex: 1 } }), /* @__PURE__ */ React.createElement("button", { onClick: () => setOpen(false), "aria-label": "Close bag", style: { width: 32, height: 32, borderRadius: "2px", background: "transparent", border: `1px solid var(--c-line-2, ${tkc("line")})`, color: `var(--c-ink-3, ${tkc("ink-3")})`, cursor: "pointer" } }, "\u2715")), placed ? /* @__PURE__ */ React.createElement("div", { style: { flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14, padding: 30, textAlign: "center" } }, /* @__PURE__ */ React.createElement("div", { style: { width: 48, height: 48, borderRadius: "2px", background: "rgba(95,165,106,.15)", color: `var(--c-good, ${tkc("good")})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "var(--fs-title)", border: "1px solid rgba(95,165,106,.35)" } }, "\u2713"), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "var(--f-display, Georgia, serif)", fontStyle: "italic", fontSize: "var(--fs-title)" } }, "Order placed."), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "var(--fs-body)", color: `var(--c-ink-3, ${tkc("ink-3")})`, lineHeight: 1.5, maxWidth: 280 } }, storeCfg.fulfillmentNote || "A confirmation is on its way. Print-on-demand items ship in 3\u20135 days."), /* @__PURE__ */ React.createElement("button", { onClick: () => setOpen(false), style: ctaStyle() }, "Keep browsing")) : list.length === 0 ? /* @__PURE__ */ React.createElement("div", { style: { flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12, padding: 30, textAlign: "center", color: `var(--c-ink-3, ${tkc("ink-3")})` } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "var(--f-display, Georgia, serif)", fontStyle: "italic", fontSize: "var(--fs-title)", color: `var(--c-ink-2, ${tkc("ink-2")})` } }, "Your bag is empty."), /* @__PURE__ */ React.createElement("div", { style: { fontSize: "var(--fs-body)", lineHeight: 1.55, maxWidth: 260 } }, "Add any merch edition from the storefront section or seed a test item below to test checkout inside the builder."), /* @__PURE__ */ React.createElement("button", { onClick: () => {
       const prods = window.wbLoadStoreCatalog ? window.wbLoadStoreCatalog() : [];
       const pick = prods.find((p) => p.status === "active") || prods[0] || { title: "Last Light \xB7 Archival Screenprint", price: 42, type: "POSTER", swatch: "#B94134" };
       window.cinaCart.add({ name: pick.title || pick.name, price: pick.price, kind: (pick.type || pick.kind || "ITEM").toUpperCase(), color: pick.swatch || pick.color, image: (pick.images || [])[0] || pick.image });
-    }, style: { ...ctaStyle(), width: "auto", padding: "0 18px", marginTop: 6 } }, "+ Add sample edition")) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { style: { flex: 1, overflowY: "auto", padding: "12px 16px", display: "flex", flexDirection: "column", gap: 10 } }, list.map((it) => /* @__PURE__ */ React.createElement("div", { key: key(it), style: { display: "flex", gap: 12, padding: 10, borderRadius: "2px", border: `1px solid var(--c-line, ${tkc("line")})`, background: `var(--c-bg, ${tkc("bg")})` } }, /* @__PURE__ */ React.createElement("div", { style: { width: 58, height: 58, borderRadius: "2px", flexShrink: 0, overflow: "hidden", background: it.color ? `linear-gradient(135deg, ${it.color}, ${tkc("black")})` : tkc("line"), display: "flex", alignItems: "center", justifyContent: "center" } }, it.image ? /* @__PURE__ */ React.createElement("img", { src: it.image, alt: "", style: { width: "100%", height: "100%", objectFit: "cover" } }) : /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "var(--f-mono, monospace)", fontSize: "var(--fs-label)", color: tkc("white"), opacity: 0.85, letterSpacing: ".12em" } }, it.kind || "")), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "var(--f-display, Georgia, serif)", fontStyle: "italic", fontSize: "var(--fs-lead)", lineHeight: 1.15 } }, it.name), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "var(--f-mono, monospace)", fontSize: "var(--fs-label)", color: "var(--c-amber)", marginTop: 3, fontVariantNumeric: "tabular-nums" } }, "$", Number(it.price || 0).toFixed(2), it.variant ? ` \xB7 ${it.variant}` : ""), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8, marginTop: 8 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", border: `1px solid var(--c-line-2, ${tkc("line")})`, borderRadius: "2px", overflow: "hidden" } }, /* @__PURE__ */ React.createElement("button", { onClick: () => setQty(key(it), -1), style: qtyBtn() }, "\u2212"), /* @__PURE__ */ React.createElement("span", { style: { width: 28, textAlign: "center", fontFamily: "var(--f-mono, monospace)", fontSize: "var(--fs-body)", fontVariantNumeric: "tabular-nums" } }, it.qty), /* @__PURE__ */ React.createElement("button", { onClick: () => setQty(key(it), 1), style: qtyBtn() }, "+")), /* @__PURE__ */ React.createElement("span", { style: { flex: 1 } }), /* @__PURE__ */ React.createElement("button", { onClick: () => setQty(key(it), -it.qty), style: { background: "transparent", border: "none", color: `var(--c-ink-4, ${tkc("ink-3")})`, cursor: "pointer", fontFamily: "var(--f-mono, monospace)", fontSize: "var(--fs-label)", letterSpacing: ".12em" } }, "REMOVE")))))), /* @__PURE__ */ React.createElement("div", { style: { padding: "16px 20px", borderTop: `1px solid var(--c-line, ${tkc("line")})` } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 14 } }, /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "var(--f-mono, monospace)", fontSize: "var(--fs-label)", color: `var(--c-ink-3, ${tkc("ink-3")})`, letterSpacing: ".14em" } }, "SUBTOTAL"), /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "var(--f-display, Georgia, serif)", fontStyle: "italic", fontSize: "var(--fs-title)", fontVariantNumeric: "tabular-nums" } }, "$", subtotal.toFixed(2))), /* @__PURE__ */ React.createElement("button", { onClick: () => {
+    }, style: { ...ctaStyle(), width: "auto", padding: "0 18px", marginTop: 6 } }, "+ Add sample edition")) : /* @__PURE__ */ React.createElement(React.Fragment, null, freeThreshold > 0 && /* @__PURE__ */ React.createElement("div", { style: { padding: "8px 20px", borderBottom: `1px solid var(--c-line, ${tkc("line")})`, background: "rgba(255,255,255,0.02)", fontFamily: "var(--f-mono)", fontSize: 10.5, letterSpacing: ".08em", color: toFreeShip === 0 ? "var(--c-good)" : "var(--c-ink-3)" } }, toFreeShip === 0 ? "\u2713 FREE ARCHIVAL SHIPPING UNLOCKED" : `ADD ${sym}${toFreeShip.toFixed(2)} MORE FOR FREE SHIPPING`), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, overflowY: "auto", padding: "12px 16px", display: "flex", flexDirection: "column", gap: 10 } }, list.map((it) => /* @__PURE__ */ React.createElement("div", { key: key(it), style: { display: "flex", gap: 12, padding: 10, borderRadius: "2px", border: `1px solid var(--c-line, ${tkc("line")})`, background: `var(--c-bg, ${tkc("bg")})` } }, /* @__PURE__ */ React.createElement("div", { style: { width: 58, height: 58, borderRadius: "2px", flexShrink: 0, overflow: "hidden", background: it.color ? `linear-gradient(135deg, ${it.color}, ${tkc("black")})` : tkc("line"), display: "flex", alignItems: "center", justifyContent: "center" } }, it.image ? /* @__PURE__ */ React.createElement("img", { src: it.image, alt: "", style: { width: "100%", height: "100%", objectFit: "cover" } }) : /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "var(--f-mono, monospace)", fontSize: "var(--fs-label)", color: tkc("white"), opacity: 0.85, letterSpacing: ".12em" } }, it.kind || "")), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "var(--f-display, Georgia, serif)", fontStyle: "italic", fontSize: "var(--fs-lead)", lineHeight: 1.15 } }, it.name), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "var(--f-mono, monospace)", fontSize: "var(--fs-label)", color: "var(--c-amber)", marginTop: 3, fontVariantNumeric: "tabular-nums" } }, sym, Number(it.price || 0).toFixed(2), it.variant ? ` \xB7 ${it.variant}` : ""), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8, marginTop: 8 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", border: `1px solid var(--c-line-2, ${tkc("line")})`, borderRadius: "2px", overflow: "hidden" } }, /* @__PURE__ */ React.createElement("button", { onClick: () => setQty(key(it), -1), style: qtyBtn() }, "\u2212"), /* @__PURE__ */ React.createElement("span", { style: { width: 28, textAlign: "center", fontFamily: "var(--f-mono, monospace)", fontSize: "var(--fs-body)", fontVariantNumeric: "tabular-nums" } }, it.qty), /* @__PURE__ */ React.createElement("button", { onClick: () => setQty(key(it), 1), style: qtyBtn() }, "+")), /* @__PURE__ */ React.createElement("span", { style: { flex: 1 } }), /* @__PURE__ */ React.createElement("button", { onClick: () => setQty(key(it), -it.qty), style: { background: "transparent", border: "none", color: `var(--c-ink-4, ${tkc("ink-3")})`, cursor: "pointer", fontFamily: "var(--f-mono, monospace)", fontSize: "var(--fs-label)", letterSpacing: ".12em" } }, "REMOVE")))))), /* @__PURE__ */ React.createElement("div", { style: { padding: "14px 20px", borderTop: `1px solid var(--c-line, ${tkc("line")})`, display: "flex", flexDirection: "column", gap: 8 } }, storeCfg.promoCode && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6 } }, /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        value: promoInput,
+        onChange: (e) => setPromoInput(e.target.value.toUpperCase()),
+        placeholder: `Promo (${storeCfg.promoCode})`,
+        style: { flex: 1, minWidth: 0, padding: "6px 8px", background: `var(--c-bg, ${tkc("bg")})`, border: `1px solid var(--c-line-2, ${tkc("line")})`, borderRadius: 2, color: "inherit", fontFamily: "var(--f-mono)", fontSize: 11 }
+      }
+    ), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        onClick: () => setPromoApplied(promoInput.trim().toUpperCase() === String(storeCfg.promoCode).trim().toUpperCase()),
+        style: { padding: "0 10px", background: "transparent", border: `1px solid var(--c-line-2, ${tkc("line")})`, borderRadius: 2, color: "var(--c-amber)", fontFamily: "var(--f-mono)", fontSize: 10.5, cursor: "pointer" }
+      },
+      promoApplied ? "APPLIED" : "APPLY"
+    )), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", fontFamily: "var(--f-mono)", fontSize: 11, color: `var(--c-ink-3, ${tkc("ink-3")})` } }, /* @__PURE__ */ React.createElement("span", null, "SHIPPING"), /* @__PURE__ */ React.createElement("span", null, shipping === 0 ? "FREE" : `${sym}${shipping.toFixed(2)}`)), discount > 0 && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", fontFamily: "var(--f-mono)", fontSize: 11, color: "var(--c-good)" } }, /* @__PURE__ */ React.createElement("span", null, "DISCOUNT (", storeCfg.promoPct, "%)"), /* @__PURE__ */ React.createElement("span", null, "-", sym, discount.toFixed(2))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", fontFamily: "var(--f-mono)", fontSize: 11, color: `var(--c-ink-3, ${tkc("ink-3")})` } }, /* @__PURE__ */ React.createElement("span", null, "EST. TAX (", storeCfg.taxRatePct || 0, "%)"), /* @__PURE__ */ React.createElement("span", null, sym, tax.toFixed(2))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 6, marginTop: 2 } }, /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "var(--f-mono, monospace)", fontSize: "var(--fs-label)", color: `var(--c-ink-2, ${tkc("ink-2")})`, letterSpacing: ".14em" } }, "TOTAL"), /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "var(--f-display, Georgia, serif)", fontStyle: "italic", fontSize: "var(--fs-title)", fontVariantNumeric: "tabular-nums" } }, sym, grandTotal.toFixed(2))), /* @__PURE__ */ React.createElement("button", { onClick: () => {
       items = [];
       emit();
       setPlaced(true);
-    }, style: ctaStyle() }, "Checkout \xB7 $", subtotal.toFixed(2)), /* @__PURE__ */ React.createElement("div", { style: { marginTop: 10, fontFamily: "var(--f-mono, monospace)", fontSize: "var(--fs-label)", color: `var(--c-ink-4, ${tkc("ink-3")})`, letterSpacing: ".08em", textAlign: "center" } }, inBuilder ? "Live storefront checkout preview" : "Secure checkout \xB7 studio direct")))));
+    }, style: ctaStyle() }, "Checkout \xB7 ", sym, grandTotal.toFixed(2)), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "var(--f-mono, monospace)", fontSize: "var(--fs-label)", color: `var(--c-ink-4, ${tkc("ink-3")})`, letterSpacing: ".06em", textAlign: "center" } }, storeCfg.fulfillmentNote || (inBuilder ? "Live storefront checkout preview" : "Secure checkout \xB7 studio direct"))))));
   }
   function ctaStyle() {
     return { width: "100%", height: 44, borderRadius: "2px", border: "none", cursor: "pointer", background: "var(--c-amber)", color: tkc("on-amber"), fontFamily: "var(--f-mono, monospace)", fontSize: "var(--fs-body)", letterSpacing: ".14em", fontWeight: 700, textTransform: "uppercase" };

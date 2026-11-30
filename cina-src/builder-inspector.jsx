@@ -56,12 +56,19 @@ function ThemeInspectorV2({
   const contrast = wbContrast(t.bg, t.ink);
   const palettes = window.WB_GLOBAL_PALETTES || [];
 
+  const [fontQuery, setFontQuery] = usbIn("");
+  const [fontCat, setFontCat] = usbIn("All");
+  const allFontEntries = Object.entries(window.WB_FONTS || {});
+  const filteredFontOptions = allFontEntries
+    .filter(([, f]) => (fontCat === "All" || f.cat === fontCat) && (!fontQuery.trim() || f.label.toLowerCase().includes(fontQuery.toLowerCase())))
+    .map(([k, f]) => [k, f.label]);
+
   const TABS = [
     ["colors",   "Colors"],
     ["type",     "Type"],
-    ["layout",   "Spacing & UI"],
+    ["layout",   "Spacing"],
     ["seo",      "Page SEO"],
-    ["chrome",   "Header & Footer"],
+    ["chrome",   "Chrome"],
     ["identity", "Domain"],
   ];
 
@@ -69,21 +76,21 @@ function ThemeInspectorV2({
   const secBtnPreview = wbBtnCss ? wbBtnCss(t, t.accent, "secondary") : { border: `1px solid ${t.accent}`, color: t.accent };
 
   return (
-    <div style={{ padding: "18px 16px", display: "flex", flexDirection: "column" }}>
-      <div style={{ paddingBottom: 14 }}>
+    <div style={{ padding: "16px 14px 80px", boxSizing: "border-box", width: "100%", display: "flex", flexDirection: "column", minWidth: 0 }}>
+      <div style={{ paddingBottom: 12 }}>
         <div className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-amber)", letterSpacing: ".16em" }}>DESIGN SYSTEM</div>
         <div className="t-display" style={{ fontStyle: "italic", fontSize: "var(--fs-title)", fontWeight: 500, marginTop: 4 }}>Global Styles &amp; SEO</div>
-        <div style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-3)", marginTop: 4, lineHeight: 1.5 }}>
-          Sitewide palettes, typography scale, spacing rhythm, and page SEO. Click copy directly on the canvas to edit text.
+        <div style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-3)", marginTop: 4, lineHeight: 1.45 }}>
+          Sitewide palettes, Google Fonts, spacing rhythm, and SEO. Click copy on canvas to edit.
         </div>
       </div>
 
-      <CinaTabs tabs={TABS} value={tab} onChange={pickTab} style={{ margin: "0 -16px", padding: "0 8px" }}/>
+      <CinaTabs tabs={TABS} value={tab} onChange={pickTab} style={{ margin: 0, padding: 0, flexWrap: "wrap", rowGap: 2 }}/>
 
       {/* ─── COLORS ──────────────────────────────────────────────── */}
       <InsGroup label="Color Palette" tabbed open={tab === "colors"}>
         <FieldV2 label="CURATED PALETTES">
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 6, width: "100%", boxSizing: "border-box" }}>
             {palettes.map(p => {
               const on = String(t.bg).toLowerCase() === p.bg.toLowerCase() && String(t.accent).toLowerCase() === p.accent.toLowerCase();
               return (
@@ -92,20 +99,20 @@ function ThemeInspectorV2({
                   onClick={() => onTheme({ bg: p.bg, ink: p.ink, accent: p.accent })}
                   title={p.mood}
                   style={{
-                    padding: "9px 10px", textAlign: "left", cursor: "pointer", borderRadius: 2,
-                    background: p.bg, color: p.ink,
+                    padding: "8px 9px", textAlign: "left", cursor: "pointer", borderRadius: 2,
+                    background: p.bg, color: p.ink, minWidth: 0, overflow: "hidden", boxSizing: "border-box",
                     border: `1.5px solid ${on ? p.accent : "var(--c-line-2)"}`,
-                    display: "flex", flexDirection: "column", gap: 6,
+                    display: "flex", flexDirection: "column", gap: 5,
                   }}
                 >
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
-                    <span className="t-mono" style={{ fontSize: 10.5, letterSpacing: ".1em", fontWeight: 700 }}>{p.name.toUpperCase()}</span>
-                    <span style={{ display: "inline-flex", gap: 3 }}>
-                      <span style={{ width: 9, height: 9, borderRadius: "50%", background: p.ink, border: "1px solid rgba(128,128,128,.3)" }}/>
-                      <span style={{ width: 9, height: 9, borderRadius: "50%", background: p.accent }}/>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 4, minWidth: 0 }}>
+                    <span className="t-mono" style={{ fontSize: 10, letterSpacing: ".06em", fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.name.toUpperCase()}</span>
+                    <span style={{ display: "inline-flex", gap: 3, flexShrink: 0 }}>
+                      <span style={{ width: 8, height: 8, borderRadius: "50%", background: p.ink, border: "1px solid rgba(128,128,128,.3)" }}/>
+                      <span style={{ width: 8, height: 8, borderRadius: "50%", background: p.accent }}/>
                     </span>
                   </div>
-                  <span style={{ fontSize: 10.5, opacity: 0.72, lineHeight: 1.25, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{p.mood}</span>
+                  <span style={{ fontSize: 10, opacity: 0.72, lineHeight: 1.25, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{p.mood}</span>
                 </button>
               );
             })}
@@ -126,25 +133,25 @@ function ThemeInspectorV2({
         </div>
 
         <FieldV2 label="CUSTOM COLOR TOKENS">
-          <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 8 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 8 }}>
             <ColorRow label="CANVAS BACKGROUND" value={t.bg || "#0A0A0C"} onChange={v => onTheme({ bg: v })}/>
             <ColorRow label="PRIMARY INK"       value={t.ink || "#F3EFEA"} onChange={v => onTheme({ ink: v })}/>
             <ColorRow label="ACCENT"            value={t.accent || "#E48D3C"} onChange={v => onTheme({ accent: v })}/>
           </div>
           <div className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-4)", letterSpacing: ".14em", margin: "12px 0 6px" }}>SURFACE SWATCHES</div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(9, 1fr)", gap: 5 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(9, minmax(0, 1fr))", gap: 4, width: "100%" }}>
             {WB_BG_SWATCHES.map(c => (
               <button key={c} onClick={() => onTheme({ bg: c })} title={c} style={{
-                aspectRatio: "1", borderRadius: 2, cursor: "pointer", background: c,
+                width: "100%", aspectRatio: "1", padding: 0, borderRadius: 2, cursor: "pointer", background: c,
                 border: (t.bg || "").toLowerCase() === c.toLowerCase() ? "2px solid var(--c-amber)" : "1px solid var(--c-line-2)",
               }}/>
             ))}
           </div>
           <div className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-4)", letterSpacing: ".14em", margin: "12px 0 6px" }}>ACCENT SWATCHES</div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(9, 1fr)", gap: 5 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(9, minmax(0, 1fr))", gap: 4, width: "100%" }}>
             {WB_ACCENT_SWATCHES.map(c => (
               <button key={c} onClick={() => onTheme({ accent: c })} title={c} style={{
-                aspectRatio: "1", borderRadius: 2, cursor: "pointer", background: c,
+                width: "100%", aspectRatio: "1", padding: 0, borderRadius: 2, cursor: "pointer", background: c,
                 border: (t.accent || "").toLowerCase() === c.toLowerCase() ? "2px solid var(--c-amber)" : "1px solid var(--c-line-2)",
               }}/>
             ))}
@@ -152,12 +159,12 @@ function ThemeInspectorV2({
         </FieldV2>
       </InsGroup>
 
-      {/* ─── TYPOGRAPHY ──────────────────────────────────────────── */}
+      {/* ─── TYPOGRAPHY & GOOGLE FONTS ───────────────────────────── */}
       <InsGroup label="Typography" tabbed open={tab === "type"}>
         <div style={{
           padding: "14px", background: t.bg, color: t.ink, border: "1px solid var(--c-line-2)", borderRadius: 2,
         }}>
-          <div className="t-mono" style={{ fontSize: 10, color: t.accent, letterSpacing: ".14em", marginBottom: 4 }}>TYPE SPECIMEN</div>
+          <div className="t-mono" style={{ fontSize: 10, color: t.accent, letterSpacing: ".14em", marginBottom: 4 }}>LIVE GOOGLE FONT SPECIMEN</div>
           <div style={{ fontFamily: wbFont(t.headlineFont), fontStyle: "italic", fontSize: 22 * (t.fontScale || 1), lineHeight: 1.08 }}>
             {page.studioName}
           </div>
@@ -167,30 +174,70 @@ function ThemeInspectorV2({
         </div>
 
         <FieldV2 label="CURATED FONT PAIRINGS">
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 6 }}>
             {WB_FONT_PAIRINGS.map(pr => {
               const active = t.headlineFont === pr.headline && t.bodyFont === pr.body;
               return (
                 <button
                   key={pr.name}
                   onClick={() => onTheme({ headlineFont: pr.headline, bodyFont: pr.body })}
-                  title={`${WB_FONTS[pr.headline].label} headlines · ${WB_FONTS[pr.body].label} body`}
+                  title={`${WB_FONTS[pr.headline]?.label || pr.headline} · ${WB_FONTS[pr.body]?.label || pr.body}`}
                   style={{
-                    padding: "9px 10px 7px", textAlign: "left", cursor: "pointer", borderRadius: 2,
+                    padding: "8px 9px 7px", textAlign: "left", cursor: "pointer", borderRadius: 2,
                     background: active ? "rgba(var(--accent-rgb),.10)" : "var(--c-bg)",
                     border: `1px solid ${active ? "var(--c-amber)" : "var(--c-line-2)"}`,
-                    color: "var(--c-ink)",
+                    color: "var(--c-ink)", minWidth: 0, overflow: "hidden",
                   }}
                 >
                   <span style={{ display: "block", fontFamily: wbFont(pr.headline), fontStyle: "italic", fontSize: "var(--fs-lead)", lineHeight: 1.1 }}>Ag</span>
-                  <span className="t-mono" style={{ display: "block", fontSize: 10, letterSpacing: ".12em", color: active ? "var(--c-amber)" : "var(--c-ink-4)", marginTop: 4, textTransform: "uppercase" }}>{pr.name}</span>
+                  <span className="t-mono" style={{ display: "block", fontSize: 9.5, letterSpacing: ".08em", color: active ? "var(--c-amber)" : "var(--c-ink-4)", marginTop: 4, textTransform: "uppercase", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{pr.name}</span>
                 </button>
               );
             })}
           </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 10 }}>
-            <SelectV2 label="Headline font" value={t.headlineFont || "display"} onChange={v => onTheme({ headlineFont: v })} options={Object.entries(WB_FONTS).map(([k, f]) => [k, f.label])}/>
-            <SelectV2 label="Body font"     value={t.bodyFont || "sans"}        onChange={v => onTheme({ bodyFont: v })}     options={Object.entries(WB_FONTS).map(([k, f]) => [k, f.label])}/>
+        </FieldV2>
+
+        <FieldV2 label="GOOGLE FONTS LIBRARY (30+ & CUSTOM)">
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginBottom: 8 }}>
+            {["All", "Serif", "Display", "Sans", "Mono"].map(cat => (
+              <button key={cat} onClick={() => setFontCat(cat)} style={{
+                padding: "3px 7px", borderRadius: 2, cursor: "pointer",
+                background: fontCat === cat ? "rgba(var(--accent-rgb),.14)" : "var(--c-bg)",
+                border: `1px solid ${fontCat === cat ? "var(--c-amber)" : "var(--c-line)"}`,
+                color: fontCat === cat ? "var(--c-amber)" : "var(--c-ink-3)",
+                fontFamily: "var(--f-mono)", fontSize: 9.5, letterSpacing: ".08em",
+              }}>{cat}</button>
+            ))}
+          </div>
+          <input value={fontQuery} onChange={e => setFontQuery(e.target.value)} placeholder="Search fonts…" style={{ ...inpV2, marginBottom: 8 }}/>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <SelectV2
+              label="Headline font"
+              value={WB_FONTS[t.headlineFont] ? t.headlineFont : "display"}
+              onChange={v => onTheme({ headlineFont: v })}
+              options={filteredFontOptions.length ? filteredFontOptions : allFontEntries.map(([k, f]) => [k, f.label])}
+            />
+            <SelectV2
+              label="Body font"
+              value={WB_FONTS[t.bodyFont] ? t.bodyFont : "sans"}
+              onChange={v => onTheme({ bodyFont: v })}
+              options={allFontEntries.map(([k, f]) => [k, f.label])}
+            />
+            <div style={{ padding: 10, background: "var(--c-bg)", border: "1px dashed var(--c-line-2)", borderRadius: 2, display: "flex", flexDirection: "column", gap: 6 }}>
+              <span className="t-mono" style={{ fontSize: 9.5, color: "var(--c-amber)", letterSpacing: ".12em" }}>USE ANY GOOGLE FONT BY NAME</span>
+              <input
+                value={WB_FONTS[t.headlineFont] ? "" : (t.headlineFont || "")}
+                placeholder="Headline Google Font (e.g. Libre Baskerville)"
+                onChange={e => { const v = e.target.value.trim(); if (v) onTheme({ headlineFont: v }); }}
+                style={inpV2}
+              />
+              <input
+                value={WB_FONTS[t.bodyFont] ? "" : (t.bodyFont || "")}
+                placeholder="Body Google Font (e.g. Plus Jakarta Sans)"
+                onChange={e => { const v = e.target.value.trim(); if (v) onTheme({ bodyFont: v }); }}
+                style={inpV2}
+              />
+            </div>
           </div>
         </FieldV2>
 

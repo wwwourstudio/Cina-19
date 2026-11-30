@@ -80,7 +80,7 @@ declare global {
     openCinaAccountSettings?: (tab?: string) => void;
     openCinaAiSuite?: (station?: SuiteStation) => void;
     closeCinaAiSuite?: () => void;
-    toggleCinaAtlas?: (open?: boolean) => void;
+    toggleCinaAtlas?: (force?: boolean) => boolean;
     __cinaStudioGo?: (view: string, sub?: string) => void;
     CinaAuth?: { open: (opts?: Record<string, unknown>) => void };
     openSignIn?: () => void;

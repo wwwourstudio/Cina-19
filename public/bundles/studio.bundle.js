@@ -18310,220 +18310,1526 @@ Object.assign(window, { StudioAnalyticsPage });
 
 // ── MODULE: studio-site-panel.jsx ──
 ;(function() {
-const { useState: usSP, useMemo: umSP } = React;
-const SP_LS = "cina:studio-pages-v2";
+const { useState: usSP, useEffect: ueSP, useMemo: umSP } = React;
+const SP_PAGES_LS = "cina:studio-pages-v2";
+const SP_DRAFT_LS = "cina:builder-draft-v2";
+const SP_STORE_LS = "cina:studio-store";
+const SP_STORE_CFG_LS = "cina:store-settings";
+const SP_NOTEBOOK_LS = "cina:studio-notebook";
+const SP_INBOX_LS = "cina:site-inbox-v1";
+const SP_NL_SENT_LS = "cina:site-newsletters";
+const SP_NL_DRAFT_LS = "cina:site-newsletter-draft";
 const SP_CID = "voss";
-function spLoadPage() {
-  try {
-    const all = JSON.parse(localStorage.getItem(SP_LS) || "{}");
-    if (all[SP_CID]) return { page: all[SP_CID], published: true };
-  } catch {
+const SP_PALETTES = [
+  { id: "darkroom", name: "Darkroom", bg: "#0A0A0C", ink: "#F3EFEA", accent: "#E48D3C", mood: "Obsidian & warm amber" },
+  { id: "criterion", name: "Criterion", bg: "#101214", ink: "#F4F5F7", accent: "#D9B46F", mood: "Archival slate & champagne" },
+  { id: "paper", name: "Gallery Paper", bg: "#F6F3EE", ink: "#171614", accent: "#B8472A", mood: "Alabaster & vermilion" },
+  { id: "silver", name: "Silver Gelatin", bg: "#0E0E10", ink: "#EDEDEF", accent: "#C4C9D4", mood: "Pure monochrome" },
+  { id: "oxblood", name: "Oxblood Print", bg: "#12090B", ink: "#F5EAEB", accent: "#DF6A5E", mood: "Safelight noir & crimson" },
+  { id: "sage", name: "Atelier Moss", bg: "#0D1210", ink: "#EDF2EE", accent: "#8BC198", mood: "Mineral green & bone" },
+  { id: "cobalt", name: "Midnight Cobalt", bg: "#080C18", ink: "#EEF2FA", accent: "#6CA0F6", mood: "Deep marine & sapphire" },
+  { id: "bone", name: "Warm Newsprint", bg: "#EFECE6", ink: "#191816", accent: "#2B5948", mood: "Broadsheet & forest green" },
+  { id: "emerald", name: "Celluloid Acid", bg: "#070D0A", ink: "#ECFFF3", accent: "#3ED598", mood: "Nocturne emerald & mint" },
+  { id: "plum", name: "Velvet Giallo", bg: "#110B14", ink: "#F6EEF9", accent: "#E06C9F", mood: "Technicolor plum & rose" }
+];
+const SP_FONTS = {
+  display: { label: "Fraunces", cat: "Serif", css: "'Fraunces', Georgia, serif", gf: "Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900" },
+  playfair: { label: "Playfair Display", cat: "Serif", css: "'Playfair Display', Georgia, serif", gf: "Playfair+Display:ital,wght@0,400..900;1,400..900" },
+  instrument: { label: "Instrument Serif", cat: "Serif", css: "'Instrument Serif', Georgia, serif", gf: "Instrument+Serif:ital@0;1" },
+  cormorant: { label: "Cormorant Garamond", cat: "Serif", css: "'Cormorant Garamond', Georgia, serif", gf: "Cormorant+Garamond:ital,wght@0,400..700;1,400..700" },
+  bodoni: { label: "Bodoni Moda", cat: "Serif", css: "'Bodoni Moda', Georgia, serif", gf: "Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900" },
+  dmserif: { label: "DM Serif Display", cat: "Serif", css: "'DM Serif Display', Georgia, serif", gf: "DM+Serif+Display:ital@0;1" },
+  newsreader: { label: "Newsreader", cat: "Serif", css: "'Newsreader', Georgia, serif", gf: "Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700" },
+  spectral: { label: "Spectral", cat: "Serif", css: "'Spectral', Georgia, serif", gf: "Spectral:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600" },
+  crimson: { label: "Crimson Pro", cat: "Serif", css: "'Crimson Pro', Georgia, serif", gf: "Crimson+Pro:ital,wght@0,300..700;1,300..700" },
+  ebgaramond: { label: "EB Garamond", cat: "Serif", css: "'EB Garamond', Georgia, serif", gf: "EB+Garamond:ital,wght@0,400..800;1,400..800" },
+  prata: { label: "Prata", cat: "Serif", css: "'Prata', Georgia, serif", gf: "Prata" },
+  cinzel: { label: "Cinzel", cat: "Display", css: "'Cinzel', Georgia, serif", gf: "Cinzel:wght@400..800" },
+  syne: { label: "Syne", cat: "Display", css: "'Syne', sans-serif", gf: "Syne:wght@400..800" },
+  unbounded: { label: "Unbounded", cat: "Display", css: "'Unbounded', sans-serif", gf: "Unbounded:wght@300..800" },
+  bricolage: { label: "Bricolage Grotesque", cat: "Display", css: "'Bricolage Grotesque', sans-serif", gf: "Bricolage+Grotesque:opsz,wght@12..96,300..800" },
+  bebas: { label: "Bebas Neue", cat: "Display", css: "'Bebas Neue', sans-serif", gf: "Bebas+Neue" },
+  anton: { label: "Anton", cat: "Display", css: "'Anton', sans-serif", gf: "Anton" },
+  sans: { label: "Plus Jakarta Sans", cat: "Sans", css: "'Plus Jakarta Sans', sans-serif", gf: "Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800" },
+  plusjakarta: { label: "Plus Jakarta Sans", cat: "Sans", css: "'Plus Jakarta Sans', sans-serif", gf: "Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800" },
+  outfit: { label: "Outfit", cat: "Sans", css: "'Outfit', sans-serif", gf: "Outfit:wght@300..800" },
+  sora: { label: "Sora", cat: "Sans", css: "'Sora', sans-serif", gf: "Sora:wght@300..800" },
+  grotesk: { label: "Space Grotesk", cat: "Sans", css: "'Space Grotesk', sans-serif", gf: "Space+Grotesk:wght@300..700" },
+  archivo: { label: "Archivo", cat: "Sans", css: "'Archivo', sans-serif", gf: "Archivo:ital,wght@0,300..800;1,300..800" },
+  manrope: { label: "Manrope", cat: "Sans", css: "'Manrope', sans-serif", gf: "Manrope:wght@300..800" },
+  dmsans: { label: "DM Sans", cat: "Sans", css: "'DM Sans', sans-serif", gf: "DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700" },
+  worksans: { label: "Work Sans", cat: "Sans", css: "'Work Sans', sans-serif", gf: "Work+Sans:ital,wght@0,300..700;1,300..700" },
+  inter: { label: "Inter", cat: "Sans", css: "'Inter', sans-serif", gf: "Inter:wght@300..800" },
+  mono: { label: "JetBrains Mono", cat: "Mono", css: "'JetBrains Mono', monospace", gf: "JetBrains+Mono:wght@400;500;700" },
+  spacemono: { label: "Space Mono", cat: "Mono", css: "'Space Mono', monospace", gf: "Space+Mono:ital,wght@0,400;0,700;1,400" },
+  ibmmono: { label: "IBM Plex Mono", cat: "Mono", css: "'IBM Plex Mono', monospace", gf: "IBM+Plex+Mono:wght@400;500;700" }
+};
+const SP_STARTER_PRESETS = [
+  {
+    id: "monolith",
+    name: "Awwwards Monolith",
+    desc: "Syne display, obsidian canvas, editorial grain & full-bleed motion.",
+    themePatch: { bg: "#0A0A0C", ink: "#F3EFEA", accent: "#E48D3C", headlineFont: "syne", bodyFont: "manrope", fontScale: 1.05, radius: 0, btnStyle: "solid", btnRadius: 0 },
+    header: { preset: "editorial-split", sticky: true, transparent: true },
+    footer: { preset: "directory" }
+  },
+  {
+    id: "broadsheet",
+    name: "Gallery Broadsheet",
+    desc: "Bodoni Moda & Newsreader on archival warm paper with vermilion accents.",
+    themePatch: { bg: "#F6F3EE", ink: "#171614", accent: "#B8472A", headlineFont: "bodoni", bodyFont: "newsreader", fontScale: 1, radius: 0, btnStyle: "outline", btnRadius: 0 },
+    header: { preset: "wordmark-centered", sticky: true, transparent: false },
+    footer: { preset: "directory" }
+  },
+  {
+    id: "avant",
+    name: "Avant-Garde Noir",
+    desc: "Unbounded display with Space Mono indices & slate-champagne contrast.",
+    themePatch: { bg: "#101214", ink: "#F4F5F7", accent: "#D9B46F", headlineFont: "unbounded", bodyFont: "spacemono", fontScale: 0.96, radius: 2, btnStyle: "solid", btnRadius: 2 },
+    header: { preset: "minimal-sticky", sticky: true, transparent: true },
+    footer: { preset: "single-line" }
+  },
+  {
+    id: "darkroom",
+    name: "Director's Darkroom",
+    desc: "Fraunces italic signature look tailored for narrative cinema & stills.",
+    themePatch: { bg: "#0A0A0C", ink: "#F3EFEA", accent: "#E48D3C", headlineFont: "display", bodyFont: "sans", fontScale: 1, radius: 2, btnStyle: "solid", btnRadius: 2 },
+    header: { preset: "wordmark-right", sticky: true, transparent: true },
+    footer: { preset: "stacked-mono" }
   }
-  return {
-    published: false,
-    page: {
-      studioName: "Voss Pictures",
-      logo: { kind: "wordmark", text: "Voss Pictures" },
-      theme: { bg: tkc("bg"), ink: tkc("ink"), accent: tkc("bad") },
-      header: { preset: "wordmark-right" },
-      sections: [
-        { id: "s-hero", type: "hero-parallax", title: "Home" },
-        { id: "s-featured", type: "featured", title: "Featured" },
-        { id: "s-upcoming", type: "upcoming", title: "Upcoming", inMenu: true },
-        { id: "s-branched", type: "branched-shelf", title: "Branched", inMenu: true },
-        { id: "s-films", type: "films", title: "Films", inMenu: true },
-        { id: "s-store", type: "store", title: "Store", inMenu: true, props: { headline: "The store", products: [
-          { name: "Poster \xB7 Last Light", kind: "POSTER", price: 28 },
-          { name: "Score \xB7 vinyl LP", kind: "VINYL", price: 42 }
-        ] } },
-        { id: "s-news", type: "blog", title: "Notebook", inMenu: true, props: { headline: "Notebook", posts: [
-          { date: "May 22, 2026", read: "8 min", title: "Why we shoot on safelight", excerpt: "It's not nostalgia. It's that the wait teaches you what the photo is going to be." }
-        ] } },
-        { id: "s-contact", type: "contact", title: "Contact", inMenu: true }
-      ]
+];
+const SP_DEFAULT_PRODUCTS = [
+  {
+    id: "m-poster-ll",
+    creatorId: SP_CID,
+    title: "Last Light \xB7 Archival Silkscreen",
+    price: 42,
+    compareAtPrice: 54,
+    type: "POSTER",
+    badge: "LIMITED",
+    status: "active",
+    swatch: "#A83B2E",
+    desc: "Three-color hand-pulled screenprint on 310gsm Hahnem\xFChle cotton rag, 24\xD736 in.",
+    colors: [{ name: "Oxblood Red", hex: "#A83B2E" }, { name: "Silver Gelatin", hex: "#9E9B95" }],
+    variants: ["24\xD736 in \xB7 Unframed", "24\xD736 in \xB7 Oak Frame"],
+    subscribable: false
+  },
+  {
+    id: "m-ost-vinyl",
+    creatorId: SP_CID,
+    title: "Last Light \xB7 Original Score 2LP (180g)",
+    price: 48,
+    compareAtPrice: null,
+    type: "VINYL",
+    badge: "180G WAX",
+    status: "active",
+    swatch: "#E48D3C",
+    desc: "Gatefold sleeve with production stills & director liner notes. Mastered at 45 RPM.",
+    colors: [{ name: "Amber Wax", hex: "#E48D3C" }, { name: "Obsidian", hex: "#1B1B1F" }],
+    variants: ["2LP Amber Edition", "2LP Standard Black"],
+    subscribable: false
+  },
+  {
+    id: "m-darkroom-tee",
+    creatorId: SP_CID,
+    title: "Safelight Unit Heavyweight Tee",
+    price: 36,
+    compareAtPrice: null,
+    type: "APPAREL",
+    badge: "",
+    status: "active",
+    swatch: "#2B2D33",
+    desc: "290gsm combed heavyweight cotton, garment-dyed charcoal with chest unit stamp.",
+    colors: [{ name: "Charcoal", hex: "#2B2D33" }, { name: "Bone", hex: "#E6E0D4" }],
+    variants: ["Small", "Medium", "Large", "XL"],
+    subscribable: false
+  },
+  {
+    id: "m-script-book",
+    creatorId: SP_CID,
+    title: "Shooting Script & Annotations Vol. I",
+    price: 28,
+    compareAtPrice: null,
+    type: "BOOK",
+    badge: "SIGNED",
+    status: "active",
+    swatch: "#5E7B8C",
+    desc: "212-page Smyth-sewn paperback with camera diagrams, lighting plots, and director margin notes.",
+    colors: [{ name: "Slate Cloth", hex: "#5E7B8C" }],
+    variants: ["Softcover First Pressing"],
+    subscribable: true
+  }
+];
+const SP_DEFAULT_STORE_SETTINGS = {
+  currency: "USD",
+  symbol: "$",
+  flatShipping: 8,
+  freeShippingOver: 75,
+  taxRatePct: 8.5,
+  promoCode: "SAFELIGHT10",
+  promoPct: 10,
+  fulfillmentNote: "Archival tubes & mailers \xB7 ships worldwide in 3\u20135 business days",
+  allowPrintful: false
+};
+const SP_DEFAULT_NOTEBOOK = [
+  {
+    id: "nb-safelight",
+    title: "Why we shoot on safelight",
+    dek: "It's not nostalgia. It's that the wait teaches you what the frame is going to become.",
+    category: "Cinematography",
+    date: "2026-05-22",
+    status: "published",
+    coverFilmId: "ll",
+    blocks: [
+      { id: "b1", type: "text", value: "Digital monitors show you the image before you've earned it. Under amber safelight there is a thirty-second pause where the negative sits in developer and the frame exists only as an intention." },
+      { id: "b2", type: "quote", value: "The pause between exposure and proof is where the pace of a film is actually decided." },
+      { id: "b3", type: "text", value: "On Last Light we limited playback to daily assembly reviews. Every operator stopped chasing instant reassurance and started watching the room instead of the LUT." }
+    ]
+  },
+  {
+    id: "nb-casting",
+    title: "Continuity & character locks across 81 cuts",
+    dek: "How persistent performance references changed blocking on multi-branch cinema.",
+    category: "Directing",
+    date: "2026-05-14",
+    status: "published",
+    coverFilmId: "frequency",
+    blocks: [
+      { id: "b1", type: "text", value: "Traditional continuity tracks props and eyelines. Branched cinema tracks emotional carry-over when a scene forks into four parallel endings." },
+      { id: "b2", type: "heading", value: "Locking micro-expressions" },
+      { id: "b3", type: "text", value: "By pairing reference sheets with consistent key-light angles, a single turn of the head reads authentically regardless of which branch the audience inhabits." }
+    ]
+  },
+  {
+    id: "nb-score",
+    title: "Score lessons from Last Light",
+    dek: "Notes on writing for the held close-up: three rules we broke and one we kept.",
+    category: "Score Notes",
+    date: "2026-05-03",
+    status: "published",
+    coverFilmId: "marauder",
+    blocks: [
+      { id: "b1", type: "text", value: "Rule one: never score the stare. When a character holds eye contact past four seconds, bowed strings only shrink the tension." },
+      { id: "b2", type: "text", value: "Silence is not an empty bar \u2014 it is an instrument with its own decay tail." }
+    ]
+  }
+];
+const SP_SECTION_TYPES = [
+  ["hero-parallax", "Parallax Hero"],
+  ["hero", "Editorial Hero"],
+  ["hero-split", "Split Hero"],
+  ["marquee", "Ticker Ribbon"],
+  ["featured", "Featured Film"],
+  ["films", "Catalog Grid"],
+  ["branched-shelf", "Branched Cinema"],
+  ["upcoming", "Schedule / Premieres"],
+  ["store", "Merch Storefront"],
+  ["blog", "Notebook Feed"],
+  ["stats", "Key Metrics"],
+  ["press", "Critic Quotes"],
+  ["newsletter", "Newsletter Signup"],
+  ["contact", "Contact & Inquiry"],
+  ["about", "About Statement"],
+  ["footer", "Site Footer"]
+];
+function spInjectFont(keyOrName) {
+  if (typeof document === "undefined") return "var(--f-display)";
+  const raw = String(keyOrName || "display").trim();
+  const preset = SP_FONTS[raw];
+  if (preset) {
+    const id = "sp-gf-" + raw;
+    if (preset.gf && !document.getElementById(id)) {
+      const l = document.createElement("link");
+      l.id = id;
+      l.rel = "stylesheet";
+      l.href = "https://fonts.googleapis.com/css2?family=" + preset.gf + "&display=swap";
+      document.head.appendChild(l);
     }
+    return preset.css;
+  }
+  const clean = raw.replace(/['"]/g, "").trim();
+  if (!clean) return SP_FONTS.display.css;
+  const safeId = "sp-gf-" + clean.toLowerCase().replace(/[^a-z0-9]/g, "-");
+  if (!document.getElementById(safeId)) {
+    const l = document.createElement("link");
+    l.id = safeId;
+    l.rel = "stylesheet";
+    l.href = "https://fonts.googleapis.com/css2?family=" + encodeURIComponent(clean).replace(/%20/g, "+") + ":ital,wght@0,400;0,600;0,700;1,400&display=swap";
+    document.head.appendChild(l);
+  }
+  return `'${clean}', Georgia, sans-serif`;
+}
+function spDefaultSite() {
+  const homeSections = [
+    { id: "s-hero", type: "hero-parallax", title: "Home", inMenu: false, props: { kicker: "DARKROOM FILMS", title: "Voss Studio", sub: "Six films. One safelight. Long stares.", bgImage: "noir-rain", overlay: 0.58, cta: { label: "Watch the work", href: "#films" } } },
+    { id: "s-marquee", type: "marquee", title: "Ticker", inMenu: false, props: { text: "WORK CURRENTLY ON THE WALL \xB7 STILL DEVELOPING \xB7 DO NOT EXPOSE TO LIGHT", speed: 22 } },
+    { id: "s-stats", type: "stats", title: "Metrics", inMenu: false, props: { stats: [{ k: "Films", v: "6" }, { k: "Years", v: "11" }, { k: "Holders", v: "212" }, { k: "Followers", v: "84k" }] } },
+    { id: "s-featured", type: "featured", title: "Featured", inMenu: false, props: { filmId: "ll" } },
+    { id: "s-films", type: "films", title: "Films", inMenu: true, props: { creatorId: SP_CID, layout: "poster", count: 6 } },
+    { id: "s-store", type: "store", title: "Store", inMenu: true, props: { headline: "Wear the work", layout: "grid", showPrice: true } },
+    { id: "s-upcoming", type: "upcoming", title: "Upcoming", inMenu: true, props: { headline: "What's coming", items: [] } },
+    { id: "s-news", type: "blog", title: "Notebook", inMenu: true, props: { headline: "Notebook" } },
+    { id: "s-about", type: "about", title: "About", inMenu: false, props: { text: "Soren Voss makes films one frame at a time under safelight." } },
+    { id: "s-newsletter", type: "newsletter", title: "Newsletter", inMenu: false, props: { headline: "A frame, once a month.", sub: "No spoilers. No selling. One image and a paragraph." } },
+    { id: "s-contact", type: "contact", title: "Contact", inMenu: true, props: { email: "studio@voss.cina", agent: "WME \xB7 Sara Lim", formEnabled: true, formHeadline: "Send a note", formSubline: "Reach the studio directly." } },
+    { id: "s-footer", type: "footer", title: "Footer", inMenu: false, props: {} }
+  ];
+  return {
+    domain: "voss.cina",
+    customDomain: "",
+    studioName: "Voss Studio",
+    tier: "pro",
+    logo: { kind: "wordmark", text: "Voss Studio" },
+    theme: {
+      bg: "#0A0A0C",
+      ink: "#F3EFEA",
+      accent: "#E48D3C",
+      headlineFont: "display",
+      bodyFont: "sans",
+      fontScale: 1,
+      spacing: 1,
+      radius: 2,
+      btnStyle: "solid",
+      btnRadius: 2,
+      grain: 0.35,
+      columnWidth: 1180
+    },
+    header: { preset: "wordmark-right", sticky: true, transparent: true },
+    footer: { preset: "stacked-mono" },
+    seo: { title: "Voss Studio \xB7 Films & Editions", description: "Official studio site \u2014 streaming releases, limited editions, schedule, and production notes." },
+    activePageId: "home",
+    pages: [
+      { id: "home", title: "Home", slug: "", isHome: true, inMenu: true, seo: { title: "Voss Studio \xB7 Official Site", description: "Official studio website, film catalog, merch editions, and screenings." }, sections: homeSections },
+      { id: "pg-work", title: "Work", slug: "work", isHome: false, inMenu: true, seo: { title: "Work \xB7 Voss Studio", description: "Selected features and interactive releases." }, sections: homeSections.slice(0, 5) },
+      { id: "pg-store", title: "Store", slug: "store", isHome: false, inMenu: true, seo: { title: "Store \xB7 Merch & Editions", description: "Archival prints, vinyl scores, and studio editions." }, sections: [{ id: "s-sh", type: "hero", title: "Store Hero", props: { kicker: "STUDIO OBJECTS", title: "Editions & Merch", sub: "Numbered pressings and prints." } }, homeSections[5], homeSections[11]] },
+      { id: "pg-about", title: "About", slug: "about", isHome: false, inMenu: true, seo: { title: "About \xB7 Voss Studio", description: "Studio manifesto and contact." }, sections: [homeSections[8], homeSections[10], homeSections[11]] }
+    ],
+    sections: homeSections
   };
 }
-function spSave(page) {
+function spNormalizeSite(raw) {
+  const base = spDefaultSite();
+  if (!raw || typeof raw !== "object") return base;
+  const theme = { ...base.theme, ...raw.theme || {} };
+  let pages = Array.isArray(raw.pages) && raw.pages.length ? raw.pages : null;
+  if (!pages) {
+    const secs = Array.isArray(raw.sections) && raw.sections.length ? raw.sections : base.sections;
+    pages = [{ id: "home", title: "Home", slug: "", isHome: true, inMenu: true, seo: base.seo, sections: secs }, ...base.pages.slice(1)];
+  }
+  const activePageId = pages.some((p) => p.id === raw.activePageId) ? raw.activePageId : (pages.find((p) => p.isHome) || pages[0]).id;
+  const active = pages.find((p) => p.id === activePageId) || pages[0];
+  return { ...base, ...raw, theme, pages, activePageId, sections: active ? active.sections : [] };
+}
+function spLoadSite() {
+  let publishedDoc = null;
+  let draftDoc = null;
   try {
-    const all = JSON.parse(localStorage.getItem(SP_LS) || "{}");
-    all[SP_CID] = page;
-    localStorage.setItem(SP_LS, JSON.stringify(all));
+    const pubAll = JSON.parse(localStorage.getItem(SP_PAGES_LS) || "{}");
+    if (pubAll && pubAll[SP_CID]) publishedDoc = pubAll[SP_CID];
+  } catch {
+  }
+  try {
+    const drAll = JSON.parse(localStorage.getItem(SP_DRAFT_LS) || "{}");
+    if (drAll && drAll[SP_CID]) draftDoc = drAll[SP_CID];
+  } catch {
+  }
+  const page = spNormalizeSite(draftDoc || publishedDoc);
+  return { page, published: !!publishedDoc };
+}
+function spSaveDraft(page) {
+  try {
+    const dr = JSON.parse(localStorage.getItem(SP_DRAFT_LS) || "{}");
+    dr[SP_CID] = page;
+    localStorage.setItem(SP_DRAFT_LS, JSON.stringify(dr));
   } catch {
   }
 }
-function spReadStore() {
+function spPublishSite(page) {
   try {
-    const v = JSON.parse(localStorage.getItem("cina:studio-store") || "null");
-    if (Array.isArray(v)) return v;
+    const pub = JSON.parse(localStorage.getItem(SP_PAGES_LS) || "{}");
+    pub[SP_CID] = page;
+    localStorage.setItem(SP_PAGES_LS, JSON.stringify(pub));
+    spSaveDraft(page);
   } catch {
   }
-  return [];
 }
-function spReadNotebook() {
+function spLoadStore() {
   try {
-    const v = JSON.parse(localStorage.getItem("cina:studio-notebook") || "null");
-    if (Array.isArray(v)) return v;
+    const raw = localStorage.getItem(SP_STORE_LS);
+    if (raw === null) {
+      localStorage.setItem(SP_STORE_LS, JSON.stringify(SP_DEFAULT_PRODUCTS));
+      return SP_DEFAULT_PRODUCTS;
+    }
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : SP_DEFAULT_PRODUCTS;
+  } catch {
+    return SP_DEFAULT_PRODUCTS;
+  }
+}
+function spSaveStore(list) {
+  try {
+    localStorage.setItem(SP_STORE_LS, JSON.stringify(list));
+    window.dispatchEvent(new Event("cina:store-changed"));
   } catch {
   }
-  return [];
 }
-function spReadInbox() {
+function spLoadStoreSettings() {
   try {
-    return JSON.parse(localStorage.getItem("cina:site-inbox-v1") || "null") || { messages: [], subscribers: [] };
+    const raw = JSON.parse(localStorage.getItem(SP_STORE_CFG_LS) || "null");
+    if (raw && typeof raw === "object") return { ...SP_DEFAULT_STORE_SETTINGS, ...raw };
+  } catch {
+  }
+  return { ...SP_DEFAULT_STORE_SETTINGS };
+}
+function spSaveStoreSettings(cfg) {
+  try {
+    localStorage.setItem(SP_STORE_CFG_LS, JSON.stringify(cfg));
+    window.dispatchEvent(new Event("cina:store-changed"));
+  } catch {
+  }
+}
+function spLoadNotebook() {
+  try {
+    const raw = localStorage.getItem(SP_NOTEBOOK_LS);
+    if (raw === null) {
+      localStorage.setItem(SP_NOTEBOOK_LS, JSON.stringify(SP_DEFAULT_NOTEBOOK));
+      return SP_DEFAULT_NOTEBOOK;
+    }
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : SP_DEFAULT_NOTEBOOK;
+  } catch {
+    return SP_DEFAULT_NOTEBOOK;
+  }
+}
+function spSaveNotebook(list) {
+  try {
+    localStorage.setItem(SP_NOTEBOOK_LS, JSON.stringify(list));
+    window.dispatchEvent(new Event("cina:notebook-changed"));
+  } catch {
+  }
+}
+function spLoadInbox() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SP_INBOX_LS) || "null");
+    return {
+      messages: Array.isArray(raw?.messages) ? raw.messages : [],
+      subscribers: Array.isArray(raw?.subscribers) ? raw.subscribers : []
+    };
   } catch {
     return { messages: [], subscribers: [] };
   }
 }
-const spMoney = (n) => "$" + (Number(n) || 0).toFixed(0);
-const spReadMins = (p) => Math.max(1, Math.round((p.blocks || []).reduce((n, b) => n + (b.value || "").split(/\s+/).filter(Boolean).length, 0) / 200));
-const spFmtDate = (d) => d ? (/* @__PURE__ */ new Date(d + "T12:00")).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "";
-const spInp = {
-  width: "100%",
-  background: "var(--c-bg)",
-  border: "1px solid var(--c-line-2)",
-  borderRadius: "var(--r-2)",
-  padding: "7px 10px",
-  color: "var(--c-ink)",
-  fontSize: "var(--fs-body)",
-  fontFamily: "var(--f-sans)",
-  outline: "none"
-};
-const spBtn = {
-  padding: "7px 13px",
-  background: "transparent",
-  border: "1px solid var(--c-line-2)",
-  borderRadius: "var(--r-1)",
-  color: "var(--c-ink-2)",
-  fontSize: "var(--fs-label)",
-  cursor: "pointer",
+function spSaveInbox(inbox) {
+  try {
+    localStorage.setItem(SP_INBOX_LS, JSON.stringify(inbox));
+    window.dispatchEvent(new Event("cina:site-inbox"));
+  } catch {
+  }
+}
+function spLoadSentNewsletters() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(SP_NL_SENT_LS) || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+function spLoadNlDraft() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SP_NL_DRAFT_LS) || "null");
+    if (raw && typeof raw === "object") return { subject: raw.subject || "", preheader: raw.preheader || "", body: raw.body || "" };
+  } catch {
+  }
+  return {
+    subject: "Last Light \xB7 Notes from the darkroom",
+    preheader: "New archival prints, scoring notes, and early screening dates.",
+    body: "A quiet dispatch from Voss Studio.\n\nThis month we pressed a small run of the 180g score vinyl and published a breakdown on how we kept subtle facial continuity across branching timelines.\n\nSee you in the screening room,\nElias Voss"
+  };
+}
+function spContrastRatio(hex1, hex2) {
+  const lum = (hex) => {
+    const clean = String(hex || "#000000").replace("#", "");
+    const full = clean.length === 3 ? clean.split("").map((c) => c + c).join("") : clean.padEnd(6, "0").slice(0, 6);
+    const n = parseInt(full, 16) || 0;
+    const [r, g, b] = [n >> 16 & 255, n >> 8 & 255, n & 255].map((v) => {
+      const s = v / 255;
+      return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const l1 = lum(hex1), l2 = lum(hex2);
+  return ((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)).toFixed(1);
+}
+const SP_CSS = `
+.sp-shell {
+  position: absolute;
+  inset: 0;
+  padding-top: 64px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--c-bg);
+}
+.sp-wrap {
+  width: 100%;
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 20px clamp(16px, 3vw, 40px) 104px;
+  box-sizing: border-box;
+}
+.sp-masthead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 16px 0 20px;
+  border-bottom: 1px solid var(--c-line);
+  flex-wrap: wrap;
+}
+.sp-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-bottom: 1px solid var(--c-line);
+  margin-bottom: 22px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.sp-tabs::-webkit-scrollbar { display: none; }
+.sp-tab {
+  position: relative;
+  padding: 13px 16px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--c-ink-3);
+  font-family: var(--f-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: color .15s ease, border-color .15s ease;
+}
+.sp-tab:hover { color: var(--c-ink); }
+.sp-tab[data-active="1"] {
+  color: var(--c-ink);
+  border-bottom-color: var(--c-amber);
+  font-weight: 600;
+}
+.sp-grid-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 57%) minmax(0, 43%);
+  gap: 20px;
+  align-items: start;
+}
+.sp-grid-split {
+  display: grid;
+  grid-template-columns: minmax(0, 35%) minmax(0, 65%);
+  gap: 20px;
+  align-items: start;
+}
+.sp-grid-even {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.sp-card {
+  background: var(--c-panel);
+  border: 1px solid var(--c-line);
+  border-radius: 3px;
+  padding: clamp(16px, 2vw, 24px);
+  min-width: 0;
+  box-sizing: border-box;
+}
+.sp-inp {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  background: var(--c-bg);
+  border: 1px solid var(--c-line-2);
+  border-radius: 2px;
+  padding: 9px 12px;
+  color: var(--c-ink);
+  font-size: 13.5px;
+  font-family: var(--f-sans);
+  outline: none;
+}
+.sp-inp:focus { border-color: var(--c-amber); }
+.sp-btn {
+  padding: 8px 14px;
+  background: transparent;
+  border: 1px solid var(--c-line-2);
+  border-radius: 2px;
+  color: var(--c-ink-2);
+  font-family: var(--f-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+.sp-btn:hover { border-color: var(--c-ink-2); color: var(--c-ink); }
+.sp-btn-primary {
+  background: var(--c-amber);
+  color: var(--c-on-amber);
+  border-color: var(--c-amber);
+  font-weight: 700;
+}
+.sp-btn-primary:hover { filter: brightness(1.06); color: var(--c-on-amber); border-color: var(--c-amber); }
+@media (max-width: 980px) {
+  .sp-grid-2, .sp-grid-split, .sp-grid-even {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+`;
+const spLabelStyle = {
   fontFamily: "var(--f-mono)",
-  letterSpacing: ".16em",
+  fontSize: "10.5px",
+  color: "var(--c-ink-4)",
+  letterSpacing: "0.15em",
   textTransform: "uppercase"
 };
-function SpCard({ eyebrow, title, sub, children, accent = "var(--c-amber)" }) {
-  return /* @__PURE__ */ React.createElement("section", { style: { background: "var(--c-panel)", border: "1px solid var(--c-line)", borderRadius: "var(--r-2)", padding: 22 } }, /* @__PURE__ */ React.createElement("div", { className: "t-mono", style: { fontSize: "var(--fs-label)", color: accent, letterSpacing: ".16em", fontWeight: 600, marginBottom: 6 } }, eyebrow), /* @__PURE__ */ React.createElement("div", { className: "t-display", style: { fontStyle: "italic", fontSize: "var(--fs-lead)", color: "var(--c-ink)", letterSpacing: "-0.01em" } }, title), sub && /* @__PURE__ */ React.createElement("div", { style: { fontSize: "var(--fs-body)", color: "var(--c-ink-3)", marginTop: 4, lineHeight: 1.5 } }, sub), /* @__PURE__ */ React.createElement("div", { style: { marginTop: 16 } }, children));
+function SpField({ label, right, children }) {
+  return /* @__PURE__ */ React.createElement("label", { style: { display: "flex", flexDirection: "column", gap: 6, minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 } }, /* @__PURE__ */ React.createElement("span", { style: spLabelStyle }, label), right), children);
 }
 function StudioSitePanel() {
-  const init = umSP(spLoadPage, []);
-  const [page, setPage] = usSP(init.page);
-  const [published] = usSP(init.published);
-  const update = (fn) => setPage((p) => {
-    const n = fn(typeof structuredClone === "function" ? structuredClone(p) : JSON.parse(JSON.stringify(p)));
-    spSave(n);
-    return n;
-  });
-  const setSection = (id, patch) => update((p) => {
-    p.sections = (p.sections || []).map((s) => s.id === id ? { ...s, ...patch } : s);
+  const initSite = umSP(spLoadSite, []);
+  const [page, setPage] = usSP(initSite.page);
+  const [published, setPublished] = usSP(initSite.published);
+  const [dirty, setDirty] = usSP(false);
+  const [tab, setTab] = usSP("overview");
+  const [posts, setPosts] = usSP(spLoadNotebook);
+  const [products, setProducts] = usSP(spLoadStore);
+  const [storeCfg, setStoreCfg] = usSP(spLoadStoreSettings);
+  const [inbox, setInbox] = usSP(spLoadInbox);
+  const [sentNls, setSentNls] = usSP(spLoadSentNewsletters);
+  const [nlDraft, setNlDraft] = usSP(spLoadNlDraft);
+  const [aiPrompt, setAiPrompt] = usSP("");
+  const [aiBusy, setAiBusy] = usSP(false);
+  const [aiError, setAiError] = usSP("");
+  const [aiNotice, setAiNotice] = usSP("");
+  const [newPageTitle, setNewPageTitle] = usSP("");
+  const [newPageKind, setNewPageKind] = usSP("about");
+  const [addSecType, setAddSecType] = usSP("stats");
+  const [postFilter, setPostFilter] = usSP("all");
+  const [postQuery, setPostQuery] = usSP("");
+  const [activePostId, setActivePostId] = usSP(() => (spLoadNotebook()[0] || {}).id || null);
+  const [aiBlogBusy, setAiBlogBusy] = usSP(false);
+  const [aiBlogError, setAiBlogError] = usSP("");
+  const [storeSubTab, setStoreSubTab] = usSP("catalog");
+  const [prodQuery, setProdQuery] = usSP("");
+  const [prodFilter, setProdFilter] = usSP("all");
+  const [activeProdId, setActiveProdId] = usSP(() => (spLoadStore()[0] || {}).id || null);
+  const [newVariantText, setNewVariantText] = usSP("");
+  const [nlSubTab, setNlSubTab] = usSP("compose");
+  const [subEmail, setSubEmail] = usSP("");
+  const [subName, setSubName] = usSP("");
+  const [subQuery, setSubQuery] = usSP("");
+  const [inboxFilter, setInboxFilter] = usSP("all");
+  const [aiNlBusy, setAiNlBusy] = usSP(false);
+  const [aiNlError, setAiNlError] = usSP("");
+  const [nlStatus, setNlStatus] = usSP("");
+  const [replyDrafts, setReplyDrafts] = usSP({});
+  const [customHeadFont, setCustomHeadFont] = usSP("");
+  const [customBodyFont, setCustomBodyFont] = usSP("");
+  ueSP(() => {
+    const syncAll = () => {
+      setPosts(spLoadNotebook());
+      setProducts(spLoadStore());
+      setStoreCfg(spLoadStoreSettings());
+      setInbox(spLoadInbox());
+      setSentNls(spLoadSentNewsletters());
+      setNlDraft(spLoadNlDraft());
+    };
+    const onAiSite = (ev) => {
+      const plan = ev?.detail;
+      if (!plan) return;
+      setPage((prev) => {
+        const next = typeof structuredClone === "function" ? structuredClone(prev) : JSON.parse(JSON.stringify(prev));
+        if (plan.studioName) {
+          next.studioName = plan.studioName;
+          next.logo = { ...next.logo || { kind: "wordmark" }, text: plan.studioName };
+        }
+        if (plan.theme) next.theme = { ...next.theme, ...plan.theme };
+        if (plan.header) next.header = { ...next.header, ...plan.header };
+        if (plan.footer) next.footer = { ...next.footer, ...plan.footer };
+        if (Array.isArray(plan.sections) && plan.sections.length) {
+          next.pages = (next.pages || []).map((pg) => pg.id === next.activePageId ? { ...pg, sections: plan.sections } : pg);
+          next.sections = plan.sections;
+        }
+        spSaveDraft(next);
+        return next;
+      });
+      setDirty(true);
+      syncAll();
+    };
+    window.addEventListener("cina:store-changed", syncAll);
+    window.addEventListener("cina:notebook-changed", syncAll);
+    window.addEventListener("cina:site-inbox", syncAll);
+    window.addEventListener("cina:newsletter-changed", syncAll);
+    window.addEventListener("cina:ai-apply-site", onAiSite);
+    return () => {
+      window.removeEventListener("cina:store-changed", syncAll);
+      window.removeEventListener("cina:notebook-changed", syncAll);
+      window.removeEventListener("cina:site-inbox", syncAll);
+      window.removeEventListener("cina:newsletter-changed", syncAll);
+      window.removeEventListener("cina:ai-apply-site", onAiSite);
+    };
+  }, []);
+  ueSP(() => {
+    if (page?.theme?.headlineFont) spInjectFont(page.theme.headlineFont);
+    if (page?.theme?.bodyFont) spInjectFont(page.theme.bodyFont);
+  }, [page?.theme?.headlineFont, page?.theme?.bodyFont]);
+  const updateSite = (fn) => {
+    setPage((prev) => {
+      const copy = typeof structuredClone === "function" ? structuredClone(prev) : JSON.parse(JSON.stringify(prev));
+      const next = fn(copy);
+      const activePg = (next.pages || []).find((p) => p.id === next.activePageId) || next.pages?.[0];
+      if (activePg) next.sections = activePg.sections || [];
+      spSaveDraft(next);
+      return next;
+    });
+    setDirty(true);
+  };
+  const handlePublish = () => {
+    spPublishSite(page);
+    setPublished(true);
+    setDirty(false);
+    if (window.toast) window.toast({ title: "SITE PUBLISHED", text: `${page.domain || "voss.cina"} is live with latest edits.`, kind: "good" });
+  };
+  const activePage = (page.pages || []).find((p) => p.id === page.activePageId) || page.pages?.[0] || { id: "home", title: "Home", sections: page.sections || [] };
+  const activeSections = activePage.sections || [];
+  const menuItems = activeSections.filter((s) => s.inMenu);
+  const setActiveSections = (updater) => updateSite((p) => {
+    p.pages = (p.pages || []).map((pg) => pg.id === p.activePageId ? { ...pg, sections: updater(pg.sections || []) } : pg);
     return p;
   });
-  const moveSection = (id, dir) => update((p) => {
-    const i = p.sections.findIndex((s2) => s2.id === id);
-    const j = i + dir;
-    if (i < 0 || j < 0 || j >= p.sections.length) return p;
-    const [s] = p.sections.splice(i, 1);
-    p.sections.splice(j, 0, s);
-    return p;
-  });
-  const storeSec = (page.sections || []).find((s) => s.type === "store");
-  const blogSec = (page.sections || []).find((s) => s.type === "blog" || s.type === "news");
-  const liveProducts = spReadStore();
-  const liveActive = liveProducts.filter((p) => p.status === "active");
-  const livePosts = spReadNotebook();
-  const inbox = spReadInbox();
-  const livePublished = livePosts.filter((p) => p.status === "published");
-  const menuItems = (page.sections || []).filter((s) => s.inMenu);
-  const accent = page.theme && page.theme.accent || tkc("amber");
-  return /* @__PURE__ */ React.createElement("div", { "data-screen-label": "Studio \xB7 Site", style: { position: "absolute", inset: 0, paddingTop: 64, overflowY: "auto" } }, /* @__PURE__ */ React.createElement("div", { style: { maxWidth: "var(--w-page)", margin: "0 auto", padding: "8px 40px 96px" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "flex-end", gap: 24, padding: "26px 0 22px", borderBottom: "1px solid var(--c-line)", marginBottom: 24, flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 260 } }, /* @__PURE__ */ React.createElement("div", { className: "t-mono", style: { fontSize: "var(--fs-label)", color: "var(--c-amber)", letterSpacing: ".16em", fontWeight: 600, marginBottom: 10 } }, "YOUR PUBLIC SITE"), /* @__PURE__ */ React.createElement("h1", { className: "t-display", style: { fontStyle: "italic", fontWeight: 400, fontSize: "var(--fs-head)", margin: 0, lineHeight: 1, letterSpacing: "-0.02em" } }, page.studioName || "Your studio", "."), /* @__PURE__ */ React.createElement("div", { className: "t-mono", style: { display: "flex", alignItems: "center", gap: 10, marginTop: 12, fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "var(--c-ink-3)" } }, /* @__PURE__ */ React.createElement("span", { style: { width: 7, height: 7, borderRadius: "50%", background: published ? "var(--c-good)" : "var(--c-amber)", boxShadow: published ? "0 0 7px var(--c-good)" : "none" } }), published ? "LIVE" : "DRFT \u2014 NOT PUBLISHED", " \xB7 VOSS.CINA \xB7 ", (page.sections || []).length, " SECTIONS \xB7 ", menuItems.length, " IN MENU")), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8 } }, /* @__PURE__ */ React.createElement("a", { href: "index.html#/creator/voss", className: "btn", style: { height: 36, padding: "0 16px", fontSize: "var(--fs-body)", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 8 } }, "View live site"), /* @__PURE__ */ React.createElement("a", { href: "index.html#/build", className: "btn btn-primary", style: { height: 36, padding: "0 16px", fontSize: "var(--fs-body)", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 8 } }, "Open page builder \u2192"))), /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1.25fr 1fr", gap: 18, alignItems: "start" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 18 } }, /* @__PURE__ */ React.createElement(
-    SpCard,
-    {
-      eyebrow: "01 \xB7 SECTIONS & MENU",
-      title: "Page structure.",
-      sub: "Rename a section, toggle it into the site menu, or reorder. The menu is built from these \u2014 it updates everywhere instantly."
-    },
-    /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column" } }, (page.sections || []).map((s, i) => /* @__PURE__ */ React.createElement("div", { key: s.id, style: {
-      display: "grid",
-      gridTemplateColumns: "24px 1fr auto auto",
-      gap: 12,
-      alignItems: "center",
-      padding: "10px 0",
-      borderTop: i === 0 ? "none" : "1px solid var(--c-line)"
-    } }, /* @__PURE__ */ React.createElement("span", { className: "t-mono", style: { fontSize: "var(--fs-label)", color: "var(--c-ink-4)" } }, String(i + 1).padStart(2, "0")), /* @__PURE__ */ React.createElement("div", { style: { minWidth: 0 } }, /* @__PURE__ */ React.createElement(
-      "input",
-      {
-        value: s.title || "",
-        placeholder: s.type,
-        onChange: (e) => setSection(s.id, { title: e.target.value }),
-        style: { ...spInp, border: "1px solid transparent", background: "transparent", padding: "3px 6px", marginLeft: -6, fontSize: "var(--fs-body)", fontWeight: 500 },
-        onFocus: (e) => {
-          e.target.style.border = "1px solid var(--c-line-2)";
-          e.target.style.background = "var(--c-bg)";
-        },
-        onBlur: (e) => {
-          e.target.style.border = "1px solid transparent";
-          e.target.style.background = "transparent";
+  const runAiBuildSite = async (overridePrompt) => {
+    const prompt = String(overridePrompt || aiPrompt || "").trim();
+    if (!prompt) {
+      setAiError("Describe the aesthetic, studio focus, typography, and sections you want built.");
+      return;
+    }
+    setAiBusy(true);
+    setAiError("");
+    setAiNotice("");
+    try {
+      const res = await fetch("/api/ai/site-builder", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt, currentSite: page })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error || `HTTP ${res.status}`);
+      if (Array.isArray(data.blogPosts) && data.blogPosts.length) {
+        const mapped = data.blogPosts.map((bp, i) => ({
+          id: bp.id || `ai-nb-${Date.now()}-${i}`,
+          title: bp.title || "Untitled Note",
+          dek: bp.dek || "",
+          category: bp.category || "Essay",
+          date: bp.date || (/* @__PURE__ */ new Date()).toISOString().slice(0, 10),
+          status: "published",
+          blocks: Array.isArray(bp.blocks) && bp.blocks.length ? bp.blocks : [{ id: "b1", type: "text", value: bp.dek || "" }]
+        }));
+        const nextPosts = [...mapped, ...posts];
+        setPosts(nextPosts);
+        spSaveNotebook(nextPosts);
+        if (mapped[0]) setActivePostId(mapped[0].id);
+      }
+      if (Array.isArray(data.storeProducts) && data.storeProducts.length) {
+        const mappedP = data.storeProducts.map((pr, i) => ({
+          id: pr.id || `ai-m-${Date.now()}-${i}`,
+          creatorId: SP_CID,
+          title: pr.title || "Limited Edition",
+          price: Number(pr.price) || 40,
+          type: (pr.type || "EDITION").toUpperCase(),
+          badge: pr.badge || "NEW",
+          status: "active",
+          swatch: pr.swatch || data.theme?.accent || page.theme?.accent || "#E48D3C",
+          desc: pr.desc || "",
+          variants: pr.variants || ["Standard Edition"]
+        }));
+        const nextStore = [...mappedP, ...products];
+        setProducts(nextStore);
+        spSaveStore(nextStore);
+        if (mappedP[0]) setActiveProdId(mappedP[0].id);
+      }
+      if (data.newsletterDraft && (data.newsletterDraft.subject || data.newsletterDraft.body)) {
+        const nd = {
+          subject: data.newsletterDraft.subject || nlDraft.subject,
+          preheader: data.newsletterDraft.preheader || nlDraft.preheader,
+          body: data.newsletterDraft.body || nlDraft.body
+        };
+        setNlDraft(nd);
+        try {
+          localStorage.setItem(SP_NL_DRAFT_LS, JSON.stringify(nd));
+        } catch {
         }
       }
-    ), /* @__PURE__ */ React.createElement("div", { className: "t-mono", style: { fontSize: "var(--fs-label)", color: "var(--c-ink-4)", letterSpacing: ".16em", textTransform: "uppercase", marginLeft: 1 } }, s.type)), /* @__PURE__ */ React.createElement("label", { className: "t-mono", style: { display: "flex", alignItems: "center", gap: 7, fontSize: "var(--fs-label)", letterSpacing: ".16em", color: s.inMenu ? "var(--c-amber)" : "var(--c-ink-4)", cursor: "pointer", userSelect: "none" } }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: !!s.inMenu, onChange: (e) => setSection(s.id, { inMenu: e.target.checked }), style: { accentColor: tkc("amber") } }), "MENU"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 4 } }, /* @__PURE__ */ React.createElement("button", { onClick: () => moveSection(s.id, -1), style: { ...spBtn, padding: "4px 8px" } }, "\u2191"), /* @__PURE__ */ React.createElement("button", { onClick: () => moveSection(s.id, 1), style: { ...spBtn, padding: "4px 8px" } }, "\u2193"))))),
-    /* @__PURE__ */ React.createElement("div", { style: { marginTop: 16, padding: "12px 16px", background: "var(--c-bg)", border: "1px solid var(--c-line)", borderRadius: "var(--r-2)", display: "flex", alignItems: "center", gap: 18, flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("span", { className: "t-mono", style: { fontSize: "var(--fs-label)", color: "var(--c-ink-4)", letterSpacing: ".16em" } }, "MENU PREVIEW"), menuItems.length ? menuItems.map((s) => /* @__PURE__ */ React.createElement("span", { key: s.id, className: "t-mono", style: { fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "var(--c-ink-2)", textTransform: "uppercase", fontWeight: 600 } }, s.title || s.type)) : /* @__PURE__ */ React.createElement("span", { style: { fontSize: "var(--fs-body)", color: "var(--c-ink-4)" } }, "Nothing flagged \u2014 the site falls back to auto-detected sections."))
-  ), /* @__PURE__ */ React.createElement(
-    SpCard,
+      updateSite((p) => {
+        if (data.studioName) {
+          p.studioName = data.studioName;
+          p.logo = { ...p.logo || { kind: "wordmark" }, text: data.studioName };
+        }
+        if (data.theme) p.theme = { ...p.theme, ...data.theme };
+        if (data.header) p.header = { ...p.header, ...data.header };
+        if (data.footer) p.footer = { ...p.footer, ...data.footer };
+        if (Array.isArray(data.sections) && data.sections.length) {
+          p.pages = (p.pages || []).map((pg) => pg.id === p.activePageId ? { ...pg, sections: data.sections } : pg);
+        }
+        return p;
+      });
+      setAiNotice(data.summary || `Rebuilt ${page.studioName} (${activePage.title}) with custom typography, palette, and sections.`);
+      setAiPrompt("");
+    } catch (err) {
+      setAiError(err?.message || "Failed to generate site plan.");
+    } finally {
+      setAiBusy(false);
+    }
+  };
+  const createPage = () => {
+    const title = newPageTitle.trim();
+    if (!title) return;
+    const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "page";
+    const id = "pg-" + Math.random().toString(36).slice(2, 7);
+    const starter = [
+      { id: "s-" + Date.now() + "1", type: "hero", title, inMenu: false, props: { kicker: newPageKind.toUpperCase(), title, sub: `Curated ${title.toLowerCase()} showcase for ${page.studioName}.` } },
+      { id: "s-" + Date.now() + "2", type: newPageKind === "store" ? "store" : newPageKind === "notebook" ? "blog" : newPageKind === "work" ? "films" : "about", title, inMenu: false, props: {} },
+      { id: "s-" + Date.now() + "3", type: "footer", title: "Footer", inMenu: false, props: {} }
+    ];
+    updateSite((p) => {
+      p.pages = [...p.pages || [], { id, title, slug, isHome: false, inMenu: true, seo: { title: `${title} \xB7 ${p.studioName}`, description: "" }, sections: starter }];
+      p.activePageId = id;
+      return p;
+    });
+    setNewPageTitle("");
+  };
+  const deletePage = (id) => {
+    updateSite((p) => {
+      const target = (p.pages || []).find((pg) => pg.id === id);
+      if (!target || target.isHome || p.pages.length <= 1) return p;
+      p.pages = p.pages.filter((pg) => pg.id !== id);
+      if (p.activePageId === id) p.activePageId = p.pages[0].id;
+      return p;
+    });
+  };
+  const persistPosts = (next) => {
+    setPosts(next);
+    spSaveNotebook(next);
+  };
+  const activePost = posts.find((p) => p.id === activePostId) || posts[0] || null;
+  const filteredPosts = posts.filter((p) => {
+    if (postFilter !== "all" && p.status !== postFilter) return false;
+    if (postQuery.trim()) {
+      const q = postQuery.toLowerCase();
+      return String(p.title || "").toLowerCase().includes(q) || String(p.dek || "").toLowerCase().includes(q);
+    }
+    return true;
+  });
+  const createNewPost = () => {
+    const id = "nb-" + Math.random().toString(36).slice(2, 7);
+    const np = {
+      id,
+      title: "Untitled Production Note",
+      dek: "A brief deck or opening observation from set.",
+      category: "Essay",
+      date: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10),
+      status: "draft",
+      blocks: [{ id: "b1", type: "text", value: "" }]
+    };
+    const next = [np, ...posts];
+    persistPosts(next);
+    setActivePostId(id);
+  };
+  const updateActivePost = (patch) => {
+    if (!activePost) return;
+    persistPosts(posts.map((p) => p.id === activePost.id ? { ...p, ...patch } : p));
+  };
+  const deleteActivePost = () => {
+    if (!activePost) return;
+    const next = posts.filter((p) => p.id !== activePost.id);
+    persistPosts(next);
+    setActivePostId((next[0] || {}).id || null);
+  };
+  const draftBlogWithAi = async () => {
+    if (!activePost) return;
+    setAiBlogBusy(true);
+    setAiBlogError("");
+    try {
+      const res = await fetch("/api/ai/concierge", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: `Write a refined, thoughtful, publication-ready 3-paragraph film studio notebook essay for "${page.studioName}" titled "${activePost.title}" (category: ${activePost.category || "Essay"}). Avoid hype or emojis. Return JSON ONLY with keys: "dek" (1 sentence subtitle) and "paragraphs" (array of 3 concise paragraphs).`,
+          route: "Studio Blog Writer"
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error || `HTTP ${res.status}`);
+      const text = String(data?.reply || data?.text || "");
+      const m = text.match(/\{[\s\S]*\}/);
+      if (m) {
+        const parsed = JSON.parse(m[0]);
+        const paras = Array.isArray(parsed.paragraphs) ? parsed.paragraphs : [text];
+        updateActivePost({
+          dek: parsed.dek || activePost.dek,
+          blocks: paras.map((v, i) => ({ id: "b-" + Date.now() + i, type: "text", value: String(v) }))
+        });
+      } else if (text.trim()) {
+        const parts = text.split(/\n{2,}/).filter(Boolean);
+        updateActivePost({
+          blocks: parts.map((v, i) => ({ id: "b-" + Date.now() + i, type: "text", value: v.trim() }))
+        });
+      }
+    } catch (err) {
+      setAiBlogError(err?.message || "Failed to generate essay draft.");
+    } finally {
+      setAiBlogBusy(false);
+    }
+  };
+  const persistProducts = (next) => {
+    setProducts(next);
+    spSaveStore(next);
+  };
+  const activeProd = products.find((p) => p.id === activeProdId) || products[0] || null;
+  const filteredProds = products.filter((p) => {
+    if (prodFilter !== "all" && (p.status || "draft") !== prodFilter) return false;
+    if (prodQuery.trim()) {
+      const q = prodQuery.toLowerCase();
+      return String(p.title || "").toLowerCase().includes(q) || String(p.type || "").toLowerCase().includes(q);
+    }
+    return true;
+  });
+  const createNewProduct = () => {
+    const id = "m-" + Math.random().toString(36).slice(2, 7);
+    const prod = {
+      id,
+      creatorId: SP_CID,
+      title: "Archival Studio Edition",
+      price: 45,
+      compareAtPrice: null,
+      type: "POSTER",
+      badge: "NEW",
+      status: "active",
+      swatch: page.theme?.accent || "#E48D3C",
+      desc: "Numbered studio edition prepared for direct fulfillment.",
+      colors: [{ name: "Default", hex: page.theme?.accent || "#E48D3C" }],
+      variants: ["Standard Edition"],
+      subscribable: false
+    };
+    const next = [prod, ...products];
+    persistProducts(next);
+    setActiveProdId(id);
+  };
+  const updateActiveProd = (patch) => {
+    if (!activeProd) return;
+    persistProducts(products.map((p) => p.id === activeProd.id ? { ...p, ...patch } : p));
+  };
+  const deleteActiveProd = () => {
+    if (!activeProd) return;
+    const next = products.filter((p) => p.id !== activeProd.id);
+    persistProducts(next);
+    setActiveProdId((next[0] || {}).id || null);
+  };
+  const updateStoreCfg = (patch) => {
+    const next = { ...storeCfg, ...patch };
+    setStoreCfg(next);
+    spSaveStoreSettings(next);
+  };
+  const updateNlDraft = (patch) => {
+    const next = { ...nlDraft, ...patch };
+    setNlDraft(next);
+    try {
+      localStorage.setItem(SP_NL_DRAFT_LS, JSON.stringify(next));
+    } catch {
+    }
+  };
+  const draftNlWithAi = async () => {
+    setAiNlBusy(true);
+    setAiNlError("");
+    setNlStatus("");
+    try {
+      const recentPost = posts.find((p) => p.status === "published");
+      const res = await fetch("/api/ai/concierge", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: `Compose a warm, literary monthly dispatch newsletter for studio "${page.studioName}" (${page.domain}). Mention recent post "${recentPost?.title || "new work"}" and storefront editions. Return JSON ONLY: {"subject": "...", "preheader": "...", "body": "..."}.`,
+          route: "Studio Newsletter Composer"
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error || `HTTP ${res.status}`);
+      const txt = String(data?.reply || "");
+      const m = txt.match(/\{[\s\S]*\}/);
+      if (m) {
+        const parsed = JSON.parse(m[0]);
+        updateNlDraft({
+          subject: parsed.subject || nlDraft.subject,
+          preheader: parsed.preheader || nlDraft.preheader,
+          body: parsed.body || nlDraft.body
+        });
+      } else if (txt.trim()) {
+        updateNlDraft({ body: txt.trim() });
+      }
+    } catch (err) {
+      setAiNlError(err?.message || "Failed to generate newsletter draft.");
+    } finally {
+      setAiNlBusy(false);
+    }
+  };
+  const sendNewsletter = () => {
+    if (!nlDraft.subject.trim() || !nlDraft.body.trim()) {
+      setNlStatus("Add a subject and message body before dispatching.");
+      return;
+    }
+    const issue = {
+      id: "nl-" + Date.now(),
+      subject: nlDraft.subject.trim(),
+      preheader: nlDraft.preheader.trim(),
+      body: nlDraft.body.trim(),
+      recipients: inbox.subscribers.length,
+      sentAt: (/* @__PURE__ */ new Date()).toISOString()
+    };
+    const next = [issue, ...sentNls];
+    setSentNls(next);
+    try {
+      localStorage.setItem(SP_NL_SENT_LS, JSON.stringify(next));
+      window.dispatchEvent(new Event("cina:newsletter-changed"));
+    } catch {
+    }
+    setNlStatus(`Dispatched "${issue.subject}" to ${issue.recipients} subscriber${issue.recipients === 1 ? "" : "s"}.`);
+  };
+  const addSubscriber = (e) => {
+    e.preventDefault();
+    const email = subEmail.trim().toLowerCase();
+    if (!email || !email.includes("@")) return;
+    if (inbox.subscribers.some((s) => s.email.toLowerCase() === email)) {
+      setSubEmail("");
+      return;
+    }
+    const next = {
+      ...inbox,
+      subscribers: [{ email, name: subName.trim(), at: Date.now() }, ...inbox.subscribers]
+    };
+    setInbox(next);
+    spSaveInbox(next);
+    setSubEmail("");
+    setSubName("");
+  };
+  const removeSubscriber = (email) => {
+    const next = { ...inbox, subscribers: inbox.subscribers.filter((s) => s.email !== email) };
+    setInbox(next);
+    spSaveInbox(next);
+  };
+  const exportSubscribersCsv = () => {
+    const rows = [["Email", "Name", "Joined"]];
+    inbox.subscribers.forEach((s) => {
+      rows.push([
+        `"${String(s.email || "").replace(/"/g, '""')}"`,
+        `"${String(s.name || "").replace(/"/g, '""')}"`,
+        s.at ? new Date(s.at).toISOString().slice(0, 10) : ""
+      ]);
+    });
+    const blob = new Blob([rows.map((r) => r.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${(page.domain || "voss").replace(/\./g, "-")}-subscribers.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+  const toggleMsgRead = (idx) => {
+    const next = {
+      ...inbox,
+      messages: inbox.messages.map((m, i) => i === idx ? { ...m, read: !m.read } : m)
+    };
+    setInbox(next);
+    spSaveInbox(next);
+  };
+  const saveReplyNote = (idx) => {
+    const note = String(replyDrafts[idx] || "").trim();
+    if (!note) return;
+    const next = {
+      ...inbox,
+      messages: inbox.messages.map((m, i) => i === idx ? { ...m, read: true, replyNote: note, repliedAt: Date.now() } : m)
+    };
+    setInbox(next);
+    spSaveInbox(next);
+  };
+  const deleteMessage = (idx) => {
+    const next = { ...inbox, messages: inbox.messages.filter((_, i) => i !== idx) };
+    setInbox(next);
+    spSaveInbox(next);
+  };
+  const unreadCount = inbox.messages.filter((m) => !m.read).length;
+  const wordCount = activePost ? (activePost.blocks || []).reduce((n, b) => n + String(b.value || "").split(/\s+/).filter(Boolean).length, 0) : 0;
+  const readMins = Math.max(1, Math.round(wordCount / 200));
+  const curSymbol = storeCfg.symbol || "$";
+  const simSub = Number(activeProd?.price || 48);
+  const simShip = simSub >= Number(storeCfg.freeShippingOver || 75) ? 0 : Number(storeCfg.flatShipping || 0);
+  const simDisc = storeCfg.promoCode ? Math.round(simSub * (Number(storeCfg.promoPct || 0) / 100) * 100) / 100 : 0;
+  const simTax = Math.round(Math.max(0, simSub - simDisc) * (Number(storeCfg.taxRatePct || 0) / 100) * 100) / 100;
+  const simTotal = Math.max(0, simSub - simDisc + simShip + simTax).toFixed(2);
+  return /* @__PURE__ */ React.createElement("div", { className: "sp-shell", "data-screen-label": "Studio \xB7 Site Command Center" }, /* @__PURE__ */ React.createElement("style", { id: "sp-responsive-css" }, SP_CSS), /* @__PURE__ */ React.createElement("div", { className: "sp-wrap" }, /* @__PURE__ */ React.createElement("header", { className: "sp-masthead" }, /* @__PURE__ */ React.createElement("div", { style: { minWidth: 0, flex: "1 1 320px" } }, /* @__PURE__ */ React.createElement("div", { style: { ...spLabelStyle, color: "var(--c-amber)", marginBottom: 8 } }, "PUBLIC SITE COMMAND CENTER"), /* @__PURE__ */ React.createElement("h1", { className: "t-display", style: { fontStyle: "italic", fontWeight: 400, fontSize: "clamp(1.9rem, 3.2vw, 2.75rem)", margin: 0, lineHeight: 1.04, letterSpacing: "-0.02em", color: "var(--c-ink)" } }, page.studioName || "Your Studio"), /* @__PURE__ */ React.createElement("div", { className: "t-mono", style: { display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, marginTop: 10, fontSize: "10.5px", letterSpacing: "0.14em", color: "var(--c-ink-3)", fontVariantNumeric: "tabular-nums" } }, /* @__PURE__ */ React.createElement("span", { style: { color: published && !dirty ? "var(--c-good)" : "var(--c-amber)", fontWeight: 700 } }, published ? dirty ? "LIVE \xB7 UNSAVED CHANGES" : "PUBLISHED LIVE" : "DRAFT \xB7 UNPUBLISHED"), /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\xB7"), /* @__PURE__ */ React.createElement("span", null, (page.customDomain || page.domain || "voss.cina").toUpperCase()), /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\xB7"), /* @__PURE__ */ React.createElement("span", null, (page.pages || []).length, " PAGES"), /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\xB7"), /* @__PURE__ */ React.createElement("span", null, posts.length, " POSTS"), /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\xB7"), /* @__PURE__ */ React.createElement("span", null, products.length, " PRODUCTS"), /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\xB7"), /* @__PURE__ */ React.createElement("span", null, inbox.subscribers.length, " SUBSCRIBERS"))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" } }, /* @__PURE__ */ React.createElement(
+    "button",
     {
-      eyebrow: "02 \xB7 STORE",
-      title: "Products.",
-      sub: "Live from your Store. Create and edit products there; they appear on the site automatically."
+      type: "button",
+      onClick: () => {
+        if (window.openCinaAiChat) window.openCinaAiChat();
+        else setTab("overview");
+      },
+      className: "sp-btn",
+      style: { borderColor: "rgba(228,141,60,.45)", color: "var(--c-amber)" }
     },
-    /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 8 } }, liveProducts.length === 0 && /* @__PURE__ */ React.createElement("div", { style: { fontSize: "var(--fs-body)", color: "var(--c-ink-3)", padding: "6px 0 2px" } }, "No products yet."), liveProducts.map((pr) => /* @__PURE__ */ React.createElement("div", { key: pr.id, style: { display: "grid", gridTemplateColumns: "40px 1fr auto auto", gap: 12, alignItems: "center", padding: "8px 0", borderTop: "1px solid var(--c-line)" } }, /* @__PURE__ */ React.createElement("span", { style: { width: 40, height: 40, borderRadius: "var(--r-2)", background: pr.swatch || "var(--c-bg)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "var(--fs-lead)", overflow: "hidden" } }, pr.images && pr.images[0] ? /* @__PURE__ */ React.createElement("img", { src: pr.images[0], alt: "", style: { width: "100%", height: "100%", objectFit: "cover" } }) : pr.glyph || "\u{1F6D2}"), /* @__PURE__ */ React.createElement("div", { style: { minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "var(--fs-body)", fontWeight: 500, color: "var(--c-ink)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, pr.title || "Untitled"), /* @__PURE__ */ React.createElement("div", { className: "t-mono", style: { fontSize: "var(--fs-label)", color: "var(--c-ink-4)", letterSpacing: ".16em", marginTop: 2 } }, (pr.type || "ITEM").toUpperCase(), " \xB7 ", (pr.variants || []).length, " VARIANTS", pr.source === "printful" ? " \xB7 PRINTFUL" : "")), /* @__PURE__ */ React.createElement("span", { className: "t-mono", style: { fontSize: "var(--fs-body)", color: "var(--c-ink-2)" } }, spMoney(pr.price)), /* @__PURE__ */ React.createElement("span", { className: "t-mono", style: { fontSize: "var(--fs-label)", letterSpacing: ".16em", padding: "3px 8px", borderRadius: 999, color: pr.status === "active" ? "var(--c-good)" : "var(--c-ink-4)", border: `1px solid ${pr.status === "active" ? "rgba(95,165,106,.4)" : "var(--c-line-2)"}` } }, (pr.status || "draft").toUpperCase()))))
+    "Chat with AI Architect"
   ), /* @__PURE__ */ React.createElement(
-    SpCard,
+    "button",
     {
-      eyebrow: "03 \xB7 NOTEBOOK",
-      title: "Posts.",
-      sub: "Live from your Notebook. Write and publish there; posts show on your site and in subscriber inboxes."
+      type: "button",
+      onClick: handlePublish,
+      className: "sp-btn",
+      style: { borderColor: "var(--c-good)", color: published && !dirty ? "var(--c-good)" : "var(--c-ink)" }
     },
-    /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 8 } }, livePosts.length === 0 && /* @__PURE__ */ React.createElement("div", { style: { fontSize: "var(--fs-body)", color: "var(--c-ink-3)", padding: "6px 0 2px" } }, "No posts yet."), livePosts.map((po) => /* @__PURE__ */ React.createElement("div", { key: po.id, style: { display: "grid", gridTemplateColumns: "auto 1fr auto", gap: 12, alignItems: "center", padding: "10px 0", borderTop: "1px solid var(--c-line)" } }, /* @__PURE__ */ React.createElement("span", { style: { width: 7, height: 7, borderRadius: "50%", background: po.status === "published" ? "var(--c-good)" : "var(--c-amber)", flexShrink: 0 } }), /* @__PURE__ */ React.createElement("div", { style: { minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "var(--f-display)", fontStyle: "italic", fontSize: "var(--fs-lead)", color: "var(--c-ink)", lineHeight: 1.15, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, po.title || "Untitled"), po.dek && /* @__PURE__ */ React.createElement("div", { style: { fontSize: "var(--fs-body)", color: "var(--c-ink-3)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", marginTop: 1 } }, po.dek)), /* @__PURE__ */ React.createElement("span", { className: "t-mono", style: { fontSize: "var(--fs-label)", color: "var(--c-ink-4)", letterSpacing: ".16em", whiteSpace: "nowrap" } }, po.status === "published" ? spFmtDate(po.date).toUpperCase() + " \xB7 " + spReadMins(po) + " MIN" : "DRAFT"))))
-  ), /* @__PURE__ */ React.createElement(
-    SpCard,
+    published ? dirty ? "Publish Changes" : "Published" : "Publish Live"
+  ), /* @__PURE__ */ React.createElement("a", { href: "index.html#/site/voss", className: "sp-btn" }, "View live \u2197"), /* @__PURE__ */ React.createElement("a", { href: "index.html#/build", className: "sp-btn sp-btn-primary" }, "Open page builder \u2192"))), /* @__PURE__ */ React.createElement("nav", { className: "sp-tabs", role: "tablist", "aria-label": "Site workflows" }, [
+    ["overview", "Overview & AI"],
+    ["blog", `Blog Writer \xB7 ${posts.length}`],
+    ["store", `Store & Options \xB7 ${products.length}`],
+    ["newsletter", `Newsletter & Inbox \xB7 ${inbox.subscribers.length + unreadCount}`],
+    ["design", "Design & Domain"]
+  ].map(([k, label]) => /* @__PURE__ */ React.createElement(
+    "button",
     {
-      eyebrow: "04 \xB7 INBOX",
-      title: "Messages & subscribers.",
-      sub: "Notes sent through your site's contact form, and newsletter signups \u2014 nothing collects into the void."
+      key: k,
+      type: "button",
+      role: "tab",
+      "aria-selected": tab === k,
+      "data-active": tab === k ? "1" : "0",
+      className: "sp-tab",
+      onClick: () => setTab(k)
     },
-    /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 8 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", background: "var(--c-bg)", border: "1px solid var(--c-line-2)", borderRadius: "var(--r-2)" } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: "var(--fs-lead)", color: "var(--c-amber)" } }, "\u2709"), /* @__PURE__ */ React.createElement("span", { style: { fontSize: "var(--fs-body)", color: "var(--c-ink-2)" } }, /* @__PURE__ */ React.createElement("b", { style: { color: "var(--c-ink)" } }, inbox.subscribers.length), " newsletter subscriber", inbox.subscribers.length === 1 ? "" : "s"), inbox.subscribers[0] && /* @__PURE__ */ React.createElement("span", { className: "t-mono", style: { marginLeft: "auto", fontSize: "var(--fs-label)", color: "var(--c-ink-4)", letterSpacing: ".08em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: 180 } }, "LATEST \xB7 ", inbox.subscribers[0].email)), inbox.messages.length === 0 && /* @__PURE__ */ React.createElement("div", { style: { padding: "14px 12px", fontSize: "var(--fs-body)", color: "var(--c-ink-4)", border: "1px dashed var(--c-line-2)", borderRadius: "var(--r-2)", lineHeight: 1.5 } }, "No messages yet. Notes sent through your site's contact form land here."), inbox.messages.slice(0, 5).map((m) => /* @__PURE__ */ React.createElement("div", { key: m.at, style: { padding: "10px 12px", background: "var(--c-bg)", border: "1px solid var(--c-line-2)", borderRadius: "var(--r-2)" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8, alignItems: "baseline", minWidth: 0 } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: "var(--fs-body)", color: "var(--c-ink)", fontWeight: 600 } }, m.name || "Anonymous"), /* @__PURE__ */ React.createElement("span", { className: "t-mono", style: { fontSize: "var(--fs-label)", color: "var(--c-ink-4)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, m.email), /* @__PURE__ */ React.createElement("span", { className: "t-mono", style: { marginLeft: "auto", fontSize: "var(--fs-label)", color: "var(--c-ink-4)", whiteSpace: "nowrap" } }, new Date(m.at).toLocaleDateString([], { month: "short", day: "numeric" }))), m.msg && /* @__PURE__ */ React.createElement("div", { style: { fontSize: "var(--fs-body)", color: "var(--c-ink-3)", marginTop: 4, lineHeight: 1.5 } }, m.msg))))
-  )), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 18 } }, /* @__PURE__ */ React.createElement(SpCard, { eyebrow: "IDENTITY", title: "Name & logo." }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 12 } }, /* @__PURE__ */ React.createElement("label", { style: { display: "flex", flexDirection: "column", gap: 6 } }, /* @__PURE__ */ React.createElement("span", { className: "t-mono", style: { fontSize: "var(--fs-label)", color: "var(--c-ink-4)", letterSpacing: ".16em" } }, "STUDIO NAME"), /* @__PURE__ */ React.createElement("input", { value: page.studioName || "", onChange: (e) => update((p) => {
-    p.studioName = e.target.value;
-    if (p.logo && p.logo.kind !== "image") p.logo.text = e.target.value;
-    return p;
-  }), style: spInp })), /* @__PURE__ */ React.createElement("div", { style: { padding: "18px 16px", background: page.theme.bg, border: "1px solid var(--c-line)", borderRadius: "var(--r-2)", display: "flex", alignItems: "center", justifyContent: "center" } }, page.logo && page.logo.kind === "image" && page.logo.src ? /* @__PURE__ */ React.createElement("img", { src: page.logo.src, alt: "logo", style: { height: 34 } }) : page.logo && page.logo.kind === "monogram" ? /* @__PURE__ */ React.createElement("span", { style: { width: 36, height: 36, borderRadius: "50%", background: accent, color: page.theme.bg, display: "inline-flex", alignItems: "center", justifyContent: "center", fontFamily: "var(--f-display)", fontStyle: "italic", fontSize: "var(--fs-lead)" } }, (page.logo.text || "V")[0]) : /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "var(--f-display)", fontStyle: "italic", fontSize: "var(--fs-title)", color: page.theme.ink } }, page.logo && page.logo.text || page.studioName)), /* @__PURE__ */ React.createElement("a", { href: "index.html#/build", className: "t-mono", style: { fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "var(--c-amber)", textDecoration: "none" } }, "\u2738 LOGO STUDIO \u2014 WORDMARK \xB7 MONOGRAM \xB7 AI \u2192"))), /* @__PURE__ */ React.createElement(SpCard, { eyebrow: "THEME", title: "Colors." }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8 } }, [["bg", "Page"], ["ink", "Ink"], ["accent", "Accent"]].map(([k, label]) => /* @__PURE__ */ React.createElement("label", { key: k, style: { flex: 1, display: "flex", flexDirection: "column", gap: 6, cursor: "pointer" } }, /* @__PURE__ */ React.createElement("span", { className: "t-mono", style: { fontSize: "var(--fs-label)", color: "var(--c-ink-4)", letterSpacing: ".16em" } }, label.toUpperCase()), /* @__PURE__ */ React.createElement(
+    label
+  ))), tab === "overview" && /* @__PURE__ */ React.createElement("div", { className: "sp-grid-2" }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 20, minWidth: 0 } }, /* @__PURE__ */ React.createElement("section", { className: "sp-card" }, /* @__PURE__ */ React.createElement("div", { style: { ...spLabelStyle, color: "var(--c-amber)", marginBottom: 6 } }, "AI SITE ARCHITECT"), /* @__PURE__ */ React.createElement("h2", { className: "t-display", style: { fontStyle: "italic", fontWeight: 400, fontSize: "1.5rem", margin: "0 0 6px" } }, "Build your entire website from a creative brief."), /* @__PURE__ */ React.createElement("p", { style: { margin: "0 0 14px", fontSize: 13.5, color: "var(--c-ink-3)", lineHeight: 1.5 } }, "Describe your cinema aesthetic, typography mood, palette, merch editions, and story direction. AI will compose layout sections, apply Google Fonts, and seed your blog and storefront."), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 12 } }, [
+    ["Editorial Noir", "Build a warm obsidian film studio site using Instrument Serif headings, amber highlights, featured cinema, notebook feed, and merch drop storefront."],
+    ["Swiss Broadsheet", "Design a gallery-paper museum broadsheet site with Bodoni Moda titles, vermilion accents, stats strip, press quotes, and subscriber dispatch."],
+    ["Brutalist Auteur", "Create an avant-garde dark site with Unbounded headlines, Space Mono body copy, branched film rooms, actor vault, and collector editions."],
+    ["Flagship Merch", "Transform this studio site into a boutique cinema merch flagship in Criterion slate & champagne with featured poster drops and checkout preview."]
+  ].map(([lbl, pText]) => /* @__PURE__ */ React.createElement("button", { key: lbl, type: "button", onClick: () => setAiPrompt(pText), className: "sp-btn", style: { padding: "5px 10px", fontSize: "10px" } }, lbl))), /* @__PURE__ */ React.createElement(
+    "textarea",
+    {
+      value: aiPrompt,
+      onChange: (e) => setAiPrompt(e.target.value),
+      rows: 3,
+      placeholder: "e.g. 'Design a Criterion-inspired film house with Playfair Display headings, midnight cobalt surface, featured trailer spotlight, 3 blog essays, and signed vinyl merch.'",
+      className: "sp-inp",
+      style: { resize: "vertical", marginBottom: 12, lineHeight: 1.5 }
+    }
+  ), aiError && /* @__PURE__ */ React.createElement("div", { style: { marginBottom: 10, padding: "8px 12px", border: "1px solid var(--c-bad)", color: "var(--c-bad)", fontSize: 12 } }, aiError), aiNotice && /* @__PURE__ */ React.createElement("div", { style: { marginBottom: 10, padding: "8px 12px", border: "1px solid var(--c-good)", color: "var(--c-good)", fontSize: 12 } }, aiNotice), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" } }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => runAiBuildSite(), disabled: aiBusy, className: "sp-btn sp-btn-primary" }, aiBusy ? "Architecting site\u2026" : "Generate site with AI \u2192"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => window.openCinaAiChat && window.openCinaAiChat(), className: "sp-btn" }, "Open corner AI chat"))), /* @__PURE__ */ React.createElement("section", { className: "sp-card" }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, flexWrap: "wrap", marginBottom: 14 } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { ...spLabelStyle, color: "var(--c-amber)", marginBottom: 4 } }, "SECTIONS \xB7 ", activePage.title.toUpperCase()), /* @__PURE__ */ React.createElement("h2", { className: "t-display", style: { fontStyle: "italic", fontWeight: 400, fontSize: "1.4rem", margin: 0 } }, "Page sections & top menu")), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6, alignItems: "center" } }, /* @__PURE__ */ React.createElement("select", { value: addSecType, onChange: (e) => setAddSecType(e.target.value), className: "sp-inp", style: { width: "auto", padding: "6px 10px", fontSize: 12 } }, SP_SECTION_TYPES.map(([k, l]) => /* @__PURE__ */ React.createElement("option", { key: k, value: k }, l))), /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      className: "sp-btn",
+      onClick: () => {
+        const found = SP_SECTION_TYPES.find(([k]) => k === addSecType);
+        setActiveSections((list) => [...list, {
+          id: "s-" + Math.random().toString(36).slice(2, 7),
+          type: addSecType,
+          title: found ? found[1] : addSecType,
+          inMenu: false,
+          props: {}
+        }]);
+      }
+    },
+    "+ Add section"
+  ))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column" } }, activeSections.map((s, idx) => /* @__PURE__ */ React.createElement("div", { key: s.id, style: { display: "grid", gridTemplateColumns: "28px minmax(0, 1fr) auto auto", gap: 10, alignItems: "center", padding: "9px 0", borderTop: idx === 0 ? "none" : "1px solid var(--c-line)" } }, /* @__PURE__ */ React.createElement("span", { className: "t-mono", style: { fontSize: 11, color: "var(--c-ink-4)", fontVariantNumeric: "tabular-nums" } }, String(idx + 1).padStart(2, "0")), /* @__PURE__ */ React.createElement("div", { style: { minWidth: 0 } }, /* @__PURE__ */ React.createElement(
     "input",
     {
-      type: "color",
-      value: page.theme[k],
-      onChange: (e) => update((p) => {
-        p.theme[k] = e.target.value;
-        return p;
-      }),
-      style: { width: "100%", height: 38, border: "1px solid var(--c-line-2)", borderRadius: "var(--r-2)", background: "var(--c-bg)", padding: 2, cursor: "pointer" }
+      value: s.title || "",
+      placeholder: s.type,
+      onChange: (e) => setActiveSections((list) => list.map((it) => it.id === s.id ? { ...it, title: e.target.value } : it)),
+      className: "sp-inp",
+      style: { padding: "5px 8px", borderColor: "transparent", background: "transparent", fontWeight: 500 },
+      onFocus: (e) => {
+        e.target.style.borderColor = "var(--c-line-2)";
+        e.target.style.background = "var(--c-bg)";
+      },
+      onBlur: (e) => {
+        e.target.style.borderColor = "transparent";
+        e.target.style.background = "transparent";
+      }
     }
-  ), /* @__PURE__ */ React.createElement("span", { className: "t-mono", style: { fontSize: "var(--fs-label)", color: "var(--c-ink-3)" } }, page.theme[k]))))), /* @__PURE__ */ React.createElement(SpCard, { eyebrow: "PUBLISH", title: published ? "Your site is live." : "Ready when you are.", accent: published ? "var(--c-good)" : "var(--c-amber)" }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: "var(--fs-body)", color: "var(--c-ink-3)", lineHeight: 1.55, marginBottom: 12 } }, published ? "Edits here save instantly and show on voss.cina. Reorder freely \u2014 the menu follows." : "Changes save as a draft. Publish from the page builder to put voss.cina live."), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8 } }, /* @__PURE__ */ React.createElement("a", { href: "index.html#/creator/voss", style: { ...spBtn, textDecoration: "none" } }, "Preview"), /* @__PURE__ */ React.createElement("a", { href: "index.html#/build", style: { ...spBtn, textDecoration: "none", background: "var(--c-amber)", color: "var(--c-on-amber)", border: "none", fontWeight: 700 } }, published ? "Open builder" : "Publish in builder")))))));
+  ), /* @__PURE__ */ React.createElement("div", { style: { ...spLabelStyle, paddingLeft: 8, marginTop: 2 } }, s.type)), /* @__PURE__ */ React.createElement("label", { style: { ...spLabelStyle, color: s.inMenu ? "var(--c-amber)" : "var(--c-ink-4)", display: "flex", alignItems: "center", gap: 6, cursor: "pointer", userSelect: "none" } }, /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      type: "checkbox",
+      checked: !!s.inMenu,
+      onChange: (e) => setActiveSections((list) => list.map((it) => it.id === s.id ? { ...it, inMenu: e.target.checked } : it)),
+      style: { accentColor: "var(--c-amber)" }
+    }
+  ), "NAV"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 4 } }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "sp-btn", style: { padding: "4px 8px" }, title: "Move up", onClick: () => setActiveSections((list) => {
+    if (idx <= 0) return list;
+    const n = [...list];
+    [n[idx - 1], n[idx]] = [n[idx], n[idx - 1]];
+    return n;
+  }) }, "\u2191"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "sp-btn", style: { padding: "4px 8px" }, title: "Move down", onClick: () => setActiveSections((list) => {
+    if (idx >= list.length - 1) return list;
+    const n = [...list];
+    [n[idx], n[idx + 1]] = [n[idx + 1], n[idx]];
+    return n;
+  }) }, "\u2193"), activeSections.length > 1 && /* @__PURE__ */ React.createElement("button", { type: "button", className: "sp-btn", style: { padding: "4px 8px", color: "var(--c-ink-4)" }, title: "Remove section", onClick: () => setActiveSections((list) => list.filter((it) => it.id !== s.id)) }, "\xD7"))))), /* @__PURE__ */ React.createElement("div", { style: { marginTop: 14, padding: "12px 14px", background: "var(--c-bg)", border: "1px solid var(--c-line)", display: "flex", flexWrap: "wrap", alignItems: "center", gap: 16 } }, /* @__PURE__ */ React.createElement("span", { style: spLabelStyle }, "TOP NAV PREVIEW"), menuItems.length ? menuItems.map((s) => /* @__PURE__ */ React.createElement("span", { key: s.id, className: "t-mono", style: { fontSize: 11, letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--c-ink)" } }, s.title || s.type)) : /* @__PURE__ */ React.createElement("span", { style: { fontSize: 12.5, color: "var(--c-ink-4)" } }, "Toggle NAV on any section to pin it to your site header.")))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 20, minWidth: 0 } }, /* @__PURE__ */ React.createElement("section", { className: "sp-card" }, /* @__PURE__ */ React.createElement("div", { style: { ...spLabelStyle, color: "var(--c-amber)", marginBottom: 4 } }, "MULTI-PAGE ROUTING"), /* @__PURE__ */ React.createElement("h2", { className: "t-display", style: { fontStyle: "italic", fontWeight: 400, fontSize: "1.4rem", margin: "0 0 12px" } }, "Site pages"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 8, marginBottom: 14 } }, (page.pages || []).map((pg) => {
+    const isAct = pg.id === activePage.id;
+    return /* @__PURE__ */ React.createElement("div", { key: pg.id, style: { padding: "10px 12px", background: isAct ? "rgba(228,141,60,.08)" : "var(--c-bg)", border: `1px solid ${isAct ? "var(--c-amber)" : "var(--c-line)"}`, display: "flex", alignItems: "center", gap: 10 } }, /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        onClick: () => updateSite((p) => {
+          p.activePageId = pg.id;
+          return p;
+        }),
+        style: { flex: 1, minWidth: 0, textAlign: "left", background: "transparent", border: "none", color: "var(--c-ink)", cursor: "pointer", padding: 0 }
+      },
+      /* @__PURE__ */ React.createElement("div", { style: { fontSize: 14, fontWeight: 600 } }, pg.title, " ", /* @__PURE__ */ React.createElement("span", { className: "t-mono", style: { fontSize: 10.5, color: "var(--c-ink-4)", marginLeft: 6 } }, "/", pg.slug || "")),
+      /* @__PURE__ */ React.createElement("div", { style: { ...spLabelStyle, marginTop: 2 } }, (pg.sections || []).length, " SECTIONS")
+    ), /* @__PURE__ */ React.createElement("label", { style: { ...spLabelStyle, color: pg.inMenu ? "var(--c-amber)" : "var(--c-ink-4)", display: "flex", alignItems: "center", gap: 5, cursor: "pointer" } }, /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        type: "checkbox",
+        checked: !!pg.inMenu,
+        onChange: (e) => updateSite((p) => {
+          p.pages = p.pages.map((x) => x.id === pg.id ? { ...x, inMenu: e.target.checked } : x);
+          return p;
+        }),
+        style: { accentColor: "var(--c-amber)" }
+      }
+    ), "MENU"), !pg.isHome && /* @__PURE__ */ React.createElement("button", { type: "button", className: "sp-btn", style: { padding: "4px 8px" }, onClick: () => deletePage(pg.id), title: "Delete page" }, "\xD7"));
+  })), /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto auto", gap: 6 } }, /* @__PURE__ */ React.createElement("input", { value: newPageTitle, onChange: (e) => setNewPageTitle(e.target.value), placeholder: "New page name (e.g. Screenings)", className: "sp-inp" }), /* @__PURE__ */ React.createElement("select", { value: newPageKind, onChange: (e) => setNewPageKind(e.target.value), className: "sp-inp", style: { width: "auto" } }, /* @__PURE__ */ React.createElement("option", { value: "work" }, "Work"), /* @__PURE__ */ React.createElement("option", { value: "store" }, "Store"), /* @__PURE__ */ React.createElement("option", { value: "notebook" }, "Notebook"), /* @__PURE__ */ React.createElement("option", { value: "about" }, "About"), /* @__PURE__ */ React.createElement("option", { value: "contact" }, "Contact")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: createPage, className: "sp-btn" }, "+ Add"))), /* @__PURE__ */ React.createElement("section", { className: "sp-card" }, /* @__PURE__ */ React.createElement("div", { style: { ...spLabelStyle, color: "var(--c-amber)", marginBottom: 4 } }, "AWWWARDS STARTER SYSTEMS"), /* @__PURE__ */ React.createElement("h2", { className: "t-display", style: { fontStyle: "italic", fontWeight: 400, fontSize: "1.4rem", margin: "0 0 12px" } }, "One-click visual systems"), /* @__PURE__ */ React.createElement("div", { className: "sp-grid-even" }, SP_STARTER_PRESETS.map((st) => /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      key: st.id,
+      type: "button",
+      onClick: () => {
+        updateSite((p) => {
+          p.theme = { ...p.theme, ...st.themePatch };
+          p.header = { ...p.header, ...st.header };
+          p.footer = { ...p.footer, ...st.footer };
+          return p;
+        });
+        setAiNotice(`Applied "${st.name}" system (${st.themePatch.headlineFont} / ${st.themePatch.bodyFont}).`);
+      },
+      style: {
+        textAlign: "left",
+        padding: 12,
+        background: "var(--c-bg)",
+        border: "1px solid var(--c-line)",
+        cursor: "pointer",
+        display: "flex",
+        flexDirection: "column",
+        gap: 6
+      }
+    },
+    /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: 13.5, fontWeight: 600, color: "var(--c-ink)" } }, st.name), /* @__PURE__ */ React.createElement("span", { style: { display: "inline-flex", gap: 4 } }, /* @__PURE__ */ React.createElement("span", { style: { width: 10, height: 10, background: st.themePatch.bg, border: "1px solid var(--c-line-2)" } }), /* @__PURE__ */ React.createElement("span", { style: { width: 10, height: 10, background: st.themePatch.accent } }))),
+    /* @__PURE__ */ React.createElement("span", { style: { fontSize: 12, color: "var(--c-ink-3)", lineHeight: 1.4 } }, st.desc)
+  )))), /* @__PURE__ */ React.createElement("section", { className: "sp-card" }, /* @__PURE__ */ React.createElement("div", { style: { ...spLabelStyle, marginBottom: 10 } }, "CONNECTED STUDIO SYSTEMS"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 10 } }, [
+    ["Blog Notebook", `${posts.filter((p) => p.status === "published").length} published \xB7 ${posts.filter((p) => p.status === "draft").length} drafts`, "blog", "Open writer \u2192"],
+    ["Store & Checkout", `${products.filter((p) => p.status === "active").length} active items \xB7 ${storeCfg.currency} \xB7 ${storeCfg.promoCode || "No promo"}`, "store", "Manage store \u2192"],
+    ["Newsletter & Inbox", `${inbox.subscribers.length} subscribers \xB7 ${sentNls.length} sent \xB7 ${unreadCount} unread notes`, "newsletter", "Compose & read \u2192"]
+  ].map(([title, sub, targetTab, actionLabel]) => /* @__PURE__ */ React.createElement("div", { key: title, style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, paddingTop: 10, borderTop: "1px solid var(--c-line)" } }, /* @__PURE__ */ React.createElement("div", { style: { minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 13.5, fontWeight: 600, color: "var(--c-ink)" } }, title), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "var(--c-ink-3)", marginTop: 2 } }, sub)), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setTab(targetTab), className: "sp-btn" }, actionLabel))))))), tab === "blog" && /* @__PURE__ */ React.createElement("div", { className: "sp-grid-split" }, /* @__PURE__ */ React.createElement("aside", { className: "sp-card" }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 12 } }, /* @__PURE__ */ React.createElement("div", { style: spLabelStyle }, "NOTEBOOK ARCHIVE"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: createNewPost, className: "sp-btn sp-btn-primary" }, "+ New post")), /* @__PURE__ */ React.createElement("input", { value: postQuery, onChange: (e) => setPostQuery(e.target.value), placeholder: "Search articles\u2026", className: "sp-inp", style: { marginBottom: 10 } }), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 4, marginBottom: 14 } }, [["all", "All"], ["published", "Published"], ["draft", "Drafts"]].map(([k, l]) => /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      key: k,
+      type: "button",
+      onClick: () => setPostFilter(k),
+      className: "sp-btn",
+      style: {
+        flex: 1,
+        padding: "6px 8px",
+        borderColor: postFilter === k ? "var(--c-amber)" : "var(--c-line)",
+        color: postFilter === k ? "var(--c-amber)" : "var(--c-ink-3)"
+      }
+    },
+    l
+  ))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column" } }, filteredPosts.length === 0 && /* @__PURE__ */ React.createElement("div", { style: { padding: "18px 0", fontSize: 13, color: "var(--c-ink-4)" } }, "No matching posts. Create a new post to begin writing."), filteredPosts.map((p) => {
+    const isAct = activePost && p.id === activePost.id;
+    const words = (p.blocks || []).reduce((n, b) => n + String(b.value || "").split(/\s+/).filter(Boolean).length, 0);
+    return /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        key: p.id,
+        type: "button",
+        onClick: () => setActivePostId(p.id),
+        style: {
+          textAlign: "left",
+          padding: "12px 10px",
+          background: isAct ? "rgba(228,141,60,.08)" : "transparent",
+          border: "none",
+          borderTop: "1px solid var(--c-line)",
+          cursor: "pointer",
+          color: "var(--c-ink)"
+        }
+      },
+      /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "var(--f-display)", fontStyle: "italic", fontSize: 16, lineHeight: 1.2, marginBottom: 4 } }, p.title || "Untitled"),
+      /* @__PURE__ */ React.createElement("div", { className: "t-mono", style: { fontSize: 10, letterSpacing: "0.12em", color: isAct ? "var(--c-amber)" : "var(--c-ink-4)", textTransform: "uppercase", fontVariantNumeric: "tabular-nums" } }, p.status || "draft", " \xB7 ", p.category || "Essay", " \xB7 ", p.date || "Undated", " \xB7 ", Math.max(1, Math.round(words / 200)), " min")
+    );
+  }))), /* @__PURE__ */ React.createElement("section", { className: "sp-card" }, !activePost ? /* @__PURE__ */ React.createElement("div", { style: { padding: "32px 0", textAlign: "center", color: "var(--c-ink-3)" } }, /* @__PURE__ */ React.createElement("p", { style: { marginBottom: 14 } }, "Select an article on the left or create a new post."), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: createNewPost, className: "sp-btn sp-btn-primary" }, "+ Create first article")) : /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 16 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, paddingBottom: 14, borderBottom: "1px solid var(--c-line)" } }, /* @__PURE__ */ React.createElement("div", { className: "t-mono", style: { fontSize: 11, letterSpacing: "0.14em", color: "var(--c-ink-3)", fontVariantNumeric: "tabular-nums" } }, wordCount, " WORDS \xB7 ", readMins, " MIN READ \xB7 ", activePost.status === "published" ? "LIVE ON SITE" : "SAVED DRAFT"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 8 } }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: draftBlogWithAi, disabled: aiBlogBusy, className: "sp-btn", style: { borderColor: "rgba(228,141,60,.45)", color: "var(--c-amber)" } }, aiBlogBusy ? "Writing\u2026" : "Draft essay with AI"), /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      onClick: () => updateActivePost({ status: activePost.status === "published" ? "draft" : "published" }),
+      className: "sp-btn sp-btn-primary"
+    },
+    activePost.status === "published" ? "Unpublish to Draft" : "Publish to Site"
+  ), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: deleteActivePost, className: "sp-btn", style: { color: "var(--c-bad)", borderColor: "rgba(229,72,47,.35)" } }, "Delete"))), aiBlogError && /* @__PURE__ */ React.createElement("div", { style: { padding: "8px 12px", border: "1px solid var(--c-bad)", color: "var(--c-bad)", fontSize: 12 } }, aiBlogError), /* @__PURE__ */ React.createElement(SpField, { label: "Article Headline" }, /* @__PURE__ */ React.createElement("input", { value: activePost.title || "", onChange: (e) => updateActivePost({ title: e.target.value }), className: "sp-inp", style: { fontFamily: "var(--f-display)", fontStyle: "italic", fontSize: 22 } })), /* @__PURE__ */ React.createElement(SpField, { label: "Subtitle / Dek" }, /* @__PURE__ */ React.createElement("input", { value: activePost.dek || "", onChange: (e) => updateActivePost({ dek: e.target.value }), className: "sp-inp" })), /* @__PURE__ */ React.createElement("div", { className: "sp-grid-even" }, /* @__PURE__ */ React.createElement(SpField, { label: "Category" }, /* @__PURE__ */ React.createElement("select", { value: activePost.category || "Essay", onChange: (e) => updateActivePost({ category: e.target.value }), className: "sp-inp" }, ["Essay", "Cinematography", "Directing", "Score Notes", "Casting", "Announcement"].map((c) => /* @__PURE__ */ React.createElement("option", { key: c, value: c }, c)))), /* @__PURE__ */ React.createElement(SpField, { label: "Publish Date" }, /* @__PURE__ */ React.createElement("input", { type: "date", value: activePost.date || "", onChange: (e) => updateActivePost({ date: e.target.value }), className: "sp-inp" }))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 10 } }, /* @__PURE__ */ React.createElement("span", { style: spLabelStyle }, "MANUSCRIPT BLOCKS"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6 } }, [["text", "+ Paragraph"], ["heading", "+ Subheading"], ["quote", "+ Pull Quote"]].map(([bType, bLabel]) => /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      key: bType,
+      type: "button",
+      className: "sp-btn",
+      style: { padding: "5px 10px" },
+      onClick: () => updateActivePost({ blocks: [...activePost.blocks || [], { id: "b-" + Date.now() + Math.random().toString(36).slice(2, 5), type: bType, value: "" }] })
+    },
+    bLabel
+  )))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 10 } }, (activePost.blocks || []).map((b, bi) => /* @__PURE__ */ React.createElement("div", { key: b.id || bi, style: { background: "var(--c-bg)", border: "1px solid var(--c-line)", padding: 10 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 } }, /* @__PURE__ */ React.createElement("span", { style: { ...spLabelStyle, color: "var(--c-amber)" } }, b.type === "quote" ? "PULL QUOTE" : b.type === "heading" ? "SUBHEADING" : "PARAGRAPH"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 4 } }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "sp-btn", style: { padding: "2px 7px" }, onClick: () => {
+    if (bi <= 0) return;
+    const n = [...activePost.blocks];
+    [n[bi - 1], n[bi]] = [n[bi], n[bi - 1]];
+    updateActivePost({ blocks: n });
+  } }, "\u2191"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "sp-btn", style: { padding: "2px 7px" }, onClick: () => {
+    if (bi >= activePost.blocks.length - 1) return;
+    const n = [...activePost.blocks];
+    [n[bi], n[bi + 1]] = [n[bi + 1], n[bi]];
+    updateActivePost({ blocks: n });
+  } }, "\u2193"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "sp-btn", style: { padding: "2px 7px" }, onClick: () => updateActivePost({ blocks: activePost.blocks.filter((_, j) => j !== bi) }) }, "\xD7"))), b.type === "heading" ? /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      value: b.value || "",
+      placeholder: "Section subheading\u2026",
+      onChange: (e) => updateActivePost({ blocks: activePost.blocks.map((x, j) => j === bi ? { ...x, value: e.target.value } : x) }),
+      className: "sp-inp",
+      style: { fontWeight: 600, fontSize: 16 }
+    }
+  ) : /* @__PURE__ */ React.createElement(
+    "textarea",
+    {
+      value: b.value || "",
+      rows: b.type === "quote" ? 2 : 4,
+      placeholder: b.type === "quote" ? "Editorial pull quote\u2026" : "Write paragraph prose\u2026",
+      onChange: (e) => updateActivePost({ blocks: activePost.blocks.map((x, j) => j === bi ? { ...x, value: e.target.value } : x) }),
+      className: "sp-inp",
+      style: { fontStyle: b.type === "quote" ? "italic" : "normal", resize: "vertical", lineHeight: 1.6 }
+    }
+  )))))))), tab === "store" && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 18 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8, flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setStoreSubTab("catalog"), className: `sp-btn ${storeSubTab === "catalog" ? "sp-btn-primary" : ""}` }, "Merch Catalog (", products.length, ")"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setStoreSubTab("options"), className: `sp-btn ${storeSubTab === "options" ? "sp-btn-primary" : ""}` }, "Store Options, Shipping, Tax & Promos"), /* @__PURE__ */ React.createElement("a", { href: "index.html#/site/voss", className: "sp-btn", style: { marginLeft: "auto" } }, "Test Storefront & Bag \u2197")), storeSubTab === "catalog" ? /* @__PURE__ */ React.createElement("div", { className: "sp-grid-split" }, /* @__PURE__ */ React.createElement("aside", { className: "sp-card" }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 12 } }, /* @__PURE__ */ React.createElement("div", { style: spLabelStyle }, "MERCH CATALOG"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: createNewProduct, className: "sp-btn sp-btn-primary" }, "+ New item")), /* @__PURE__ */ React.createElement("input", { value: prodQuery, onChange: (e) => setProdQuery(e.target.value), placeholder: "Filter products\u2026", className: "sp-inp", style: { marginBottom: 10 } }), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 4, marginBottom: 14 } }, [["all", "All"], ["active", "Active"], ["draft", "Draft"]].map(([k, l]) => /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      key: k,
+      type: "button",
+      onClick: () => setProdFilter(k),
+      className: "sp-btn",
+      style: { flex: 1, padding: "6px 8px", borderColor: prodFilter === k ? "var(--c-amber)" : "var(--c-line)", color: prodFilter === k ? "var(--c-amber)" : "var(--c-ink-3)" }
+    },
+    l
+  ))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column" } }, filteredProds.map((pr) => {
+    const isAct = activeProd && pr.id === activeProd.id;
+    return /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        key: pr.id,
+        type: "button",
+        onClick: () => setActiveProdId(pr.id),
+        style: {
+          textAlign: "left",
+          display: "grid",
+          gridTemplateColumns: "34px minmax(0, 1fr) auto",
+          gap: 10,
+          alignItems: "center",
+          padding: "10px 8px",
+          background: isAct ? "rgba(228,141,60,.08)" : "transparent",
+          border: "none",
+          borderTop: "1px solid var(--c-line)",
+          cursor: "pointer",
+          color: "var(--c-ink)"
+        }
+      },
+      /* @__PURE__ */ React.createElement("span", { style: { width: 34, height: 34, background: pr.swatch || "var(--c-amber)", border: "1px solid var(--c-line-2)" } }),
+      /* @__PURE__ */ React.createElement("div", { style: { minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 13.5, fontWeight: 500, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, pr.title || "Untitled"), /* @__PURE__ */ React.createElement("div", { style: { ...spLabelStyle, marginTop: 2 } }, pr.type || "ITEM", " \xB7 ", pr.status || "draft")),
+      /* @__PURE__ */ React.createElement("span", { className: "t-mono", style: { fontSize: 13, fontVariantNumeric: "tabular-nums" } }, curSymbol, Number(pr.price || 0).toFixed(0))
+    );
+  }))), /* @__PURE__ */ React.createElement("section", { className: "sp-card" }, !activeProd ? /* @__PURE__ */ React.createElement("div", { style: { padding: "32px 0", textAlign: "center", color: "var(--c-ink-3)" } }, "Select or create a product edition.") : /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 16 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, paddingBottom: 14, borderBottom: "1px solid var(--c-line)" } }, /* @__PURE__ */ React.createElement("div", { style: spLabelStyle }, "EDIT PRODUCT EDITION \xB7 SYNCED LIVE"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8 } }, /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      onClick: () => updateActiveProd({ status: activeProd.status === "active" ? "draft" : "active" }),
+      className: "sp-btn sp-btn-primary"
+    },
+    activeProd.status === "active" ? "Active in Storefront" : "Publish Product"
+  ), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: deleteActiveProd, className: "sp-btn", style: { color: "var(--c-bad)", borderColor: "rgba(229,72,47,.35)" } }, "Delete"))), /* @__PURE__ */ React.createElement(SpField, { label: "Product Title" }, /* @__PURE__ */ React.createElement("input", { value: activeProd.title || "", onChange: (e) => updateActiveProd({ title: e.target.value }), className: "sp-inp" })), /* @__PURE__ */ React.createElement("div", { className: "sp-grid-even" }, /* @__PURE__ */ React.createElement(SpField, { label: `Price (${curSymbol})` }, /* @__PURE__ */ React.createElement("input", { type: "number", min: "0", step: "1", value: activeProd.price ?? 0, onChange: (e) => updateActiveProd({ price: Math.max(0, Number(e.target.value) || 0) }), className: "sp-inp" })), /* @__PURE__ */ React.createElement(SpField, { label: `Compare-At Price (${curSymbol})` }, /* @__PURE__ */ React.createElement("input", { type: "number", min: "0", step: "1", value: activeProd.compareAtPrice ?? "", placeholder: "Optional", onChange: (e) => updateActiveProd({ compareAtPrice: e.target.value ? Number(e.target.value) : null }), className: "sp-inp" }))), /* @__PURE__ */ React.createElement("div", { className: "sp-grid-even" }, /* @__PURE__ */ React.createElement(SpField, { label: "Category Type" }, /* @__PURE__ */ React.createElement("select", { value: activeProd.type || "POSTER", onChange: (e) => updateActiveProd({ type: e.target.value }), className: "sp-inp" }, ["POSTER", "VINYL", "APPAREL", "BOOK", "EDITION", "PASS"].map((t) => /* @__PURE__ */ React.createElement("option", { key: t, value: t }, t)))), /* @__PURE__ */ React.createElement(SpField, { label: "Edition Callout" }, /* @__PURE__ */ React.createElement("input", { value: activeProd.badge || "", placeholder: "e.g. LIMITED, SIGNED", onChange: (e) => updateActiveProd({ badge: e.target.value }), className: "sp-inp" }))), /* @__PURE__ */ React.createElement("div", { className: "sp-grid-even" }, /* @__PURE__ */ React.createElement(SpField, { label: "Card Swatch Tone" }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8, alignItems: "center" } }, /* @__PURE__ */ React.createElement("input", { type: "color", value: activeProd.swatch || "#E48D3C", onChange: (e) => updateActiveProd({ swatch: e.target.value }), style: { width: 42, height: 38, border: "1px solid var(--c-line-2)", background: "var(--c-bg)", cursor: "pointer" } }), /* @__PURE__ */ React.createElement("input", { value: activeProd.swatch || "#E48D3C", onChange: (e) => updateActiveProd({ swatch: e.target.value }), className: "sp-inp" }))), /* @__PURE__ */ React.createElement(SpField, { label: "Image URL (Optional)" }, /* @__PURE__ */ React.createElement("input", { value: activeProd.images && activeProd.images[0] || activeProd.image || "", placeholder: "https://... or leave blank for studio artwork", onChange: (e) => updateActiveProd({ image: e.target.value || null, images: e.target.value ? [e.target.value] : [] }), className: "sp-inp" }))), /* @__PURE__ */ React.createElement(SpField, { label: "Description & Specs" }, /* @__PURE__ */ React.createElement("textarea", { value: activeProd.desc || "", rows: 3, onChange: (e) => updateActiveProd({ desc: e.target.value }), className: "sp-inp", style: { resize: "vertical" } })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { style: { ...spLabelStyle, display: "block", marginBottom: 8 } }, "EDITIONS / SIZES (", (activeProd.variants || []).length, ")"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 8 } }, (activeProd.variants || []).map((v, vi) => /* @__PURE__ */ React.createElement("span", { key: vi, className: "t-mono", style: { display: "inline-flex", alignItems: "center", gap: 6, padding: "5px 10px", background: "var(--c-bg)", border: "1px solid var(--c-line-2)", fontSize: 11 } }, v, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => updateActiveProd({ variants: activeProd.variants.filter((_, j) => j !== vi) }), style: { background: "none", border: "none", color: "var(--c-ink-3)", cursor: "pointer", padding: 0 } }, "\xD7")))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6 } }, /* @__PURE__ */ React.createElement("input", { value: newVariantText, onChange: (e) => setNewVariantText(e.target.value), placeholder: "Add size or variant (e.g. Framed Oak)", className: "sp-inp" }), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
+    if (!newVariantText.trim()) return;
+    updateActiveProd({ variants: [...activeProd.variants || [], newVariantText.trim()] });
+    setNewVariantText("");
+  }, className: "sp-btn" }, "+ Add variant")))))) : (
+    /* Store Options & Checkout Rules */
+    /* @__PURE__ */ React.createElement("div", { className: "sp-grid-2" }, /* @__PURE__ */ React.createElement("section", { className: "sp-card", style: { display: "flex", flexDirection: "column", gap: 16 } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { ...spLabelStyle, color: "var(--c-amber)", marginBottom: 4 } }, "STOREFRONT CHECKOUT RULES"), /* @__PURE__ */ React.createElement("h2", { className: "t-display", style: { fontStyle: "italic", fontWeight: 400, fontSize: "1.4rem", margin: 0 } }, "Currency, shipping, tax & promo codes")), /* @__PURE__ */ React.createElement("div", { className: "sp-grid-even" }, /* @__PURE__ */ React.createElement(SpField, { label: "Store Currency" }, /* @__PURE__ */ React.createElement(
+      "select",
+      {
+        value: storeCfg.currency,
+        onChange: (e) => {
+          const map = { USD: "$", EUR: "\u20AC", GBP: "\xA3", JPY: "\xA5" };
+          updateStoreCfg({ currency: e.target.value, symbol: map[e.target.value] || "$" });
+        },
+        className: "sp-inp"
+      },
+      /* @__PURE__ */ React.createElement("option", { value: "USD" }, "USD ($) \xB7 US Dollar"),
+      /* @__PURE__ */ React.createElement("option", { value: "EUR" }, "EUR (\u20AC) \xB7 Euro"),
+      /* @__PURE__ */ React.createElement("option", { value: "GBP" }, "GBP (\xA3) \xB7 British Pound"),
+      /* @__PURE__ */ React.createElement("option", { value: "JPY" }, "JPY (\xA5) \xB7 Japanese Yen")
+    )), /* @__PURE__ */ React.createElement(SpField, { label: "Estimated Tax (%)" }, /* @__PURE__ */ React.createElement("input", { type: "number", min: "0", max: "30", step: "0.5", value: storeCfg.taxRatePct, onChange: (e) => updateStoreCfg({ taxRatePct: Math.max(0, Number(e.target.value) || 0) }), className: "sp-inp" }))), /* @__PURE__ */ React.createElement("div", { className: "sp-grid-even" }, /* @__PURE__ */ React.createElement(SpField, { label: `Flat Shipping Rate (${curSymbol})` }, /* @__PURE__ */ React.createElement("input", { type: "number", min: "0", step: "1", value: storeCfg.flatShipping, onChange: (e) => updateStoreCfg({ flatShipping: Math.max(0, Number(e.target.value) || 0) }), className: "sp-inp" })), /* @__PURE__ */ React.createElement(SpField, { label: `Free Shipping Over (${curSymbol})` }, /* @__PURE__ */ React.createElement("input", { type: "number", min: "0", step: "1", value: storeCfg.freeShippingOver, onChange: (e) => updateStoreCfg({ freeShippingOver: Math.max(0, Number(e.target.value) || 0) }), className: "sp-inp" }))), /* @__PURE__ */ React.createElement("div", { className: "sp-grid-even" }, /* @__PURE__ */ React.createElement(SpField, { label: "Active Promo Code" }, /* @__PURE__ */ React.createElement("input", { value: storeCfg.promoCode || "", placeholder: "e.g. SAFELIGHT10", onChange: (e) => updateStoreCfg({ promoCode: e.target.value.toUpperCase() }), className: "sp-inp" })), /* @__PURE__ */ React.createElement(SpField, { label: "Promo Discount (%)" }, /* @__PURE__ */ React.createElement("input", { type: "number", min: "0", max: "90", step: "1", value: storeCfg.promoPct, onChange: (e) => updateStoreCfg({ promoPct: Math.min(90, Math.max(0, Number(e.target.value) || 0)) }), className: "sp-inp" }))), /* @__PURE__ */ React.createElement(SpField, { label: "Fulfillment & Packaging Notice (Displayed in Checkout Drawer)" }, /* @__PURE__ */ React.createElement("textarea", { value: storeCfg.fulfillmentNote || "", rows: 2, onChange: (e) => updateStoreCfg({ fulfillmentNote: e.target.value }), className: "sp-inp", style: { resize: "vertical" } })), /* @__PURE__ */ React.createElement("label", { style: { display: "flex", alignItems: "center", gap: 10, cursor: "pointer", padding: "10px 12px", background: "var(--c-bg)", border: "1px solid var(--c-line)" } }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: !!storeCfg.allowPrintful, onChange: (e) => updateStoreCfg({ allowPrintful: e.target.checked }), style: { accentColor: "var(--c-amber)" } }), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 13.5, fontWeight: 500 } }, "Print-on-Demand & Archival Drop Routing"), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "var(--c-ink-3)" } }, "Route poster & apparel apparel variants to automated lab fulfillment.")))), /* @__PURE__ */ React.createElement("section", { className: "sp-card" }, /* @__PURE__ */ React.createElement("div", { style: { ...spLabelStyle, color: "var(--c-amber)", marginBottom: 4 } }, "LIVE CHECKOUT DRAWER PREVIEW"), /* @__PURE__ */ React.createElement("h2", { className: "t-display", style: { fontStyle: "italic", fontWeight: 400, fontSize: "1.4rem", margin: "0 0 14px" } }, "Cart math verification"), /* @__PURE__ */ React.createElement("div", { style: { padding: 16, background: "var(--c-bg)", border: "1px solid var(--c-line)", display: "flex", flexDirection: "column", gap: 10, fontVariantNumeric: "tabular-nums" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", fontSize: 13 } }, /* @__PURE__ */ React.createElement("span", { style: { color: "var(--c-ink-3)" } }, "Sample item (", activeProd?.title || "Edition", ")"), /* @__PURE__ */ React.createElement("span", null, curSymbol, simSub.toFixed(2))), storeCfg.promoCode && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", fontSize: 13, color: "var(--c-good)" } }, /* @__PURE__ */ React.createElement("span", null, "Promo `", storeCfg.promoCode, "` (-", storeCfg.promoPct, "%)"), /* @__PURE__ */ React.createElement("span", null, "-", curSymbol, simDisc.toFixed(2))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", fontSize: 13 } }, /* @__PURE__ */ React.createElement("span", { style: { color: "var(--c-ink-3)" } }, "Shipping ", simShip === 0 ? "(Free threshold met)" : `(Free at ${curSymbol}${storeCfg.freeShippingOver})`), /* @__PURE__ */ React.createElement("span", null, simShip === 0 ? "FREE" : curSymbol + simShip.toFixed(2))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", fontSize: 13 } }, /* @__PURE__ */ React.createElement("span", { style: { color: "var(--c-ink-3)" } }, "Estimated tax (", storeCfg.taxRatePct, "%)"), /* @__PURE__ */ React.createElement("span", null, curSymbol, simTax.toFixed(2))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", fontSize: 16, fontWeight: 700, paddingTop: 10, borderTop: "1px solid var(--c-line)" } }, /* @__PURE__ */ React.createElement("span", null, "Estimated Checkout Total"), /* @__PURE__ */ React.createElement("span", { style: { color: "var(--c-amber)" } }, curSymbol, simTotal)), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "var(--c-ink-4)", marginTop: 4 } }, storeCfg.fulfillmentNote))))
+  )), tab === "newsletter" && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 18 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8, flexWrap: "wrap" } }, [
+    ["compose", `Issue Composer & Sent (${sentNls.length})`],
+    ["subscribers", `Subscriber Roster (${inbox.subscribers.length})`],
+    ["inbox", `Contact Form Inbox (${inbox.messages.length}${unreadCount ? ` \xB7 ${unreadCount} unread` : ""})`]
+  ].map(([k, l]) => /* @__PURE__ */ React.createElement("button", { key: k, type: "button", onClick: () => setNlSubTab(k), className: `sp-btn ${nlSubTab === k ? "sp-btn-primary" : ""}` }, l))), nlSubTab === "compose" && /* @__PURE__ */ React.createElement("div", { className: "sp-grid-2" }, /* @__PURE__ */ React.createElement("section", { className: "sp-card", style: { display: "flex", flexDirection: "column", gap: 14 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { ...spLabelStyle, color: "var(--c-amber)", marginBottom: 4 } }, "NEWSLETTER CAMPAIGN"), /* @__PURE__ */ React.createElement("h2", { className: "t-display", style: { fontStyle: "italic", fontWeight: 400, fontSize: "1.4rem", margin: 0 } }, "Compose dispatch")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: draftNlWithAi, disabled: aiNlBusy, className: "sp-btn", style: { borderColor: "rgba(228,141,60,.45)", color: "var(--c-amber)" } }, aiNlBusy ? "Drafting\u2026" : "Draft issue with AI")), aiNlError && /* @__PURE__ */ React.createElement("div", { style: { padding: "8px 12px", border: "1px solid var(--c-bad)", color: "var(--c-bad)", fontSize: 12 } }, aiNlError), nlStatus && /* @__PURE__ */ React.createElement("div", { style: { padding: "8px 12px", border: "1px solid var(--c-good)", color: "var(--c-good)", fontSize: 12 } }, nlStatus), /* @__PURE__ */ React.createElement(SpField, { label: "Email Subject" }, /* @__PURE__ */ React.createElement("input", { value: nlDraft.subject, onChange: (e) => updateNlDraft({ subject: e.target.value }), className: "sp-inp" })), /* @__PURE__ */ React.createElement(SpField, { label: "Preheader Snippet" }, /* @__PURE__ */ React.createElement("input", { value: nlDraft.preheader, onChange: (e) => updateNlDraft({ preheader: e.target.value }), className: "sp-inp" })), /* @__PURE__ */ React.createElement(SpField, { label: "Dispatch Body" }, /* @__PURE__ */ React.createElement("textarea", { value: nlDraft.body, rows: 9, onChange: (e) => updateNlDraft({ body: e.target.value }), className: "sp-inp", style: { resize: "vertical", lineHeight: 1.6 } })), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: sendNewsletter, className: "sp-btn sp-btn-primary" }, "Send issue to ", inbox.subscribers.length, " subscriber", inbox.subscribers.length === 1 ? "" : "s", " \u2192"), /* @__PURE__ */ React.createElement("span", { className: "t-mono", style: { fontSize: 11, color: "var(--c-ink-4)" } }, "Draft auto-saved locally"))), /* @__PURE__ */ React.createElement("section", { className: "sp-card" }, /* @__PURE__ */ React.createElement("div", { style: { ...spLabelStyle, color: "var(--c-amber)", marginBottom: 4 } }, "ARCHIVE"), /* @__PURE__ */ React.createElement("h2", { className: "t-display", style: { fontStyle: "italic", fontWeight: 400, fontSize: "1.4rem", margin: "0 0 14px" } }, "Sent dispatches"), sentNls.length === 0 ? /* @__PURE__ */ React.createElement("div", { style: { padding: "18px 14px", border: "1px dashed var(--c-line-2)", fontSize: 13, color: "var(--c-ink-4)", lineHeight: 1.5 } }, "No issues dispatched yet. Send a newsletter from the composer to archive it here.") : /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 10 } }, sentNls.map((it) => /* @__PURE__ */ React.createElement("div", { key: it.id, style: { padding: 12, background: "var(--c-bg)", border: "1px solid var(--c-line)" } }, /* @__PURE__ */ React.createElement("div", { style: { fontWeight: 600, fontSize: 14, color: "var(--c-ink)" } }, it.subject), /* @__PURE__ */ React.createElement("div", { className: "t-mono", style: { fontSize: 10.5, color: "var(--c-amber)", marginTop: 4, fontVariantNumeric: "tabular-nums" } }, new Date(it.sentAt).toLocaleDateString(), " \xB7 ", it.recipients, " RECIPIENTS"), it.preheader && /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12.5, color: "var(--c-ink-3)", marginTop: 4 } }, it.preheader)))))), nlSubTab === "subscribers" && /* @__PURE__ */ React.createElement("section", { className: "sp-card" }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, marginBottom: 14 } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { ...spLabelStyle, color: "var(--c-amber)", marginBottom: 4 } }, "AUDIENCE LIST"), /* @__PURE__ */ React.createElement("h2", { className: "t-display", style: { fontStyle: "italic", fontWeight: 400, fontSize: "1.4rem", margin: 0 } }, "Subscribers (", inbox.subscribers.length, ")")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: exportSubscribersCsv, disabled: inbox.subscribers.length === 0, className: "sp-btn" }, "Export CSV")), /* @__PURE__ */ React.createElement("form", { onSubmit: addSubscriber, style: { display: "grid", gridTemplateColumns: "minmax(0, 1.3fr) minmax(0, 1fr) auto", gap: 8, marginBottom: 14 } }, /* @__PURE__ */ React.createElement("input", { type: "email", required: true, value: subEmail, onChange: (e) => setSubEmail(e.target.value), placeholder: "subscriber@domain.com", className: "sp-inp" }), /* @__PURE__ */ React.createElement("input", { value: subName, onChange: (e) => setSubName(e.target.value), placeholder: "Name (optional)", className: "sp-inp" }), /* @__PURE__ */ React.createElement("button", { type: "submit", className: "sp-btn sp-btn-primary" }, "+ Add subscriber")), /* @__PURE__ */ React.createElement("input", { value: subQuery, onChange: (e) => setSubQuery(e.target.value), placeholder: "Search subscribers\u2026", className: "sp-inp", style: { marginBottom: 12 } }), inbox.subscribers.length === 0 ? /* @__PURE__ */ React.createElement("div", { style: { padding: "18px 14px", border: "1px dashed var(--c-line-2)", fontSize: 13, color: "var(--c-ink-4)" } }, "Signups from your site's Newsletter block appear here automatically, or add subscribers above.") : /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column" } }, inbox.subscribers.filter((s) => !subQuery.trim() || String(s.email + " " + (s.name || "")).toLowerCase().includes(subQuery.toLowerCase())).map((s) => /* @__PURE__ */ React.createElement("div", { key: s.email, style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, padding: "10px 0", borderTop: "1px solid var(--c-line)" } }, /* @__PURE__ */ React.createElement("div", { style: { minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 13.5, fontWeight: 500 } }, s.email), /* @__PURE__ */ React.createElement("div", { style: { ...spLabelStyle, marginTop: 2 } }, s.name || "Reader", " \xB7 Joined ", s.at ? new Date(s.at).toLocaleDateString() : "recently")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => removeSubscriber(s.email), className: "sp-btn", style: { padding: "4px 10px" } }, "Remove"))))), nlSubTab === "inbox" && /* @__PURE__ */ React.createElement("section", { className: "sp-card" }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, marginBottom: 14 } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { ...spLabelStyle, color: "var(--c-amber)", marginBottom: 4 } }, "PRESS & STUDIO INQUIRIES"), /* @__PURE__ */ React.createElement("h2", { className: "t-display", style: { fontStyle: "italic", fontWeight: 400, fontSize: "1.4rem", margin: 0 } }, "Contact Inbox (", inbox.messages.length, ")")), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6 } }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setInboxFilter("all"), className: `sp-btn ${inboxFilter === "all" ? "sp-btn-primary" : ""}` }, "All"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setInboxFilter("unread"), className: `sp-btn ${inboxFilter === "unread" ? "sp-btn-primary" : ""}` }, "Unread (", unreadCount, ")"))), inbox.messages.length === 0 ? /* @__PURE__ */ React.createElement("div", { style: { padding: "20px 14px", border: "1px dashed var(--c-line-2)", fontSize: 13, color: "var(--c-ink-4)" } }, "No messages yet. Notes sent through your live Contact section arrive here with sender email and reply tracking.") : /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 12 } }, inbox.messages.map((m, idx) => {
+    if (inboxFilter === "unread" && m.read) return null;
+    return /* @__PURE__ */ React.createElement("div", { key: m.at || idx, style: { padding: 14, background: "var(--c-bg)", border: `1px solid ${m.read ? "var(--c-line)" : "var(--c-amber)"}` } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", marginBottom: 8 } }, /* @__PURE__ */ React.createElement("strong", { style: { fontSize: 14 } }, m.name || "Anonymous"), /* @__PURE__ */ React.createElement("span", { className: "t-mono", style: { fontSize: 11, color: "var(--c-ink-3)" } }, m.email), /* @__PURE__ */ React.createElement("span", { className: "t-mono", style: { fontSize: 10.5, color: m.read ? "var(--c-ink-4)" : "var(--c-amber)", marginLeft: "auto" } }, m.read ? "READ" : "UNREAD", " \xB7 ", m.at ? new Date(m.at).toLocaleDateString() : "")), m.msg && /* @__PURE__ */ React.createElement("p", { style: { margin: "0 0 12px", fontSize: 13.5, color: "var(--c-ink-2)", lineHeight: 1.55 } }, m.msg), m.replyNote && /* @__PURE__ */ React.createElement("div", { style: { padding: "8px 10px", marginBottom: 10, background: "rgba(95,165,106,.08)", border: "1px solid rgba(95,165,106,.3)", fontSize: 12.5, color: "var(--c-good)" } }, "Reply logged: ", m.replyNote), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" } }, /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        value: replyDrafts[idx] ?? "",
+        onChange: (e) => setReplyDrafts({ ...replyDrafts, [idx]: e.target.value }),
+        placeholder: "Log a reply note\u2026",
+        className: "sp-inp",
+        style: { flex: "1 1 220px", padding: "6px 10px" }
+      }
+    ), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => saveReplyNote(idx), className: "sp-btn sp-btn-primary" }, "Log reply"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => toggleMsgRead(idx), className: "sp-btn" }, m.read ? "Mark unread" : "Mark read"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => deleteMessage(idx), className: "sp-btn", style: { color: "var(--c-bad)" } }, "Delete")));
+  })))), tab === "design" && /* @__PURE__ */ React.createElement("div", { className: "sp-grid-2" }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 20, minWidth: 0 } }, /* @__PURE__ */ React.createElement("section", { className: "sp-card" }, /* @__PURE__ */ React.createElement("div", { style: { ...spLabelStyle, color: "var(--c-amber)", marginBottom: 4 } }, "COLOR SYSTEM"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 12 } }, /* @__PURE__ */ React.createElement("h2", { className: "t-display", style: { fontStyle: "italic", fontWeight: 400, fontSize: "1.4rem", margin: 0 } }, "Palettes & custom tokens"), /* @__PURE__ */ React.createElement("span", { className: "t-mono", style: { fontSize: 11, color: "var(--c-good)", fontVariantNumeric: "tabular-nums" } }, "CONTRAST ", spContrastRatio(page.theme.bg, page.theme.ink), ":1")), /* @__PURE__ */ React.createElement("div", { className: "sp-grid-even", style: { marginBottom: 16 } }, SP_PALETTES.map((pal) => {
+    const isAct = String(page.theme.bg).toLowerCase() === pal.bg.toLowerCase() && String(page.theme.accent).toLowerCase() === pal.accent.toLowerCase();
+    return /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        key: pal.id,
+        type: "button",
+        onClick: () => updateSite((p) => {
+          p.theme = { ...p.theme, bg: pal.bg, ink: pal.ink, accent: pal.accent };
+          return p;
+        }),
+        style: {
+          textAlign: "left",
+          padding: "10px 12px",
+          background: pal.bg,
+          color: pal.ink,
+          border: `1px solid ${isAct ? pal.accent : "rgba(255,255,255,0.14)"}`,
+          outline: isAct ? `1px solid ${pal.accent}` : "none",
+          cursor: "pointer",
+          display: "flex",
+          flexDirection: "column",
+          gap: 3
+        }
+      },
+      /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center" } }, /* @__PURE__ */ React.createElement("span", { className: "t-mono", style: { fontSize: 10.5, letterSpacing: "0.14em", textTransform: "uppercase", fontWeight: 700 } }, pal.name), /* @__PURE__ */ React.createElement("span", { style: { display: "inline-flex", gap: 4 } }, /* @__PURE__ */ React.createElement("span", { style: { width: 9, height: 9, background: pal.ink } }), /* @__PURE__ */ React.createElement("span", { style: { width: 9, height: 9, background: pal.accent } }))),
+      /* @__PURE__ */ React.createElement("span", { style: { fontSize: 11.5, opacity: 0.72 } }, pal.mood)
+    );
+  })), /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10 } }, [["bg", "Background"], ["ink", "Text Ink"], ["accent", "Accent"]].map(([k, l]) => /* @__PURE__ */ React.createElement(SpField, { key: k, label: l }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 6, background: "var(--c-bg)", border: "1px solid var(--c-line-2)", padding: "4px 6px" } }, /* @__PURE__ */ React.createElement("input", { type: "color", value: page.theme[k], onChange: (e) => updateSite((p) => {
+    p.theme[k] = e.target.value;
+    return p;
+  }), style: { width: 26, height: 26, border: "none", background: "transparent", cursor: "pointer", flexShrink: 0 } }), /* @__PURE__ */ React.createElement("input", { value: page.theme[k], onChange: (e) => updateSite((p) => {
+    p.theme[k] = e.target.value;
+    return p;
+  }), style: { flex: 1, minWidth: 0, border: "none", background: "transparent", color: "var(--c-ink)", fontFamily: "var(--f-mono)", fontSize: 11, outline: "none" } })))))), /* @__PURE__ */ React.createElement("section", { className: "sp-card" }, /* @__PURE__ */ React.createElement("div", { style: { ...spLabelStyle, color: "var(--c-amber)", marginBottom: 4 } }, "GOOGLE FONTS LIBRARY"), /* @__PURE__ */ React.createElement("h2", { className: "t-display", style: { fontStyle: "italic", fontWeight: 400, fontSize: "1.4rem", margin: "0 0 12px" } }, "Display & body typography"), /* @__PURE__ */ React.createElement("div", { className: "sp-grid-even", style: { marginBottom: 14 } }, /* @__PURE__ */ React.createElement(SpField, { label: "Headline Font" }, /* @__PURE__ */ React.createElement("select", { value: SP_FONTS[page.theme.headlineFont] ? page.theme.headlineFont : "", onChange: (e) => e.target.value && updateSite((p) => {
+    p.theme.headlineFont = e.target.value;
+    return p;
+  }), className: "sp-inp" }, !SP_FONTS[page.theme.headlineFont] && /* @__PURE__ */ React.createElement("option", { value: "" }, "Custom: ", page.theme.headlineFont), Object.entries(SP_FONTS).map(([k, f]) => /* @__PURE__ */ React.createElement("option", { key: k, value: k }, f.label, " (", f.cat, ")")))), /* @__PURE__ */ React.createElement(SpField, { label: "Body Font" }, /* @__PURE__ */ React.createElement("select", { value: SP_FONTS[page.theme.bodyFont] ? page.theme.bodyFont : "", onChange: (e) => e.target.value && updateSite((p) => {
+    p.theme.bodyFont = e.target.value;
+    return p;
+  }), className: "sp-inp" }, !SP_FONTS[page.theme.bodyFont] && /* @__PURE__ */ React.createElement("option", { value: "" }, "Custom: ", page.theme.bodyFont), Object.entries(SP_FONTS).map(([k, f]) => /* @__PURE__ */ React.createElement("option", { key: k, value: k }, f.label, " (", f.cat, ")"))))), /* @__PURE__ */ React.createElement("div", { className: "sp-grid-even", style: { marginBottom: 14 } }, /* @__PURE__ */ React.createElement(SpField, { label: "Load Any Google Font (Headline)" }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6 } }, /* @__PURE__ */ React.createElement("input", { value: customHeadFont, onChange: (e) => setCustomHeadFont(e.target.value), placeholder: "e.g. Libre Baskerville", className: "sp-inp" }), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
+    if (!customHeadFont.trim()) return;
+    spInjectFont(customHeadFont.trim());
+    updateSite((p) => {
+      p.theme.headlineFont = customHeadFont.trim();
+      return p;
+    });
+  }, className: "sp-btn" }, "Apply"))), /* @__PURE__ */ React.createElement(SpField, { label: "Load Any Google Font (Body)" }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6 } }, /* @__PURE__ */ React.createElement("input", { value: customBodyFont, onChange: (e) => setCustomBodyFont(e.target.value), placeholder: "e.g. Source Sans 3", className: "sp-inp" }), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
+    if (!customBodyFont.trim()) return;
+    spInjectFont(customBodyFont.trim());
+    updateSite((p) => {
+      p.theme.bodyFont = customBodyFont.trim();
+      return p;
+    });
+  }, className: "sp-btn" }, "Apply")))), /* @__PURE__ */ React.createElement("div", { style: { padding: 18, background: page.theme.bg, color: page.theme.ink, border: "1px solid var(--c-line)" } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "var(--f-mono)", fontSize: 10, letterSpacing: "0.14em", color: page.theme.accent, marginBottom: 6 } }, "LIVE SPECIMEN PREVIEW"), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: spInjectFont(page.theme.headlineFont), fontStyle: "italic", fontSize: 28, lineHeight: 1.1 } }, page.studioName, " \xB7 The Held Image"), /* @__PURE__ */ React.createElement("p", { style: { fontFamily: spInjectFont(page.theme.bodyFont), fontSize: 13.5, opacity: 0.78, margin: "8px 0 0", lineHeight: 1.55 } }, "Consistent typography pairs expressive display contrast with disciplined reading measure across every screen.")))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 20, minWidth: 0 } }, /* @__PURE__ */ React.createElement("section", { className: "sp-card", style: { display: "flex", flexDirection: "column", gap: 14 } }, /* @__PURE__ */ React.createElement("div", { style: { ...spLabelStyle, color: "var(--c-amber)" } }, "IDENTITY, DOMAIN & SEO"), /* @__PURE__ */ React.createElement(SpField, { label: "Studio Name" }, /* @__PURE__ */ React.createElement("input", { value: page.studioName || "", onChange: (e) => updateSite((p) => {
+    p.studioName = e.target.value;
+    p.logo = { ...p.logo || { kind: "wordmark" }, text: e.target.value };
+    return p;
+  }), className: "sp-inp" })), /* @__PURE__ */ React.createElement("div", { className: "sp-grid-even" }, /* @__PURE__ */ React.createElement(SpField, { label: "Cina Subdomain" }, /* @__PURE__ */ React.createElement("input", { value: page.domain || "", onChange: (e) => updateSite((p) => {
+    p.domain = e.target.value;
+    return p;
+  }), className: "sp-inp" })), /* @__PURE__ */ React.createElement(SpField, { label: "Custom Apex Domain" }, /* @__PURE__ */ React.createElement("input", { value: page.customDomain || "", placeholder: "films.yourdomain.com", onChange: (e) => updateSite((p) => {
+    p.customDomain = e.target.value;
+    return p;
+  }), className: "sp-inp" }))), /* @__PURE__ */ React.createElement(SpField, { label: "Site SEO Title" }, /* @__PURE__ */ React.createElement("input", { value: page.seo?.title || "", onChange: (e) => updateSite((p) => {
+    p.seo = { ...p.seo || {}, title: e.target.value };
+    return p;
+  }), className: "sp-inp" })), /* @__PURE__ */ React.createElement(SpField, { label: "Site Meta Description" }, /* @__PURE__ */ React.createElement("textarea", { value: page.seo?.description || "", rows: 3, onChange: (e) => updateSite((p) => {
+    p.seo = { ...p.seo || {}, description: e.target.value };
+    return p;
+  }), className: "sp-inp", style: { resize: "vertical" } }))), /* @__PURE__ */ React.createElement("section", { className: "sp-card", style: { display: "flex", flexDirection: "column", gap: 14 } }, /* @__PURE__ */ React.createElement("div", { style: { ...spLabelStyle, color: "var(--c-amber)" } }, "CHROME & SHAPE CONTROLS"), /* @__PURE__ */ React.createElement("div", { className: "sp-grid-even" }, /* @__PURE__ */ React.createElement(SpField, { label: "Header Layout" }, /* @__PURE__ */ React.createElement("select", { value: page.header?.preset || "wordmark-right", onChange: (e) => updateSite((p) => {
+    p.header = { ...p.header || {}, preset: e.target.value };
+    return p;
+  }), className: "sp-inp" }, /* @__PURE__ */ React.createElement("option", { value: "wordmark-right" }, "Wordmark Left \xB7 Links Right"), /* @__PURE__ */ React.createElement("option", { value: "wordmark-centered" }, "Centered Signature"), /* @__PURE__ */ React.createElement("option", { value: "editorial-split" }, "Editorial Broadsheet"), /* @__PURE__ */ React.createElement("option", { value: "minimal-sticky" }, "Minimal Sticky Bar"))), /* @__PURE__ */ React.createElement(SpField, { label: "Footer Layout" }, /* @__PURE__ */ React.createElement("select", { value: page.footer?.preset || "stacked-mono", onChange: (e) => updateSite((p) => {
+    p.footer = { ...p.footer || {}, preset: e.target.value };
+    return p;
+  }), className: "sp-inp" }, /* @__PURE__ */ React.createElement("option", { value: "stacked-mono" }, "Stacked Editorial"), /* @__PURE__ */ React.createElement("option", { value: "directory" }, "3-Column Directory"), /* @__PURE__ */ React.createElement("option", { value: "single-line" }, "Single-Line Colophon")))), /* @__PURE__ */ React.createElement("div", { className: "sp-grid-even" }, /* @__PURE__ */ React.createElement(SpField, { label: "Button Style" }, /* @__PURE__ */ React.createElement("select", { value: page.theme?.btnStyle || "solid", onChange: (e) => updateSite((p) => {
+    p.theme.btnStyle = e.target.value;
+    return p;
+  }), className: "sp-inp" }, /* @__PURE__ */ React.createElement("option", { value: "solid" }, "Solid Filled"), /* @__PURE__ */ React.createElement("option", { value: "outline" }, "Hairline Outline"), /* @__PURE__ */ React.createElement("option", { value: "underline" }, "Editorial Link"))), /* @__PURE__ */ React.createElement(SpField, { label: `Font Scale (${(page.theme?.fontScale || 1).toFixed(2)}\xD7)` }, /* @__PURE__ */ React.createElement("input", { type: "range", min: "0.85", max: "1.25", step: "0.02", value: page.theme?.fontScale || 1, onChange: (e) => updateSite((p) => {
+    p.theme.fontScale = Number(e.target.value);
+    return p;
+  }), style: { width: "100%", accentColor: "var(--c-amber)" } }))))))));
 }
 Object.assign(window, { StudioSitePanel });
 
   try { if (typeof usSP !== "undefined") window["usSP"] = usSP; } catch (_) {}
+  try { if (typeof ueSP !== "undefined") window["ueSP"] = ueSP; } catch (_) {}
   try { if (typeof umSP !== "undefined") window["umSP"] = umSP; } catch (_) {}
-  try { if (typeof SP_LS !== "undefined") window["SP_LS"] = SP_LS; } catch (_) {}
+  try { if (typeof SP_PAGES_LS !== "undefined") window["SP_PAGES_LS"] = SP_PAGES_LS; } catch (_) {}
+  try { if (typeof SP_DRAFT_LS !== "undefined") window["SP_DRAFT_LS"] = SP_DRAFT_LS; } catch (_) {}
+  try { if (typeof SP_STORE_LS !== "undefined") window["SP_STORE_LS"] = SP_STORE_LS; } catch (_) {}
+  try { if (typeof SP_STORE_CFG_LS !== "undefined") window["SP_STORE_CFG_LS"] = SP_STORE_CFG_LS; } catch (_) {}
+  try { if (typeof SP_NOTEBOOK_LS !== "undefined") window["SP_NOTEBOOK_LS"] = SP_NOTEBOOK_LS; } catch (_) {}
+  try { if (typeof SP_INBOX_LS !== "undefined") window["SP_INBOX_LS"] = SP_INBOX_LS; } catch (_) {}
+  try { if (typeof SP_NL_SENT_LS !== "undefined") window["SP_NL_SENT_LS"] = SP_NL_SENT_LS; } catch (_) {}
+  try { if (typeof SP_NL_DRAFT_LS !== "undefined") window["SP_NL_DRAFT_LS"] = SP_NL_DRAFT_LS; } catch (_) {}
   try { if (typeof SP_CID !== "undefined") window["SP_CID"] = SP_CID; } catch (_) {}
-  try { if (typeof spLoadPage !== "undefined") window["spLoadPage"] = spLoadPage; } catch (_) {}
-  try { if (typeof spSave !== "undefined") window["spSave"] = spSave; } catch (_) {}
-  try { if (typeof spReadStore !== "undefined") window["spReadStore"] = spReadStore; } catch (_) {}
-  try { if (typeof spReadNotebook !== "undefined") window["spReadNotebook"] = spReadNotebook; } catch (_) {}
-  try { if (typeof spReadInbox !== "undefined") window["spReadInbox"] = spReadInbox; } catch (_) {}
-  try { if (typeof spMoney !== "undefined") window["spMoney"] = spMoney; } catch (_) {}
-  try { if (typeof spReadMins !== "undefined") window["spReadMins"] = spReadMins; } catch (_) {}
-  try { if (typeof spFmtDate !== "undefined") window["spFmtDate"] = spFmtDate; } catch (_) {}
-  try { if (typeof spInp !== "undefined") window["spInp"] = spInp; } catch (_) {}
-  try { if (typeof spBtn !== "undefined") window["spBtn"] = spBtn; } catch (_) {}
-  try { if (typeof SpCard !== "undefined") window["SpCard"] = SpCard; } catch (_) {}
+  try { if (typeof SP_PALETTES !== "undefined") window["SP_PALETTES"] = SP_PALETTES; } catch (_) {}
+  try { if (typeof SP_FONTS !== "undefined") window["SP_FONTS"] = SP_FONTS; } catch (_) {}
+  try { if (typeof SP_STARTER_PRESETS !== "undefined") window["SP_STARTER_PRESETS"] = SP_STARTER_PRESETS; } catch (_) {}
+  try { if (typeof SP_DEFAULT_PRODUCTS !== "undefined") window["SP_DEFAULT_PRODUCTS"] = SP_DEFAULT_PRODUCTS; } catch (_) {}
+  try { if (typeof SP_DEFAULT_STORE_SETTINGS !== "undefined") window["SP_DEFAULT_STORE_SETTINGS"] = SP_DEFAULT_STORE_SETTINGS; } catch (_) {}
+  try { if (typeof SP_DEFAULT_NOTEBOOK !== "undefined") window["SP_DEFAULT_NOTEBOOK"] = SP_DEFAULT_NOTEBOOK; } catch (_) {}
+  try { if (typeof SP_SECTION_TYPES !== "undefined") window["SP_SECTION_TYPES"] = SP_SECTION_TYPES; } catch (_) {}
+  try { if (typeof spInjectFont !== "undefined") window["spInjectFont"] = spInjectFont; } catch (_) {}
+  try { if (typeof spDefaultSite !== "undefined") window["spDefaultSite"] = spDefaultSite; } catch (_) {}
+  try { if (typeof spNormalizeSite !== "undefined") window["spNormalizeSite"] = spNormalizeSite; } catch (_) {}
+  try { if (typeof spLoadSite !== "undefined") window["spLoadSite"] = spLoadSite; } catch (_) {}
+  try { if (typeof spSaveDraft !== "undefined") window["spSaveDraft"] = spSaveDraft; } catch (_) {}
+  try { if (typeof spPublishSite !== "undefined") window["spPublishSite"] = spPublishSite; } catch (_) {}
+  try { if (typeof spLoadStore !== "undefined") window["spLoadStore"] = spLoadStore; } catch (_) {}
+  try { if (typeof spSaveStore !== "undefined") window["spSaveStore"] = spSaveStore; } catch (_) {}
+  try { if (typeof spLoadStoreSettings !== "undefined") window["spLoadStoreSettings"] = spLoadStoreSettings; } catch (_) {}
+  try { if (typeof spSaveStoreSettings !== "undefined") window["spSaveStoreSettings"] = spSaveStoreSettings; } catch (_) {}
+  try { if (typeof spLoadNotebook !== "undefined") window["spLoadNotebook"] = spLoadNotebook; } catch (_) {}
+  try { if (typeof spSaveNotebook !== "undefined") window["spSaveNotebook"] = spSaveNotebook; } catch (_) {}
+  try { if (typeof spLoadInbox !== "undefined") window["spLoadInbox"] = spLoadInbox; } catch (_) {}
+  try { if (typeof spSaveInbox !== "undefined") window["spSaveInbox"] = spSaveInbox; } catch (_) {}
+  try { if (typeof spLoadSentNewsletters !== "undefined") window["spLoadSentNewsletters"] = spLoadSentNewsletters; } catch (_) {}
+  try { if (typeof spLoadNlDraft !== "undefined") window["spLoadNlDraft"] = spLoadNlDraft; } catch (_) {}
+  try { if (typeof spContrastRatio !== "undefined") window["spContrastRatio"] = spContrastRatio; } catch (_) {}
+  try { if (typeof SP_CSS !== "undefined") window["SP_CSS"] = SP_CSS; } catch (_) {}
+  try { if (typeof spLabelStyle !== "undefined") window["spLabelStyle"] = spLabelStyle; } catch (_) {}
+  try { if (typeof SpField !== "undefined") window["SpField"] = SpField; } catch (_) {}
   try { if (typeof StudioSitePanel !== "undefined") window["StudioSitePanel"] = StudioSitePanel; } catch (_) {}
 })();
 

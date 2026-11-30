@@ -1341,7 +1341,10 @@ async function startServer() {
         'Available bgImage presets for heroes: noir-rain, sodium, desert, darkroom, ocean, studio, snow, smoke.',
         'Available header presets: wordmark-right, wordmark-center, logo-only, hamburger, split-bar, framed, transparent, ticker, stacked-serif, pill-nav, sidebar-mark.',
         'Available footer presets: stacked-mono, single-line, big-cta, manifesto, directory, marquee-tail.',
-        'Only omit fields if they should stay unchanged. When the user asks to create or redesign a full site or aesthetic, supply a complete cohesive sections list ending with footer, strong custom copy in props, crisp color palette (ensure >=4.5:1 contrast between bg and ink), matching headlineFont + bodyFont, and optionally sample blogPosts, storeProducts, or newsletterDraft if relevant or requested.',
+        'You MUST return concrete, complete values:',
+        '- Always include `studioName`, full `theme` (`bg`, `ink`, `accent`, `headlineFont`, `bodyFont`, `fontScale`, `spacing`, `radius`, `btnStyle`, `btnRadius`), `header`, `footer`, and `sections`.',
+        '- Unless the user explicitly asks to tweak ONLY one tiny property (e.g. "only change background to red"), always return a complete 6-9 section layout in `sections` ending with `footer`, each with rich compelling copy inside `propsJson` (e.g. hero `kicker`, `title`, `sub`, `cta`, `bgImage`; featured `filmId`; store `headline`; blog `headline`; stats `stats` array of `{k, v}`; press `quotes` array; newsletter `headline`, `sub`; contact `email`, `agent`, `formEnabled`).',
+        '- If the prompt mentions blog, journal, articles, store, merch, vinyl, or newsletter, ALSO include 2-3 rich `blogPosts`, 2-4 `storeProducts`, and a complete `newsletterDraft`.',
       ].join('\n');
 
       const contextText = `Current Site Context:\n${JSON.stringify({
@@ -1379,21 +1382,22 @@ async function startServer() {
             type: Type.OBJECT,
             properties: {
               summary: { type: Type.STRING, description: 'Concise, confident 1-2 sentence explanation of the design & content changes applied.' },
-              studioName: { type: Type.STRING, description: 'Optional updated studio name.' },
+              studioName: { type: Type.STRING, description: 'Studio name matching the requested brand or current studio.' },
               theme: {
                 type: Type.OBJECT,
                 properties: {
                   bg: { type: Type.STRING, description: 'Hex background color like #0A0A0C or #F6F3EE' },
                   ink: { type: Type.STRING, description: 'Hex foreground text color' },
-                  accent: { type: Type.STRING, description: 'Hex accent color' },
-                  headlineFont: { type: Type.STRING, description: 'Google font key or family name' },
-                  bodyFont: { type: Type.STRING, description: 'Google font key or family name' },
+                  accent: { type: Type.STRING, description: 'Hex accent color like #E48D3C' },
+                  headlineFont: { type: Type.STRING, description: 'Google font key or family name (e.g. instrument, syne, bodoni, playfair)' },
+                  bodyFont: { type: Type.STRING, description: 'Google font key or family name (e.g. sans, inter, manrope, spacemono)' },
                   fontScale: { type: Type.NUMBER, description: 'Between 0.85 and 1.25' },
                   spacing: { type: Type.NUMBER, description: 'Between 0.8 and 1.35' },
                   radius: { type: Type.NUMBER, description: '0, 2, 6, or 12' },
                   btnStyle: { type: Type.STRING, description: 'solid, outline, or underline' },
                   btnRadius: { type: Type.NUMBER, description: '0, 2, or 999' },
                 },
+                required: ['bg', 'ink', 'accent', 'headlineFont', 'bodyFont'],
               },
               header: {
                 type: Type.OBJECT,
@@ -1412,7 +1416,7 @@ async function startServer() {
               defaultAnimation: { type: Type.STRING, description: 'fade-up, fade-in, zoom, blur, slide-left, or none' },
               sections: {
                 type: Type.ARRAY,
-                description: 'Full replacement list of sections for the active page if changing layout/content.',
+                description: 'Ordered sections for the active page ending with footer.',
                 items: {
                   type: Type.OBJECT,
                   properties: {
@@ -1422,14 +1426,14 @@ async function startServer() {
                     width: { type: Type.STRING, description: 'container, wide, or full' },
                     pad: { type: Type.STRING, description: 'none, compact, normal, or spacious' },
                     animate: { type: Type.STRING },
-                    propsJson: { type: Type.STRING, description: 'JSON object string of props for this section (e.g. kicker, title, sub, headline, text, bgImage, overlay, cta, bgTone, columns, align).' },
+                    propsJson: { type: Type.STRING, description: 'JSON object string of props for this section (kicker, title, sub, headline, text, bgImage, overlay, cta, bgTone, columns, align).' },
                   },
-                  required: ['type'],
+                  required: ['type', 'title'],
                 },
               },
               blogPosts: {
                 type: Type.ARRAY,
-                description: 'Optional new Notebook/Blog articles to publish immediately.',
+                description: 'Notebook/Blog articles to publish immediately.',
                 items: {
                   type: Type.OBJECT,
                   properties: {
@@ -1443,7 +1447,7 @@ async function startServer() {
               },
               storeProducts: {
                 type: Type.ARRAY,
-                description: 'Optional merch products to add to the Storefront catalog.',
+                description: 'Merch products to add to the Storefront catalog.',
                 items: {
                   type: Type.OBJECT,
                   properties: {
@@ -1458,7 +1462,7 @@ async function startServer() {
               },
               newsletterDraft: {
                 type: Type.OBJECT,
-                description: 'Optional newsletter issue draft if requested.',
+                description: 'Newsletter issue draft.',
                 properties: {
                   subject: { type: Type.STRING },
                   preheader: { type: Type.STRING },
@@ -1466,7 +1470,7 @@ async function startServer() {
                 },
               },
             },
-            required: ['summary'],
+            required: ['summary', 'theme', 'sections'],
           },
         },
       });
@@ -1486,7 +1490,7 @@ async function startServer() {
       }
 
       if (Array.isArray(plan.sections)) {
-        plan.sections = plan.sections.map((s: Record<string, unknown>) => {
+        plan.sections = plan.sections.map((s: Record<string, unknown>, idx: number) => {
           let parsedProps: Record<string, unknown> = {};
           if (typeof s.propsJson === 'string' && s.propsJson.trim()) {
             try {
@@ -1501,9 +1505,10 @@ async function startServer() {
             parsedProps._bgTone = parsedProps.bgTone;
           }
           return {
+            id: typeof s.id === 'string' && s.id ? s.id : `s-ai-${Date.now()}-${idx}`,
             type: s.type,
-            title: s.title,
-            inMenu: s.inMenu,
+            title: s.title || s.type,
+            inMenu: typeof s.inMenu === 'boolean' ? s.inMenu : !['hero', 'hero-parallax', 'hero-video', 'hero-split', 'marquee', 'footer', 'spacer'].includes(String(s.type || '')),
             width: s.width || 'container',
             pad: s.pad || 'normal',
             animate: s.animate || 'fade-up',

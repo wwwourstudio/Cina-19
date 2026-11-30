@@ -23,6 +23,8 @@ function BuilderToolbar({
   onSections,
   onDesign,
   onPlan,
+  onOpenAi,
+  onBackToSiteHub,
 }) {
   const pagesList = Array.isArray(page.pages) && page.pages.length
     ? page.pages
@@ -83,15 +85,15 @@ function BuilderToolbar({
   return (
     <div className="builder-toolbar" role="toolbar" aria-label="Site builder toolbar">
       <style>{`
-        .builder-toolbar{position:relative;z-index:20;height:52px;min-height:52px;padding:0 12px;border-bottom:1px solid var(--c-line);display:flex;align-items:center;gap:8px;background:var(--c-panel);flex-shrink:0}
-        .btb{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:2px;border:1px solid var(--c-line-2);background:transparent;color:var(--c-ink-2);font:500 var(--fs-label)/1 var(--f-sans);cursor:pointer;white-space:nowrap;flex-shrink:0;transition:border-color .15s,color .15s,background .15s}
+        .builder-toolbar{position:relative;z-index:20;width:100%;box-sizing:border-box;height:52px;min-height:52px;padding:0 12px;border-bottom:1px solid var(--c-line);display:flex;align-items:center;gap:6px;background:var(--c-panel);flex-shrink:0;overflow:hidden}
+        .btb{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 9px;border-radius:2px;border:1px solid var(--c-line-2);background:transparent;color:var(--c-ink-2);font:500 var(--fs-label)/1 var(--f-sans);cursor:pointer;white-space:nowrap;flex-shrink:0;transition:border-color .15s,color .15s,background .15s}
         .btb:hover:not(:disabled){color:var(--c-ink);border-color:var(--c-ink-3)}
         .btb:disabled{opacity:.38;cursor:default}
-        .btb--quiet{border-color:transparent;padding:0 8px}
+        .btb--quiet{border-color:transparent;padding:0 7px}
         .btb--primary{background:var(--c-amber);border-color:var(--c-amber);color:var(--c-on-amber);font-weight:600}
         .btb--primary:hover:not(:disabled){color:var(--c-on-amber);border-color:var(--c-amber-x);background:var(--c-amber-x)}
         .btb-seg{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--c-line);border-radius:2px;background:var(--c-bg);flex-shrink:0}
-        .btb-seg .btb{border-color:transparent;height:24px;padding:0 8px}
+        .btb-seg .btb{border-color:transparent;height:24px;padding:0 7px}
         .btb-seg .btb[aria-pressed="true"]{background:var(--c-panel-3);color:var(--c-ink)}
         .btb-div{width:1px;height:20px;background:var(--c-line);flex-shrink:0}
         .btb-save{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--c-ink-3);white-space:nowrap;flex-shrink:0}
@@ -99,9 +101,18 @@ function BuilderToolbar({
         .btb-save[data-dirty="1"] i{background:var(--c-amber)}
         .btb-page-pop{position:absolute;top:calc(100% + 6px);left:0;width:250px;background:var(--c-panel);border:1px solid var(--c-line-2);border-radius:2px;box-shadow:0 18px 44px rgba(0,0,0,.72);padding:6px;z-index:60}
         @media (max-width:1380px){.builder-toolbar .btb-opt{display:none}}
-        @media (max-width:1120px){.builder-toolbar .btb-x{display:none}}
-        @media (max-width:920px){.builder-toolbar .btb-x2{display:none}.builder-toolbar{gap:5px;padding:0 8px}}
+        @media (max-width:1180px){.builder-toolbar .btb-x{display:none}}
+        @media (max-width:960px){.builder-toolbar .btb-x2{display:none}.builder-toolbar{gap:4px;padding:0 8px}}
       `}</style>
+
+      <button
+        className="btb"
+        onClick={() => { if (onBackToSiteHub) onBackToSiteHub(); else window.location.href = "Cina.html#site"; }}
+        title="Back to Studio Site Builder Hub"
+      >
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M15 18l-6-6 6-6"/></svg>
+        <span className="btb-x">Site Hub</span>
+      </button>
 
       {compactUI && (
         <button className="btb" onClick={onSections} title="Pages & sections rail">
@@ -209,6 +220,19 @@ function BuilderToolbar({
       </span>
 
       <span style={{ flex: 1, minWidth: 4 }}/>
+
+      {/* AI Architect Quick Launch */}
+      {onOpenAi && (
+        <button
+          className="btb"
+          onClick={onOpenAi}
+          title="Chat with Cina AI Architect to design or rebuild your site"
+          style={{ borderColor: "rgba(var(--accent-rgb),.45)", color: "var(--c-amber)", background: "rgba(var(--accent-rgb),.08)" }}
+        >
+          <span>✦</span>
+          <span className="t-mono btb-x2" style={{ fontSize: 10.5, letterSpacing: ".08em", fontWeight: 700 }}>AI BUILD</span>
+        </button>
+      )}
 
       {/* Cart Drawer Preview */}
       <button
