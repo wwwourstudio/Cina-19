@@ -115,8 +115,8 @@ function PmFestival() {
       <PmSection n={N()} id="pm-lineup" title="Twelve premieres" note="Shown once, live, in running order">
         <div className="pm-grid" style={{ "--pm-min": "280px" }}>
           {lineup.map((f, i) => (
-            <PmStill key={f.id + i} film={f} onClick={() => openFilm(f)} badge={{ t: `No. ${String(i + 1).padStart(2, "0")}${f.branched ? " · Branched" : ""}`, red: i === 0 }}
-              meta={`${pmCreatorName(f) || f.creator || ""} · ${f.runtime || (f.totalEpisodes ? f.totalEpisodes + " EP" : "")}`} sub={f.logline}/>
+            <PmStill key={f.id + i} film={f} onClick={() => openFilm(f)} badge={null}
+              meta={`No. ${String(i + 1).padStart(2, "0")} · ${pmCreatorName(f) || f.creator || ""} · ${f.runtime || (f.totalEpisodes ? f.totalEpisodes + " EP" : "")}`} sub={f.logline}/>
           ))}
         </div>
       </PmSection>

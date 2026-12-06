@@ -228,14 +228,15 @@ function SearchResultsPage() {
 
   const chip = (id, label, n) => (
     <button key={id} onClick={() => setKind(id)} style={{
-      appearance: "none", cursor: "pointer", borderRadius: 999, padding: "5px 13px",
-      border: `1px solid ${kind === id ? "rgba(var(--accent-rgb),.4)" : "var(--c-line-2)"}`,
-      background: kind === id ? "rgba(var(--accent-rgb),.1)" : "transparent",
-      color: kind === id ? "var(--c-amber)" : "var(--c-ink-3)",
-      fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", letterSpacing: ".08em", fontWeight: 600,
+      appearance: "none", cursor: "pointer", borderRadius: 0, padding: "6px 12px",
+      border: "none",
+      borderBottom: `2px solid ${kind === id ? "var(--c-amber)" : "transparent"}`,
+      background: "transparent",
+      color: kind === id ? "var(--c-ink)" : "var(--c-ink-3)",
+      fontFamily: "var(--f-sans)", fontSize: "var(--fs-body)", fontWeight: kind === id ? 600 : 500,
       display: "inline-flex", gap: 7, alignItems: "center",
     }}>
-      {label}{n != null && <span style={{ opacity: .65 }}>{n}</span>}
+      {label}{n != null && <span style={{ opacity: .65, fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)" }}>{n}</span>}
     </button>
   );
 

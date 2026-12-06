@@ -49,14 +49,15 @@ function Sv4Trending() {
         <span className="sv4-band__n">03 · TRENDING</span>
         <span className="sv4-band__s">RANKED BY 30-DAY SUBSCRIBER GROWTH</span>
         <span style={{ flex: 1 }}/>
-        <div style={{ display: "flex", gap: 6 }}>
+        <div style={{ display: "flex", gap: 4 }}>
           {[["all", "ALL"], ["collectives", "COLLECTIVES"], ["solo", "SOLO"]].map(([k, l]) => (
             <button key={k} onClick={() => setScope(k)} style={{
-              appearance: "none", cursor: "pointer", borderRadius: 999, padding: "5px 12px",
-              border: `1px solid ${scope === k ? "rgba(var(--accent-rgb),.4)" : "var(--c-line-2)"}`,
-              background: scope === k ? "rgba(var(--accent-rgb),.1)" : "transparent",
-              color: scope === k ? "var(--c-amber)" : "var(--c-ink-3)",
-              fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", letterSpacing: ".16em", fontWeight: 600,
+              appearance: "none", cursor: "pointer", borderRadius: 0, padding: "6px 12px",
+              border: "none",
+              borderBottom: `2px solid ${scope === k ? "var(--c-amber)" : "transparent"}`,
+              background: "transparent",
+              color: scope === k ? "var(--c-ink)" : "var(--c-ink-3)",
+              fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", letterSpacing: ".14em", fontWeight: 600,
             }}>{l}</button>
           ))}
         </div>

@@ -818,7 +818,7 @@ export const CinaConciergeWidget: React.FC<{
           },
         ]);
         window.toast?.({
-          title: 'AI ARCHITECT APPLIED',
+          title: 'SITE PLAN APPLIED',
           text: `${plan.sections?.length || 0} sections & ${plan.theme?.headlineFont || 'editorial'} typography applied.`,
           kind: 'good',
         });
@@ -995,19 +995,19 @@ export const CinaConciergeWidget: React.FC<{
       const haloR = 28 + energy * 20 + Math.sin(phase * 0.7) * 2.2;
       const haloGrad = ctx.createRadialGradient(cx, cy, 8, cx, cy, haloR + 12);
       if (effectiveState === 'speaking') {
-        haloGrad.addColorStop(0, `rgba(244, 178, 84, ${0.46 + energy * 0.35})`);
-        haloGrad.addColorStop(0.55, `rgba(232, 80, 42, ${0.28 + energy * 0.25})`);
-        haloGrad.addColorStop(1, 'rgba(232, 80, 42, 0)');
+        haloGrad.addColorStop(0, `rgba(243, 200, 120, ${0.44 + energy * 0.34})`);
+        haloGrad.addColorStop(0.55, `rgba(217, 155, 56, ${0.26 + energy * 0.24})`);
+        haloGrad.addColorStop(1, 'rgba(217, 155, 56, 0)');
       } else if (effectiveState === 'listening') {
-        haloGrad.addColorStop(0, `rgba(232, 80, 42, ${0.38 + energy * 0.4})`);
-        haloGrad.addColorStop(0.65, `rgba(214, 154, 70, ${0.18 + energy * 0.2})`);
-        haloGrad.addColorStop(1, 'rgba(232, 80, 42, 0)');
+        haloGrad.addColorStop(0, `rgba(230, 173, 77, ${0.38 + energy * 0.38})`);
+        haloGrad.addColorStop(0.65, `rgba(217, 155, 56, ${0.18 + energy * 0.18})`);
+        haloGrad.addColorStop(1, 'rgba(217, 155, 56, 0)');
       } else if (effectiveState === 'connecting' || effectiveState === 'thinking') {
-        haloGrad.addColorStop(0, 'rgba(244, 178, 84, 0.4)');
-        haloGrad.addColorStop(1, 'rgba(244, 178, 84, 0)');
+        haloGrad.addColorStop(0, 'rgba(230, 173, 77, 0.38)');
+        haloGrad.addColorStop(1, 'rgba(217, 155, 56, 0)');
       } else {
-        haloGrad.addColorStop(0, 'rgba(232, 80, 42, 0.24)');
-        haloGrad.addColorStop(1, 'rgba(232, 80, 42, 0)');
+        haloGrad.addColorStop(0, 'rgba(217, 155, 56, 0.2)');
+        haloGrad.addColorStop(1, 'rgba(217, 155, 56, 0)');
       }
       ctx.fillStyle = haloGrad;
       ctx.beginPath();
@@ -1046,19 +1046,19 @@ export const CinaConciergeWidget: React.FC<{
 
         const alpha =
           effectiveState === 'idle'
-            ? 0.34
-            : Math.max(0.12, 0.62 - rIdx * 0.15 + energy * 0.22);
+            ? 0.28
+            : Math.max(0.12, 0.58 - rIdx * 0.15 + energy * 0.22);
         ctx.strokeStyle =
           rIdx === 0 && effectiveState === 'speaking'
-            ? `rgba(248, 206, 128, ${alpha})`
-            : `rgba(232, 80, 42, ${alpha})`;
-        ctx.lineWidth = rIdx === 0 ? 1.6 : 1.05;
+            ? `rgba(243, 200, 120, ${alpha})`
+            : `rgba(217, 155, 56, ${alpha})`;
+        ctx.lineWidth = rIdx === 0 ? 1.5 : 1.0;
         ctx.stroke();
       }
 
       if (effectiveState === 'connecting' || effectiveState === 'thinking') {
         const arcR = 30;
-        ctx.strokeStyle = 'rgba(248, 206, 128, 0.9)';
+        ctx.strokeStyle = 'rgba(243, 200, 120, 0.88)';
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.arc(cx, cy, arcR, phase * 1.9, phase * 1.9 + Math.PI * 0.65);
@@ -1077,9 +1077,9 @@ export const CinaConciergeWidget: React.FC<{
       const bodyR = 23.5 * coreScale;
 
       const bodyGrad = ctx.createRadialGradient(cx - 6, cy - 7, 2, cx, cy, bodyR);
-      bodyGrad.addColorStop(0, '#342620');
-      bodyGrad.addColorStop(0.55, '#15141a');
-      bodyGrad.addColorStop(1, '#08080c');
+      bodyGrad.addColorStop(0, '#2c241b');
+      bodyGrad.addColorStop(0.58, '#141210');
+      bodyGrad.addColorStop(1, '#090807');
       ctx.fillStyle = bodyGrad;
       ctx.beginPath();
       ctx.arc(cx, cy, bodyR, 0, Math.PI * 2);
@@ -1087,8 +1087,8 @@ export const CinaConciergeWidget: React.FC<{
 
       ctx.strokeStyle =
         effectiveState === 'idle'
-          ? 'rgba(255, 255, 255, 0.24)'
-          : 'rgba(244, 178, 84, 0.6)';
+          ? 'rgba(243, 239, 232, 0.22)'
+          : 'rgba(217, 155, 56, 0.65)';
       ctx.lineWidth = 1.2;
       ctx.stroke();
 
@@ -1099,22 +1099,22 @@ export const CinaConciergeWidget: React.FC<{
           ? 7.2 + smoothMic * 5.2
           : effectiveState === 'connecting' || effectiveState === 'thinking'
           ? 7.8 + Math.sin(phase * 2.4) * 1.4
-          : 6.2 + Math.sin(phase * 0.8) * 0.55;
+          : 6.0 + Math.sin(phase * 0.8) * 0.5;
 
       const irisGrad = ctx.createRadialGradient(cx - 1.5, cy - 1.5, 0.6, cx, cy, irisR + 4.5);
       if (effectiveState === 'speaking') {
-        irisGrad.addColorStop(0, '#fff3d6');
-        irisGrad.addColorStop(0.38, '#f4b254');
-        irisGrad.addColorStop(0.75, '#e8502a');
-        irisGrad.addColorStop(1, 'rgba(232, 80, 42, 0)');
+        irisGrad.addColorStop(0, '#fff5dc');
+        irisGrad.addColorStop(0.4, '#e6ad4d');
+        irisGrad.addColorStop(0.76, '#9c6e25');
+        irisGrad.addColorStop(1, 'rgba(156, 110, 37, 0)');
       } else if (effectiveState === 'listening') {
-        irisGrad.addColorStop(0, '#ffd8b8');
-        irisGrad.addColorStop(0.45, '#e8502a');
-        irisGrad.addColorStop(1, 'rgba(232, 80, 42, 0)');
+        irisGrad.addColorStop(0, '#f8deb0');
+        irisGrad.addColorStop(0.45, '#d99b38');
+        irisGrad.addColorStop(1, 'rgba(217, 155, 56, 0)');
       } else {
-        irisGrad.addColorStop(0, '#f4b254');
-        irisGrad.addColorStop(0.55, '#e8502a');
-        irisGrad.addColorStop(1, 'rgba(232, 80, 42, 0)');
+        irisGrad.addColorStop(0, '#f3c878');
+        irisGrad.addColorStop(0.55, '#b87d24');
+        irisGrad.addColorStop(1, 'rgba(156, 110, 37, 0)');
       }
       ctx.fillStyle = irisGrad;
       ctx.beginPath();

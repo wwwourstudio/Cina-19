@@ -10,12 +10,12 @@ const { useState: usPm, useEffect: uePm, useRef: urPm, useMemo: umPm } = React;
   const s = document.createElement("style");
   s.id = "pm-css";
   s.textContent = `
-.pm{width:100%;--pm-edge:4.5%;--pm-poster:15.4%;--pm-still:28.5%;--pm-person:14%;--pm-studio:28.5%;--pm-r:2px;padding-bottom:calc(var(--sec-gap) + 2rem)}
-.pm-wrap{margin:0;padding:0 var(--pm-edge);width:100%;box-sizing:border-box}
+.pm{width:100%;--pm-edge:clamp(1.25rem,4.5vw,4.25rem);--pm-poster:18%;--pm-still:30.8%;--pm-person:16%;--pm-studio:30.8%;--pm-r:2px;padding-bottom:calc(var(--sec-gap) + 2rem)}
+.pm-wrap{margin:0 auto;padding:0 var(--pm-edge);width:100%;max-width:96rem;box-sizing:border-box}
 .pm-k{font-family:var(--f-mono);font-size:var(--fs-label);letter-spacing:.14em;text-transform:uppercase;color:var(--c-ink-3)}
 .pm-k b{color:var(--c-amber);font-weight:600}
 .pm-xl{font-family:var(--f-display);font-style:italic;font-weight:400;font-size:clamp(2.4rem,5vw,5.1rem)!important;line-height:.96!important;letter-spacing:-0.025em!important;margin:0;text-wrap:balance}
-.pm-h2{font-family:var(--f-display);font-style:italic;font-weight:400;font-size:clamp(1.35rem,1.85vw,1.95rem);line-height:1.12;letter-spacing:-0.015em;margin:0}
+.pm-h2{font-family:var(--f-display);font-style:italic;font-weight:400;font-size:clamp(1.4rem,1.9vw,2rem);line-height:1.12;letter-spacing:-0.015em;margin:0}
 .pm-lede{font-size:clamp(0.92rem,1.06vw,1.06rem);line-height:1.62;color:var(--c-ink-2);margin:0;max-width:60ch;text-wrap:pretty}
 /* Masthead */
 .pm-mast{padding-top:clamp(2rem,4vw,3.75rem);padding-bottom:0.5rem;display:flex;flex-direction:column;gap:0.85rem}
@@ -25,24 +25,26 @@ const { useState: usPm, useEffect: uePm, useRef: urPm, useMemo: umPm } = React;
 .pm-mast__body{display:flex;flex-direction:column;gap:0.7rem}
 .pm-mast .pm-xl{font-size:clamp(2.15rem,4vw,4rem)!important}
 .pm-mast__tools{display:flex;flex-wrap:wrap;gap:0;align-items:center;margin-top:0.65rem;border-bottom:1px solid var(--c-line)}
-/* Full-bleed Hero — percentage/vh flex layout prevents clipping at any viewport ratio */
-.pm-hero{position:relative;width:100%;min-height:72vh;height:auto;display:flex;align-items:flex-end;padding:13vh 0 5.5vh;overflow:hidden;background:var(--c-black);isolation:isolate;border-bottom:1px solid var(--c-line)}
-.pm-hero--short{min-height:56vh;padding:11vh 0 4.5vh}
-.pm-hero__img{position:absolute;inset:0;z-index:-2;transition:opacity 1.1s ease;width:100%;height:100%}
-.pm-hero__img>*{width:100%;height:100%;object-fit:cover}
-.pm-hero__img.is-on>*{animation:pmKen 16s ease-out forwards}
-.pm-hero__scrim{position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,var(--c-bg) 0%,rgba(10,10,10,.72) 28%,rgba(10,10,10,.16) 65%),linear-gradient(90deg,rgba(10,10,10,.92) 0%,rgba(10,10,10,.55) 42%,rgba(10,10,10,.12) 78%),linear-gradient(180deg,rgba(10,10,10,.58) 0%,rgba(10,10,10,0) 20%)}
+/* Theatrical Stage Hero — right-anchored feathered plate prevents 8-bit full-width stretching and frames copy cleanly */
+.pm-hero{position:relative;width:100%;min-height:66vh;height:auto;display:flex;align-items:flex-end;padding:11vh 0 5vh;overflow:hidden;background:var(--c-bg);isolation:isolate;border-bottom:1px solid var(--c-line)}
+.pm-hero--short{min-height:52vh;padding:9.5vh 0 4vh}
+.pm-hero__img{position:absolute;top:0;right:0;bottom:0;left:22%;z-index:-2;transition:opacity 1.1s ease;width:78%;height:100%;-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.58) 20%,#000 46%,#000 90%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.58) 20%,#000 46%,#000 90%,transparent 100%)}
+.pm-hero__img>*{width:100%;height:100%;object-fit:cover;object-position:center 28%}
+.pm-hero__img img{filter:saturate(.92) contrast(1.06) brightness(.94)!important}
+.pm-hero__img.is-on>*{animation:pmKen 18s ease-out forwards}
+.pm-hero__scrim{position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,var(--c-bg) 0%,rgba(10,10,10,.78) 22%,rgba(10,10,10,.14) 58%),linear-gradient(90deg,var(--c-bg) 0%,rgba(10,10,10,.88) 32%,rgba(10,10,10,.36) 60%,rgba(10,10,10,.08) 100%),linear-gradient(180deg,rgba(10,10,10,.62) 0%,rgba(10,10,10,0) 18%)}
 .pm-hero__body{position:relative;z-index:2;width:100%}
-.pm-hero--home{min-height:84vh;padding:13vh 0 5.5vh}
-.pm-hero--home .pm-xl{font-size:clamp(2.9rem,6vw,6.4rem)!important;line-height:.92!important;letter-spacing:-0.032em!important}
+.pm-hero--home{min-height:80vh;padding:12vh 0 5vh}
+.pm-hero--home .pm-xl{font-size:clamp(2.9rem,6vw,6.2rem)!important;line-height:.92!important;letter-spacing:-0.032em!important}
 .pm-hero--home .pm-hero__main{max-width:44rem;gap:0.9rem}
-.pm-hero--home .pm-hero__scrim{background:linear-gradient(0deg,var(--c-bg) 0%,rgba(10,10,10,.76) 24%,rgba(10,10,10,.15) 60%),linear-gradient(90deg,rgba(10,10,10,.94) 0%,rgba(10,10,10,.64) 38%,rgba(10,10,10,.22) 74%),linear-gradient(180deg,rgba(10,10,10,.6) 0%,rgba(10,10,10,0) 16%)}
-.pm-hero__note{padding-top:0.75rem;border-top:1px solid rgba(255,255,255,.14);margin-top:0.35rem;max-width:48ch}
+.pm-hero--home .pm-hero__img{left:16%;width:84%}
+.pm-hero--home .pm-hero__scrim{background:linear-gradient(0deg,var(--c-bg) 0%,rgba(10,10,10,.78) 24%,rgba(10,10,10,.16) 60%),linear-gradient(90deg,var(--c-bg) 0%,rgba(10,10,10,.88) 28%,rgba(10,10,10,.34) 62%,rgba(10,10,10,.16) 100%),linear-gradient(180deg,rgba(10,10,10,.6) 0%,rgba(10,10,10,0) 16%)}
+.pm-hero__note{padding-top:0.75rem;border-top:1px solid rgba(255,255,255,.12);margin-top:0.35rem;max-width:48ch}
 .pm-hero__note .pm-note{font-size:clamp(0.88rem,1vw,1rem);color:var(--c-ink-2)}
 .pm-hero__note cite{margin-top:0.35rem}
 .pm-hero__grid{display:grid;grid-template-columns:minmax(0,62%) minmax(0,34%);justify-content:space-between;gap:4%;align-items:end;width:100%}
 .pm-hero__main{display:flex;flex-direction:column;gap:0.85rem;max-width:44rem;animation:pmRise .5s ease both}
-.pm-hero__main .pm-xl{text-shadow:0 4px 40px rgba(0,0,0,.55)}
+.pm-hero__main .pm-xl{text-shadow:0 4px 32px rgba(0,0,0,.6)}
 .pm-hero__main .pm-lede{color:var(--c-ink);text-shadow:0 1px 14px rgba(0,0,0,.65);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .pm-hero__meta{display:flex;flex-wrap:wrap;align-items:center;gap:0.25rem 0;font-size:var(--fs-body);color:var(--c-ink-2)}
 .pm-hero__meta>span{display:inline-flex;align-items:center;white-space:nowrap}
@@ -52,11 +54,11 @@ const { useState: usPm, useEffect: uePm, useRef: urPm, useMemo: umPm } = React;
 .pm-note cite{display:block;margin-top:0.55rem;font-style:normal;font-family:var(--f-mono);font-size:var(--fs-label);letter-spacing:.14em;text-transform:uppercase;color:var(--c-ink-3)}
 .pm-actions{display:flex;flex-wrap:wrap;gap:0.6rem;align-items:center;margin-top:0.35rem}
 .pm-over{position:relative;z-index:3;margin-top:0}
-.pm-over>.pm-sec:first-child{margin-top:clamp(1.75rem,3vw,2.75rem)}
+.pm-over>.pm-sec:first-child{margin-top:clamp(2rem,3.5vw,3.25rem)}
 /* Home Hero Programme Strip */
-.pm-prog-strip{display:flex;flex-direction:column;gap:0;width:100%;background:rgba(12,11,10,.78);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.12);border-radius:0}
-.pm-prog-strip__head{display:flex;justify-content:space-between;align-items:center;padding:0.6rem 0.85rem;border-bottom:1px solid rgba(255,255,255,.1);font-family:var(--f-mono);font-size:0.65rem;letter-spacing:.16em;text-transform:uppercase;color:var(--c-ink-3)}
-.pm-prog-item{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:1.6rem 3.8rem minmax(0,1fr) auto;align-items:center;gap:0.7rem;padding:0.6rem 0.85rem;border-bottom:1px solid rgba(255,255,255,.08);position:relative;transition:background .16s ease;width:100%;border-radius:0!important}
+.pm-prog-strip{display:flex;flex-direction:column;gap:0;width:100%;background:rgba(12,11,10,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.1);border-top:2px solid rgba(var(--accent-rgb),.55);border-radius:0}
+.pm-prog-strip__head{display:flex;justify-content:space-between;align-items:center;padding:0.55rem 0.85rem;border-bottom:1px solid rgba(255,255,255,.08);font-family:var(--f-mono);font-size:0.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--c-ink-3)}
+.pm-prog-item{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:1.5rem 3.8rem minmax(0,1fr);align-items:center;gap:0.7rem;padding:0.58rem 0.85rem;border-bottom:1px solid rgba(255,255,255,.07);position:relative;transition:background .16s ease;width:100%;border-radius:0!important}
 .pm-prog-item:last-child{border-bottom:none}
 .pm-prog-item:hover{background:rgba(255,255,255,.05)}
 .pm-prog-item[data-on="1"]{background:rgba(255,255,255,.08)}
@@ -116,22 +118,22 @@ const { useState: usPm, useEffect: uePm, useRef: urPm, useMemo: umPm } = React;
 .pm-tab[data-on="1"]{color:var(--c-ink);border-bottom-color:var(--c-amber);font-weight:600}
 .pm-tab:focus-visible{outline:2px solid var(--c-ink);outline-offset:2px}
 /* Sections */
-.pm-sec{margin-top:clamp(2.2rem,4vw,3.5rem);width:100%}
-.pm-sec__head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:0.65rem 1.25rem;margin-bottom:1.15rem;padding-bottom:0.7rem;border-bottom:1px solid var(--c-line);border-radius:0!important}
-.pm-sec__titles{display:flex;flex-direction:column;gap:0.3rem;min-width:0}
-.pm-sec__note{font-size:var(--fs-label);color:var(--c-ink-3);font-family:var(--f-mono);letter-spacing:.09em;text-transform:uppercase}
+.pm-sec{margin-top:clamp(2.6rem,4.6vw,4.25rem);width:100%}
+.pm-sec__head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0.55rem 1.25rem;margin-bottom:1.25rem}
+.pm-sec__titles{display:flex;align-items:baseline;flex-wrap:wrap;gap:0.45rem 1rem;min-width:0}
+.pm-sec__note{font-size:var(--fs-label);color:var(--c-ink-4);font-family:var(--f-mono);letter-spacing:.1em;text-transform:uppercase}
 .pm-sec__quote{margin:0;font-family:var(--f-display);font-style:italic;font-size:var(--fs-body);color:var(--c-ink-2);max-width:70ch}
 .pm-sec__quote cite{font-style:normal;font-family:var(--f-mono);font-size:var(--fs-label);letter-spacing:.12em;text-transform:uppercase;color:var(--c-ink-4);margin-left:0.6rem}
 .pm-sec__tools{display:flex;align-items:center;gap:0.45rem;flex-shrink:0;white-space:nowrap}
-.pm-arrow{width:1.95rem;height:1.95rem;border-radius:0;border:1px solid var(--c-line-2);background:transparent;color:var(--c-ink-2);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;opacity:.85;transition:opacity .2s,border-color .15s,color .15s,background .15s}
-.pm-arrow:hover{border-color:var(--c-ink);color:var(--c-ink);background:rgba(255,255,255,.04);opacity:1}
+.pm-arrow{width:2rem;height:2rem;border-radius:2px;border:1px solid var(--c-line);background:transparent;color:var(--c-ink-3);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;opacity:.85;transition:opacity .2s,border-color .15s,color .15s,background .15s}
+.pm-arrow:hover{border-color:var(--c-line-3);color:var(--c-ink);background:rgba(255,255,255,.04);opacity:1}
 @media (hover:none){.pm-arrow{display:none}}
-/* Percentage-Scaled Rails & Grids */
-.pm-rail{display:grid;grid-auto-flow:column;grid-auto-columns:var(--pm-col,var(--pm-poster));gap:1.35%;overflow-x:auto;overflow-y:visible;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-padding-left:var(--pm-edge);padding:0.5rem var(--pm-edge) 0.85rem;margin:-0.5rem calc(var(--pm-edge) * -1) -0.85rem}
+/* Balanced Editorial Rails & Grids */
+.pm-rail{display:grid;grid-auto-flow:column;grid-auto-columns:var(--pm-col,var(--pm-poster));gap:1.65%;overflow-x:auto;overflow-y:visible;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0.25rem 0 0.75rem;margin:0}
 .pm-rail::-webkit-scrollbar{display:none}
 .pm-rail>*{scroll-snap-align:start}
-.pm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--pm-min,15.5%),1fr));gap:2.8vh 1.4%;width:100%}
-.pm-grid--wide{grid-template-columns:repeat(auto-fill,minmax(28.5%,1fr));gap:3vh 1.8%}
+.pm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--pm-min,17.5%),1fr));gap:2.2rem 1.65%;width:100%}
+.pm-grid--wide{grid-template-columns:repeat(auto-fill,minmax(30.5%,1fr));gap:2.2rem 1.8%}
 /* Refined Warm 35mm Cinema Cards */
 .pm-card{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:0.55rem;cursor:pointer;min-width:0;width:100%;color:var(--c-ink)}
 .pm-card:focus-visible .pm-card__img{outline:2px solid var(--c-amber);outline-offset:3px}
@@ -162,12 +164,13 @@ const { useState: usPm, useEffect: uePm, useRef: urPm, useMemo: umPm } = React;
 /* Understated Dark-Glass Format Badge */
 .pm-badge{position:absolute;top:0.5rem;left:0.5rem;z-index:3;font-family:var(--f-mono);font-size:0.6rem;letter-spacing:.12em;text-transform:uppercase;padding:0.2rem 0.45rem;background:rgba(12,11,10,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--c-ink-2);border:1px solid rgba(255,255,255,.14);border-radius:2px;line-height:1.2}
 .pm-badge--red{background:rgba(14,12,10,.84);border-color:rgba(var(--accent-rgb),.45);color:var(--c-amber);font-weight:600}
-/* Clean Architectural Heart Toggle Button */
-.pm-quick{position:absolute;top:0.5rem;right:0.5rem;z-index:6;width:2rem;height:2rem;border-radius:2px;border:1px solid rgba(255,255,255,.22);background:rgba(12,11,10,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--c-ink-2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;opacity:.88;transition:opacity .18s ease,transform .16s ease,background .15s,color .15s,border-color .15s}
-.pm-card:hover .pm-quick,.pm-card:focus-within .pm-quick,.pm-quick.is-on{opacity:1}
-.pm-quick:hover{background:rgba(18,16,14,.94);color:var(--c-ink);border-color:rgba(255,255,255,.55);transform:scale(1.06)}
-.pm-quick.is-on{background:rgba(22,12,10,.9);border-color:rgba(229,72,47,.75);color:#e5482f;box-shadow:0 4px 12px rgba(0,0,0,.5)}
-@media (hover:none){.pm-quick{opacity:1}}
+/* Clean Unboxed Heart Toggle — invisible at rest, subtle reveal on hover/focus */
+.pm-quick{position:absolute;top:0.55rem;right:0.55rem;z-index:6;width:2rem;height:2rem;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(10,10,10,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:rgba(243,239,232,.86);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(-2px);transition:opacity .18s ease,transform .18s ease,background .15s,color .15s,border-color .15s}
+.pm-card:hover .pm-quick,.pm-card:focus-within .pm-quick,.pm-branch-card:hover .pm-quick,.pm-branch-card:focus-within .pm-quick{opacity:1;pointer-events:auto;transform:none}
+.pm-quick:hover{background:rgba(18,16,14,.92);color:var(--c-ink);border-color:rgba(var(--accent-rgb),.6);transform:scale(1.06)}
+.pm-quick.is-on{opacity:1;pointer-events:auto;transform:none;background:transparent;border-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--c-amber);filter:drop-shadow(0 2px 6px rgba(0,0,0,.9))}
+.pm-card:hover .pm-quick.is-on,.pm-card:focus-within .pm-quick.is-on,.pm-quick.is-on:hover{background:rgba(12,11,10,.82);border-color:rgba(var(--accent-rgb),.55)}
+@media (hover:none){.pm-quick{opacity:.9;pointer-events:auto;transform:none}}
 /* Quick-star hover rating selection overlay on cinema cards */
 .pm-quick-rate{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:0.4rem;width:100%;box-sizing:border-box;padding:0.34rem 0.5rem;margin-bottom:0.45rem;background:rgba(10,10,12,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.15);border-radius:1px;pointer-events:auto;opacity:0;transform:translateY(4px);transition:opacity .18s cubic-bezier(.16,1,.3,1),transform .18s cubic-bezier(.16,1,.3,1),border-color .15s ease}
 .pm-card:hover .pm-quick-rate,.pm-card:focus-within .pm-quick-rate,.pm-branch-card:hover .pm-quick-rate,.pm-branch-card:focus-within .pm-quick-rate{opacity:1;transform:none}
@@ -278,9 +281,9 @@ const { useState: usPm, useEffect: uePm, useRef: urPm, useMemo: umPm } = React;
 .pm-ep{display:grid;grid-template-columns:minmax(0,26%) minmax(0,1fr);gap:2.5%;align-items:center;padding:0.95rem 0;border-top:1px solid var(--c-line);border-radius:0!important;width:100%}
 .pm-ep:last-child{border-bottom:1px solid var(--c-line)}
 .pm-ep__t{font-family:var(--f-display);font-style:italic;font-size:clamp(1.2rem,1.6vw,1.5rem);line-height:1.15;margin:0}
-@media (max-width:75em){.pm{--pm-poster:21.5%;--pm-still:38%;--pm-person:19%;--pm-studio:38%}.pm-grid{grid-template-columns:repeat(auto-fill,minmax(21.5%,1fr))}.pm-grid--wide{grid-template-columns:repeat(auto-fill,minmax(45%,1fr))}.pm-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.pm-home-bento{grid-template-columns:1fr 1fr}}
-@media (max-width:58em){.pm-hero__grid,.pm-dossier{grid-template-columns:1fr;gap:1.75rem}.pm-hero__aside{display:none}.pm-hero{min-height:64vh}.pm-hero--home{min-height:auto;padding:7.5rem 0 2.5rem}.pm-ep{grid-template-columns:36% minmax(0,1fr)}.pm-duo,.pm-home-bento{grid-template-columns:1fr}}
-@media (max-width:44em){.pm{--pm-edge:5%;--pm-poster:44%;--pm-still:82%;--pm-person:40%;--pm-studio:82%}.pm-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:2.2vh 3.5%}.pm-grid--wide{grid-template-columns:1fr}.pm-mast__top{flex-wrap:wrap;row-gap:0.4rem}.pm-mast__top>span{white-space:normal}.pm-hold{grid-template-columns:22% minmax(0,1fr)!important}.pm-hold .pm-card__img{width:100%!important}.pm-hold__stats{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))!important;text-align:left!important;gap:0.75rem!important}.pm-ep{grid-template-columns:1fr;gap:0.75rem}}
+@media (max-width:75em){.pm{--pm-poster:23%;--pm-still:42%;--pm-person:21%;--pm-studio:42%}.pm-grid{grid-template-columns:repeat(auto-fill,minmax(23%,1fr))}.pm-grid--wide{grid-template-columns:repeat(auto-fill,minmax(46%,1fr))}.pm-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.pm-home-bento{grid-template-columns:1fr 1fr}}
+@media (max-width:58em){.pm-hero__img,.pm-hero--home .pm-hero__img{left:0;width:100%;-webkit-mask-image:none;mask-image:none}.pm-hero__grid,.pm-dossier{grid-template-columns:1fr;gap:1.75rem}.pm-hero__aside{display:none}.pm-hero{min-height:58vh}.pm-hero--home{min-height:auto;padding:7.5rem 0 2.5rem}.pm-ep{grid-template-columns:36% minmax(0,1fr)}.pm-duo,.pm-home-bento{grid-template-columns:1fr}}
+@media (max-width:44em){.pm{--pm-edge:5%;--pm-poster:46%;--pm-still:84%;--pm-person:44%;--pm-studio:84%}.pm-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem 3.5%}.pm-grid--wide{grid-template-columns:1fr}.pm-mast__top{flex-wrap:wrap;row-gap:0.4rem}.pm-mast__top>span{white-space:normal}.pm-hold{grid-template-columns:22% minmax(0,1fr)!important}.pm-hold .pm-card__img{width:100%!important}.pm-hold__stats{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))!important;text-align:left!important;gap:0.75rem!important}.pm-ep{grid-template-columns:1fr;gap:0.75rem}}
 `;
   document.head.appendChild(s);
 })();
@@ -645,7 +648,7 @@ function PmSeriesPoster({ film, badge, onClick, quick, studioLabel }) {
   const eps = Array.isArray(film.series) ? film.series : [];
   const totalEps = film.totalEpisodes || eps.length || 6;
   const season = film.season || 1;
-  const b = badge !== undefined ? badge : { t: `S${season} · ${totalEps} EP`, red: Boolean(film.nftPremiere) };
+  const b = badge !== undefined ? badge : null;
   const dir = pmCreatorName(film);
 
   return (
@@ -655,7 +658,7 @@ function PmSeriesPoster({ film, badge, onClick, quick, studioLabel }) {
         {b && <span className={"pm-badge" + (b.red ? " pm-badge--red" : "")}>{b.t}</span>}
         {quick !== false && <PmQuickAdd film={film}/>}
         <div className="pm-card__curtain">
-          {(dir || studioLabel) && <span className="pm-card__dir">{[dir, studioLabel].filter(Boolean).join(" · ")}</span>}
+          <span className="pm-card__dir">{[studioLabel || dir, `S${season} · ${totalEps} EP`].filter(Boolean).join(" · ")}</span>
           {film.logline && <span className="pm-card__log">{film.logline}</span>}
           <div className="pm-card__foot">
             <span><Icon name="play" size={10}/>{stats.watched ? `Resume S${season}` : `Start S${season}`}</span>
@@ -686,7 +689,7 @@ function PmBranchedPoster({ film, badge, onClick, quick, studioLabel }) {
   const dir = pmCreatorName(film);
   const cuts = bInfo ? bInfo.totalCuts : 81;
   const forks = bInfo ? (bInfo.forks.length || 4) : 4;
-  const b = badge !== undefined ? badge : { t: `Branched · ${cuts} Cuts`, red: true };
+  const b = badge !== undefined ? badge : null;
   return (
     <PmCardShell className="pm-card--poster pm-card--branched" onClick={onClick || (() => pmGo(pmDest(film)))} label={`${film.title} · Branched cinema, ${cuts} cuts`}>
       <div className="pm-card__img" style={{ aspectRatio: "2 / 3", background: film.color }}>
@@ -694,7 +697,7 @@ function PmBranchedPoster({ film, badge, onClick, quick, studioLabel }) {
         {b && <span className={"pm-badge" + (b.red ? " pm-badge--red" : "")}>{b.t}</span>}
         {quick !== false && <PmQuickAdd film={film}/>}
         <div className="pm-card__curtain">
-          {(dir || studioLabel) && <span className="pm-card__dir">{[dir, studioLabel].filter(Boolean).join(" · ")}</span>}
+          <span className="pm-card__dir">{[studioLabel || dir, `Branched · ${cuts} Cuts`].filter(Boolean).join(" · ")}</span>
           {film.logline && <span className="pm-card__log">{film.logline}</span>}
           <div className="pm-card__foot">
             <span><Icon name="play" size={10}/>Enter Cut</span>
@@ -820,8 +823,9 @@ function PmPoster({ film, badge, onClick, quick, studioLabel }) {
     return <PmBranchedPoster film={film} badge={badge} onClick={onClick} quick={quick} studioLabel={studioLabel}/>;
   }
   const stats = pmWatchStats(film);
-  const b = badge !== undefined ? badge : film.free ? { t: "Free" } : film.nftPremiere ? { t: "Premiere" } : null;
+  const b = badge !== undefined ? badge : null;
   const dir = pmCreatorName(film);
+  const formatTag = film.free ? "Free" : film.nftPremiere ? "Premiere" : film.runtime;
   return (
     <PmCardShell className="pm-card--poster" onClick={onClick || (() => pmGo(pmDest(film)))} label={film.title}>
       <div className="pm-card__img" style={{ aspectRatio: "2 / 3", background: film.color }}>
@@ -829,7 +833,7 @@ function PmPoster({ film, badge, onClick, quick, studioLabel }) {
         {b && <span className={"pm-badge" + (b.red ? " pm-badge--red" : "")}>{b.t}</span>}
         {quick !== false && <PmQuickAdd film={film}/>}
         <div className="pm-card__curtain">
-          {(dir || studioLabel) && <span className="pm-card__dir">{[dir, studioLabel].filter(Boolean).join(" · ")}</span>}
+          <span className="pm-card__dir">{[studioLabel || dir, formatTag].filter(Boolean).join(" · ")}</span>
           {film.logline && <span className="pm-card__log">{film.logline}</span>}
           <div className="pm-card__foot">
             <span><Icon name="play" size={10}/>{stats.watched && !stats.completed ? "Resume" : "Watch"}</span>
@@ -856,8 +860,7 @@ function PmStill({ film, title, meta, sub, thumb, progress, badge, onClick, quic
   const hasQuick = quick !== false && film?.id && (window.CATALOG || []).some(c => c.id === film.id);
   const stats = film ? pmWatchStats(film, progress) : { ratio: progress || 0, pct: Math.round((progress || 0) * 100), watched: (progress || 0) > 0, completed: (progress || 0) >= 0.96 };
   const barRatio = progress != null ? progress : stats.ratio;
-  const bInfo = film ? pmBranchInfo(film) : null;
-  const effBadge = badge !== undefined ? badge : (bInfo ? { t: `Branched · ${bInfo.totalCuts} Cuts`, red: true } : null);
+  const effBadge = badge !== undefined ? badge : null;
   return (
     <PmCardShell onClick={onClick || (() => pmGo(pmDest(film)))} label={title || film.title}>
       <div className="pm-card__img" style={{ aspectRatio: "16 / 9", background: film?.color }}>
@@ -913,14 +916,13 @@ function PmStudioCard({ studio }) {
     <PmCardShell onClick={() => pmGo(`/studios/${studio.id}`)} label={studio.name}>
       <div className="pm-card__img" style={{ aspectRatio: "16 / 10", background: studio.color }}>
         <PmImg kind={art}/>
-        {studio.verified && <span className="pm-badge">Verified House</span>}
         <div className="pm-card__over">
           <span className="pm-card__ot">{studio.name.charAt(0) + studio.name.slice(1).toLowerCase()}</span>
           <span className="pm-card__cue" aria-hidden="true">Enter ›</span>
         </div>
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
-        <span className="pm-card__m">{films} {films === 1 ? "title" : "titles"} · {pmNum(studio.subs || 0)} subscribers</span>
+        <span className="pm-card__m">{[studio.verified ? "Verified House" : null, `${films} ${films === 1 ? "title" : "titles"}`, `${pmNum(studio.subs || 0)} subscribers`].filter(Boolean).join(" · ")}</span>
         {studio.tagline && <span className="pm-card__s" style={{ WebkitLineClamp: 1 }}>{studio.tagline}</span>}
       </div>
     </PmCardShell>
@@ -979,7 +981,7 @@ function PmMasthead({ index, path, count, title, lede, children, bare }) {
 function PmHero({ kicker, title, lede, actions, facts, note, image, imageSrc, media, short, home, children, color }) {
   const meta = (facts || []).filter(Boolean).filter(([key]) => !/programmer/i.test(key)).slice(0, 5).map(([, v]) => v).filter(v => v != null && v !== "");
   return (
-    <section className={"pm-hero" + (short ? " pm-hero--short" : "") + (home ? " pm-hero--home" : "")} data-cina-hero style={{ background: color || tkc("black") }}>
+    <section className={"pm-hero" + (short ? " pm-hero--short" : "") + (home ? " pm-hero--home" : "")} data-cina-hero style={{ background: color || tkc("bg") }}>
       <div className="pm-hero__img is-on">{media ? media : imageSrc ? <img src={imageSrc} alt="" style={{ objectFit: "cover" }}/> : <FrameThumb kind={image} usePhoto/>}</div>
       <div className="pm-hero__scrim"></div>
       <div className="pm-hero__body">
@@ -991,8 +993,12 @@ function PmHero({ kicker, title, lede, actions, facts, note, image, imageSrc, me
               {meta.length > 0 && <div className="pm-hero__meta">{meta.map((v, i) => <span key={i}>{v}</span>)}</div>}
               {lede && <p className="pm-lede">{lede}</p>}
               {actions && <PmActionRow>{actions}</PmActionRow>}
+              {note && (
+                <div className="pm-hero__note">
+                  <p className="pm-note">“{note.body}”<cite>{note.who}</cite></p>
+                </div>
+              )}
             </div>
-            {note && <aside className="pm-hero__aside"><p className="pm-note">“{note.body}”<cite>{note.who}</cite></p></aside>}
           </div>
           {children}
         </div>

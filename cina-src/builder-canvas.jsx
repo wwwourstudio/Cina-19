@@ -825,7 +825,7 @@ function SectionRendererV2({ section, page, mode, selected, editable, onClick, o
           fontFamily: typo.headline ? headlineFont : "var(--f-mono)", fontSize: 14 * t.fontScale, color: accent, letterSpacing: ".16em",
           animation: `wbV2Marquee ${section.props.speed || 22}s linear infinite`, display: "inline-block",
         }}>
-          {(section.props.text + "  ✦  ").repeat(4)}
+          {(section.props.text + "  ·  ").repeat(4)}
         </div>
         <style>{`@keyframes wbV2Marquee { from { transform: translateX(0) } to { transform: translateX(-50%) } }`}</style>
       </div>

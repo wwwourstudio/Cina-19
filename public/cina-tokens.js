@@ -5,10 +5,10 @@
 (function () {
   const MOODS = {
     premiere: {
-      void: "#050505", bg: "#0a0a0a", panel: "#111111", "panel-2": "#171717", "panel-3": "#1f1f1f",
-      line: "#232323", "line-2": "#2f2f2f", "line-3": "#404040",
-      ink: "#f3efe8", "ink-2": "#c2bbb0", "ink-3": "#918a80", "ink-4": "#6e6961",
-      amber: "#e5482f", "amber-x": "#ff6b4f", "amber-d": "#b8331d", "on-amber": "#130504",
+      void: "#060606", bg: "#0a0a0a", panel: "#121110", "panel-2": "#181614", "panel-3": "#201d1a",
+      line: "#26231f", "line-2": "#342f29", "line-3": "#4a433b",
+      ink: "#f3efe8", "ink-2": "#c9c3b8", "ink-3": "#8f877b", "ink-4": "#686157",
+      amber: "#d99b38", "amber-x": "#e6ad4d", "amber-d": "#9c6e25", "on-amber": "#0a0a0a",
       fonts: { display: '"Bodoni Moda", Didot, "Bodoni 72", Georgia, serif', sans: '"Plus Jakarta Sans", "DM Sans", ui-sans-serif, system-ui, sans-serif' },
     },
     programmer: {

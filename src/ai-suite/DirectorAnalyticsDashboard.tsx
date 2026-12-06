@@ -154,7 +154,7 @@ const FALLBACK_CATALOG: CatalogFilmMetric[] = [
 ];
 
 const GEO_SHARES = [
-  { region: 'United States', code: 'US', pct: 34, color: '#e5482f' },
+  { region: 'United States', code: 'US', pct: 34, color: '#d99b38' },
   { region: 'Japan', code: 'JP', pct: 18, color: '#e5a93c' },
   { region: 'Germany', code: 'DE', pct: 11, color: '#6ea8fe' },
   { region: 'United Kingdom', code: 'UK', pct: 9, color: '#38b87c' },
@@ -233,7 +233,7 @@ function DarkTooltip({
               <span className="flex items-center gap-1.5 text-[var(--c-ink-2)]">
                 <span
                   className="inline-block h-2 w-2"
-                  style={{ backgroundColor: entry.color || '#e5482f' }}
+                  style={{ backgroundColor: entry.color || '#d99b38' }}
                 />
                 {name}
               </span>
@@ -377,7 +377,7 @@ export function DirectorAnalyticsDashboard({
   // Revenue Streams breakdown
   const revenueStreams = useMemo(() => {
     return [
-      { stream: 'Ad Revenue', amount: Math.round(kpis.filmRev * 0.42), color: '#e5482f' },
+      { stream: 'Ad Revenue', amount: Math.round(kpis.filmRev * 0.42), color: '#d99b38' },
       { stream: 'Subscriptions', amount: Math.round(kpis.filmRev * 0.29), color: '#e5a93c' },
       { stream: 'Rentals & Buy', amount: Math.round(kpis.filmRev * 0.14), color: '#6ea8fe' },
       { stream: 'Site Store', amount: kpis.storeSales, color: '#38b87c' },
@@ -583,8 +583,8 @@ export function DirectorAnalyticsDashboard({
                 <AreaChart data={dailyChartData} margin={{ top: 8, right: 10, left: 0, bottom: 0 }}>
                   <defs>
                     <linearGradient id="cinaAmberFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#e5482f" stopOpacity={0.35} />
-                      <stop offset="95%" stopColor="#e5482f" stopOpacity={0} />
+                      <stop offset="5%" stopColor="#d99b38" stopOpacity={0.35} />
+                      <stop offset="95%" stopColor="#d99b38" stopOpacity={0} />
                     </linearGradient>
                     <linearGradient id="cinaGoldFill" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor="#e5a93c" stopOpacity={0.3} />
@@ -617,7 +617,7 @@ export function DirectorAnalyticsDashboard({
                     <Area
                       type="monotone"
                       dataKey={primaryFilm.title}
-                      stroke="#e5482f"
+                      stroke="#d99b38"
                       strokeWidth={2}
                       fill="url(#cinaAmberFill)"
                       activeDot={{ r: 4 }}
@@ -696,7 +696,7 @@ export function DirectorAnalyticsDashboard({
                     yAxisId="left"
                     dataKey="viewsK"
                     name="Views (K)"
-                    fill="#e5482f"
+                    fill="#d99b38"
                     radius={[2, 2, 0, 0]}
                     barSize={20}
                   />

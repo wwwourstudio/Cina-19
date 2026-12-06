@@ -165,16 +165,16 @@ function GenreHeroV3({ films, idx, setIdx, sec, slug, count }) {
       {/* Section switcher — top */}
       <div style={{ position: "absolute", top: 24, left: 56, right: 56, display: "flex", flexDirection: "column", gap: 12, zIndex: 3 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-        <div style={{ display: "flex", gap: 2, padding: 3, background: "rgba(8,8,10,.55)", border: "1px solid rgba(255,255,255,.12)", borderRadius: 999, backdropFilter: "blur(10px)" }}>
+        <div style={{ display: "flex", gap: 2, padding: 3, background: "rgba(10,10,10,.65)", border: "1px solid rgba(255,255,255,.12)", borderRadius: 2, backdropFilter: "blur(10px)" }}>
           {[["film", "Films"], ["series", "Series"], ["branched", "Branched"], ["kids", "Kids"]].map(([k, l]) => {
             const active = (slug === k);
             const to = k === "branched" ? "/branches" : k === "kids" ? "/kids" : `/genre/${k}`;
             return (
               <button key={k} onClick={() => navigate(to)} style={{
-                padding: "7px 16px", borderRadius: 999, border: "none", cursor: "pointer",
+                padding: "7px 15px", borderRadius: 2, border: "none", cursor: "pointer",
                 background: active ? "var(--c-amber)" : "transparent",
-                color: active ? tkc("on-amber") : "rgba(255,255,255,.7)",
-                fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", letterSpacing: ".16em", fontWeight: 700, textTransform: "uppercase",
+                color: active ? tkc("on-amber") : "rgba(255,255,255,.72)",
+                fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", letterSpacing: ".14em", fontWeight: 700, textTransform: "uppercase",
               }}>{l}</button>
             );
           })}
@@ -212,18 +212,15 @@ function GenreHeroV3({ films, idx, setIdx, sec, slug, count }) {
         </div>
       </div>
 
-      {/* Live + dots — bottom right */}
-      <div style={{ position: "absolute", right: 56, bottom: 52, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 16, zIndex: 3 }}>
-        <div style={{ padding: "10px 14px", background: "rgba(0,0,0,.5)", border: "1px solid rgba(255,255,255,.12)", borderRadius: "var(--r-2)", backdropFilter: "blur(10px)", minWidth: 150 }}>
-          <div style={{ fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", color: "rgba(255,255,255,.55)", letterSpacing: ".16em" }}>WATCHING NOW</div>
+      {/* Audience & flat indicator — bottom right */}
+      <div style={{ position: "absolute", right: 56, bottom: 52, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 14, zIndex: 3 }}>
+        <div style={{ padding: "10px 14px", background: "rgba(10,10,10,.62)", border: "1px solid rgba(255,255,255,.12)", borderRadius: "var(--r-1)", backdropFilter: "blur(10px)", minWidth: 144 }}>
+          <div style={{ fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", color: "rgba(255,255,255,.55)", letterSpacing: ".14em" }}>SCREENING AUDIENCE</div>
           <div style={{ fontFamily: "var(--f-display)", fontStyle: "italic", fontSize: "var(--fs-title)", color: tkc("white"), fontWeight: 500, lineHeight: 1.1 }}>{fmtCount(Math.floor((film.views || 50000) / 1000))}</div>
-          <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "var(--fs-label)", color: "var(--c-good)", fontFamily: "var(--f-mono)" }}>
-            <span style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--c-good)", boxShadow: "0 0 6px var(--c-good)" }}/>LIVE · TRENDING
-          </div>
         </div>
-        <div style={{ display: "flex", gap: 7 }}>
+        <div style={{ display: "flex", gap: 6 }}>
           {films.map((f, i) => (
-            <button key={f.id} onClick={() => setIdx(i)} style={{ width: i === idx ? 28 : 8, height: 8, borderRadius: 999, border: "none", cursor: "pointer", background: i === idx ? "var(--c-amber)" : "rgba(255,255,255,.3)", transition: "width .3s, background .3s" }}/>
+            <button key={f.id} onClick={() => setIdx(i)} aria-label={`Select film ${i + 1}`} style={{ width: i === idx ? 26 : 10, height: 2, borderRadius: 0, border: "none", cursor: "pointer", background: i === idx ? "var(--c-amber)" : "rgba(255,255,255,.32)", transition: "width .3s, background .3s" }}/>
           ))}
         </div>
       </div>
@@ -250,17 +247,18 @@ function GenreToolbar({ genres, genre, setGenre, sort, setSort, view, setView, c
       padding: "12px var(--gutter)",
       display: "flex", alignItems: "center", gap: 16,
     }}>
-      {/* Genre chips */}
-      <div style={{ display: "flex", gap: 6, overflowX: "auto", flex: 1, scrollbarWidth: "none" }}>
+      {/* Hairline Genre tabs */}
+      <div style={{ display: "flex", gap: 2, overflowX: "auto", flex: 1, scrollbarWidth: "none" }}>
         {genres.map(g => {
           const active = genre === g;
           return (
             <button key={g} onClick={() => setGenre(g)} style={{
-              flexShrink: 0, padding: "7px 14px", borderRadius: 999, cursor: "pointer",
-              background: active ? "var(--c-ink)" : "transparent",
-              color: active ? "var(--c-bg)" : "var(--c-ink-2)",
-              border: `1px solid ${active ? "var(--c-ink)" : "var(--c-line-2)"}`,
-              fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", letterSpacing: ".16em", fontWeight: 600, whiteSpace: "nowrap",
+              flexShrink: 0, padding: "7px 12px", borderRadius: 0, cursor: "pointer",
+              background: "transparent",
+              color: active ? "var(--c-ink)" : "var(--c-ink-3)",
+              border: "none",
+              borderBottom: `2px solid ${active ? "var(--c-amber)" : "transparent"}`,
+              fontFamily: "var(--f-sans)", fontSize: "var(--fs-body)", fontWeight: active ? 600 : 500, whiteSpace: "nowrap",
             }}>{g === "All" ? `All ${count}` : g}</button>
           );
         })}

@@ -111,11 +111,11 @@ function AuctionMarketPage() {
         <div style={{ display: "flex", gap: 4 }}>
           {[["all","All auctions"],["directors-cut","Director's Cut"],["frame","Frame"],["audience","Audience"],...(HAS_BRANCHED_LOTS ? [["branched","Branched rights"],["canonical-cut","Canonical cuts"]] : [])].map(([k,l]) => (
             <button key={k} onClick={() => setFilter(k)} style={{
-              padding: "8px 16px", fontSize: "var(--fs-body)",
+              padding: "8px 15px", fontSize: "var(--fs-body)",
               background: filter === k ? "var(--c-amber)" : "transparent",
               color: filter === k ? tkc("on-amber") : "var(--c-ink-2)",
               border: `1px solid ${filter === k ? "var(--c-amber)" : "var(--c-line-2)"}`,
-              borderRadius: 999, cursor: "pointer", fontWeight: filter === k ? 600 : 400,
+              borderRadius: 2, cursor: "pointer", fontWeight: filter === k ? 600 : 400,
             }}>{l}</button>
           ))}
         </div>
@@ -520,7 +520,7 @@ function CreateAuctionOverlay({ holding, onClose }) {
 
         {step === 2 && (
           <div style={{ padding: "32px 0", textAlign: "center" }}>
-            <div style={{ width: 64, height: 64, margin: "0 auto 18px", borderRadius: "50%", background: "rgba(var(--accent-rgb),.12)", border: "1px solid var(--c-amber)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "var(--fs-title)" }}>✦</div>
+            <div style={{ width: 64, height: 64, margin: "0 auto 18px", borderRadius: 2, background: "rgba(var(--accent-rgb),.12)", border: "1px solid var(--c-amber)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "var(--fs-title)", color: "var(--c-amber)" }}><Icon name="check" size={24}/></div>
             <div className="t-display" style={{ fontStyle: "italic", fontSize: "var(--fs-title)", fontWeight: 500 }}>Listed.</div>
             <div style={{ fontSize: "var(--fs-body)", color: "var(--c-ink-3)", marginTop: 8 }}>Goes live on the auction floor in 60 seconds.</div>
           </div>

@@ -40,7 +40,7 @@ function PmHomeHero() {
           <div className="pm-hero__grid">
             <div className="pm-hero__main" key={film.id}>
               <span className="pm-k" style={{ color: "var(--c-ink-2)" }}>
-                <b>Tonight's Programme · 0{i + 1} / 0{picks.length}</b> — Curated Screening Room
+                <b>Tonight's Programme · 0{i + 1} / 0{picks.length}</b>
               </span>
               <h1 className="pm-xl">{film.title}</h1>
               <div className="pm-hero__meta">
@@ -74,7 +74,7 @@ function PmHomeHero() {
             <div className="pm-prog-strip" role="tablist" aria-label="Tonight's 4 featured films">
               <div className="pm-prog-strip__head">
                 <span>On the Marquee</span>
-                <span style={{ color: "var(--c-amber)" }}>{paused ? "Paused" : "Auto-screening"}</span>
+                <span style={{ color: "var(--c-ink-4)" }}>01 — 0{picks.length}</span>
               </div>
               {picks.map((p, k) => {
                 const active = k === i;
@@ -102,9 +102,6 @@ function PmHomeHero() {
                       <span style={{ fontFamily: "var(--f-mono)", fontSize: "0.64rem", letterSpacing: ".08em", color: "var(--c-ink-3)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                         {pmCreatorName(p.film)} · {p.film.kind === "series" ? `S${p.film.season}` : p.film.runtime}
                       </span>
-                    </span>
-                    <span style={{ fontFamily: "var(--f-mono)", fontSize: "0.68rem", color: active ? "var(--c-amber)" : "var(--c-ink-4)" }}>
-                      ★ {p.film.rating}
                     </span>
                     <span className="pm-prog-item__bar"><span/></span>
                   </button>
@@ -642,8 +639,10 @@ window.ExpandableTrailerModal = PmExpandableTrailerModal;
 function PmFeaturedCinemaIndex({ catalog, studios, creators }) {
   usePmState();
   const [query, setQuery] = usPm("");
+  const [formatFilter, setFormatFilter] = usPm("all"); // all | film | series | branched
   const [studioFilter, setStudioFilter] = usPm("all");
   const [selectedGenres, setSelectedGenres] = usPm([]);
+  const [filtersOpen, setFiltersOpen] = usPm(false);
   const [expanded, setExpanded] = usPm(false);
   const [trailerItem, setTrailerItem] = usPm(null);
 
@@ -692,16 +691,38 @@ function PmFeaturedCinemaIndex({ catalog, studios, creators }) {
       .map(genre => ({ genre, count: counts[genre] }));
   }, [enriched]);
 
+  const primaryGenres = umPm(() => {
+    const preferred = ["Drama", "Sci-Fi", "Thriller", "Noir"];
+    const available = new Set(genreOptions.map(g => g.genre));
+    const list = preferred.filter(g => available.has(g));
+    if (list.length < 4) {
+      genreOptions.forEach(g => {
+        if (list.length < 4 && !list.includes(g.genre)) list.push(g.genre);
+      });
+    }
+    return list;
+  }, [genreOptions]);
+
   const toggleGenre = (genre) => {
     setSelectedGenres(prev =>
       prev.includes(genre) ? prev.filter(g => g !== genre) : [...prev, genre]
     );
   };
 
+  const clearAll = () => {
+    setQuery("");
+    setFormatFilter("all");
+    setStudioFilter("all");
+    setSelectedGenres([]);
+  };
+
   const trimmedQuery = query.trim().toLowerCase();
   const matched = umPm(() => {
     const tokens = trimmedQuery.split(/\s+/).filter(Boolean);
     return enriched.filter(item => {
+      if (formatFilter === "film" && item.film.kind === "series") return false;
+      if (formatFilter === "series" && item.film.kind !== "series") return false;
+      if (formatFilter === "branched" && !(item.film.branched || (window.BRANCH_FILMS && window.BRANCH_FILMS[item.film.id]))) return false;
       if (studioFilter !== "all" && item.studio !== studioFilter) return false;
       if (selectedGenres.length > 0) {
         const genres = item.film.genre || [];
@@ -710,15 +731,11 @@ function PmFeaturedCinemaIndex({ catalog, studios, creators }) {
       if (!tokens.length) return true;
       return tokens.every(tok => item.searchBlob.includes(tok));
     });
-  }, [enriched, trimmedQuery, studioFilter, selectedGenres]);
+  }, [enriched, trimmedQuery, formatFilter, studioFilter, selectedGenres]);
 
-  const hasFilter = Boolean(trimmedQuery || studioFilter !== "all" || selectedGenres.length > 0);
-  const visible = hasFilter || expanded ? matched : matched.slice(0, 8);
-  const activeFilterSummary = [
-    query.trim(),
-    studioFilter !== "all" ? studioFilter : null,
-    selectedGenres.length ? selectedGenres.join(" + ") : null,
-  ].filter(Boolean).join(" · ");
+  const hasFilter = Boolean(trimmedQuery || formatFilter !== "all" || studioFilter !== "all" || selectedGenres.length > 0);
+  const visible = hasFilter || expanded ? matched : matched.slice(0, 10);
+  const activeExtraCount = (studioFilter !== "all" ? 1 : 0) + selectedGenres.filter(g => !primaryGenres.includes(g)).length;
 
   return (
     <PmSection
@@ -726,194 +743,239 @@ function PmFeaturedCinemaIndex({ catalog, studios, creators }) {
       title="Featured Cinema"
       note={
         hasFilter
-          ? `${matched.length} of ${enriched.length} titles matched${selectedGenres.length ? ` · ${selectedGenres.length} ${selectedGenres.length === 1 ? "genre" : "genres"} active` : ""}`
-          : `${enriched.length} titles · searchable by director, studio, or keyword`
+          ? `${matched.length} of ${enriched.length} titles matched`
+          : `${enriched.length} works in the archive`
       }
-      link={hasFilter ? "Clear index" : expanded ? "Show top 8" : matched.length > 8 ? `View all ${matched.length}` : undefined}
+      link={hasFilter ? "Reset filters" : expanded ? "Show fewer" : matched.length > 10 ? `View all ${matched.length}` : undefined}
       onLink={() => {
-        if (hasFilter) {
-          setQuery("");
-          setStudioFilter("all");
-          setSelectedGenres([]);
-        } else {
-          setExpanded(e => !e);
-        }
+        if (hasFilter) clearAll();
+        else setExpanded(e => !e);
       }}
     >
-
-      {/* Searchable index controls */}
-      <div style={{
-        display: "flex",
-        flexDirection: "column",
-        gap: "0.9rem",
-        marginBottom: "1.6rem",
-      }}>
-        <div className="pm-search" style={{ padding: "0.35rem 0 0.7rem" }}>
-          <Icon name="search" size={18}/>
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Filter by title, director, studio, genre, or keyword…"
-            aria-label="Search Featured Cinema by title, director, studio, or keyword"
-            style={{
-              fontSize: "clamp(1.15rem, 1.9vw, 1.7rem)",
-              fontStyle: "normal",
-              fontFamily: "var(--f-sans)",
-              fontWeight: 400,
-              letterSpacing: "-0.01em",
-            }}
-          />
-          <span className="pm-k t-num" style={{ flexShrink: 0, whiteSpace: "nowrap" }}>
-            {matched.length} / {enriched.length}
-          </span>
-          {query && (
-            <button
-              type="button"
-              className="pm-btn pm-btn--sm"
-              onClick={() => setQuery("")}
-              aria-label="Clear search query"
-            >
-              Clear
-            </button>
-          )}
-        </div>
-
+      {/* Compact Single-Row Editorial Filter Bar + Inline Search */}
+      <div style={{ display: "flex", flexDirection: "column", gap: "0.85rem", marginBottom: "1.5rem" }}>
         <div
-          role="tablist"
-          aria-label="Filter Featured Cinema by studio"
           style={{
             display: "flex",
             flexWrap: "wrap",
             alignItems: "center",
-            gap: "0.25rem 0.6rem",
+            justifyContent: "space-between",
+            gap: "0.75rem 1.25rem",
             borderBottom: "1px solid var(--c-line)",
+            paddingBottom: "0.2rem",
           }}
         >
-          {studioOptions.map(st => {
-            const active = studioFilter === st;
-            return (
-              <button
-                key={st}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                className="pm-chip"
-                data-on={active ? "1" : "0"}
-                onClick={() => setStudioFilter(st)}
-              >
-                {st === "all" ? "All Studios" : st}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Multi-select Genre filter bar */}
-        {genreOptions.length > 0 && (
-          <div style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: "0.45rem",
-            borderBottom: "1px solid var(--c-line)",
-            paddingBottom: "0.15rem",
-          }}>
-            <div style={{
+          {/* Left: Clean hairline format + top genre tabs */}
+          <div
+            role="tablist"
+            aria-label="Filter Featured Cinema"
+            style={{
               display: "flex",
               alignItems: "center",
-              justifyContent: "space-between",
-              flexWrap: "wrap",
-              gap: "0.4rem 1rem",
-            }}>
-              <span className="pm-k" style={{ color: "var(--c-ink-3)" }}>
-                Genres · Select multiple to combine
-              </span>
-              {selectedGenres.length > 0 && (
-                <div style={{ display: "inline-flex", alignItems: "center", gap: "0.75rem" }}>
-                  <span className="pm-k t-num" style={{ color: "var(--c-amber)" }}>
-                    {selectedGenres.length} selected · {matched.length} {matched.length === 1 ? "match" : "matches"}
-                  </span>
-                  <button
-                    type="button"
-                    className="pm-btn pm-btn--sm"
-                    onClick={() => setSelectedGenres([])}
-                    aria-label="Clear selected genres"
-                  >
-                    Clear genres
-                  </button>
-                </div>
-              )}
-            </div>
+              gap: "0.15rem",
+              overflowX: "auto",
+              scrollbarWidth: "none",
+              minWidth: 0,
+              flex: "1 1 auto",
+            }}
+          >
+            {[
+              ["all", "All"],
+              ["film", "Films"],
+              ["series", "Series"],
+              ["branched", "Branched"],
+            ].map(([val, label]) => {
+              const active = formatFilter === val && selectedGenres.length === 0 && studioFilter === "all";
+              const selected = formatFilter === val && (val !== "all" || (selectedGenres.length === 0 && studioFilter === "all"));
+              return (
+                <button
+                  key={val}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  className="pm-chip"
+                  data-on={active || (val !== "all" && formatFilter === val) ? "1" : "0"}
+                  onClick={() => {
+                    if (val === "all") clearAll();
+                    else setFormatFilter(val);
+                  }}
+                >
+                  {label}
+                </button>
+              );
+            })}
 
-            <div
-              role="group"
-              aria-label="Multi-select Featured Cinema genres"
-              style={{
-                display: "flex",
-                flexWrap: "wrap",
-                alignItems: "center",
-                gap: "0.2rem 0.55rem",
-              }}
+            <span className="pm-sep" aria-hidden="true"/>
+
+            {primaryGenres.map(g => {
+              const on = selectedGenres.includes(g);
+              return (
+                <button
+                  key={g}
+                  type="button"
+                  aria-pressed={on}
+                  className="pm-chip"
+                  data-on={on ? "1" : "0"}
+                  onClick={() => toggleGenre(g)}
+                >
+                  {g}
+                </button>
+              );
+            })}
+
+            <button
+              type="button"
+              className="pm-chip"
+              aria-expanded={filtersOpen}
+              data-on={filtersOpen || activeExtraCount > 0 ? "1" : "0"}
+              onClick={() => setFiltersOpen(o => !o)}
+              style={{ color: activeExtraCount > 0 ? "var(--c-amber)" : "var(--c-ink-3)" }}
             >
+              <span>Studios &amp; Genres{activeExtraCount > 0 ? ` (${activeExtraCount})` : ""}</span>
+              <Icon name={filtersOpen ? "chev-u" : "chev-d"} size={12}/>
+            </button>
+          </div>
+
+          {/* Right: Compact architectural search field */}
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "0.5rem",
+              width: "min(100%, 18rem)",
+              padding: "0.35rem 0",
+              borderBottom: query ? "1px solid var(--c-amber)" : "1px solid transparent",
+              color: "var(--c-ink-3)",
+              flexShrink: 0,
+            }}
+          >
+            <Icon name="search" size={14}/>
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search title or director…"
+              aria-label="Search Featured Cinema"
+              style={{
+                all: "unset",
+                flex: 1,
+                minWidth: 0,
+                fontFamily: "var(--f-sans)",
+                fontSize: "0.86rem",
+                color: "var(--c-ink)",
+              }}
+            />
+            {query && (
               <button
                 type="button"
-                aria-pressed={selectedGenres.length === 0}
-                className="pm-chip"
-                data-on={selectedGenres.length === 0 ? "1" : "0"}
-                onClick={() => setSelectedGenres([])}
+                onClick={() => setQuery("")}
+                aria-label="Clear search"
+                style={{
+                  all: "unset",
+                  cursor: "pointer",
+                  color: "var(--c-ink-3)",
+                  fontSize: "0.85rem",
+                  padding: "0 0.25rem",
+                }}
               >
-                <span>All Genres</span>
+                ×
               </button>
+            )}
+          </div>
+        </div>
 
-              {genreOptions.map(({ genre, count }) => {
-                const active = selectedGenres.includes(genre);
-                return (
-                  <button
-                    key={genre}
-                    type="button"
-                    aria-pressed={active}
-                    className="pm-chip"
-                    data-on={active ? "1" : "0"}
-                    onClick={() => toggleGenre(genre)}
-                  >
-                    {active && (
-                      <span style={{ color: "var(--c-amber)", display: "inline-flex" }} aria-hidden="true">
-                        <Icon name="check" size={11}/>
-                      </span>
-                    )}
-                    <span>{genre}</span>
-                    <span
-                      className="pm-k t-num"
+        {/* Collapsible Studio & Extended Genre Tray — closed by default */}
+        {filtersOpen && (
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1.5fr)",
+              gap: "1rem 2rem",
+              padding: "1rem 1.15rem",
+              background: "var(--c-panel)",
+              border: "1px solid var(--c-line)",
+              borderRadius: "2px",
+            }}
+          >
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.55rem" }}>
+              <span className="pm-k" style={{ color: "var(--c-ink-3)" }}>Production Houses</span>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "0.35rem" }}>
+                {studioOptions.map(st => {
+                  const active = studioFilter === st;
+                  return (
+                    <button
+                      key={st}
+                      type="button"
+                      onClick={() => setStudioFilter(st)}
                       style={{
-                        color: active ? "var(--c-amber)" : "var(--c-ink-4)",
-                        fontSize: "0.62rem",
+                        padding: "0.32rem 0.65rem",
+                        background: active ? "rgba(var(--accent-rgb), 0.14)" : "transparent",
+                        border: `1px solid ${active ? "var(--c-amber)" : "var(--c-line-2)"}`,
+                        borderRadius: "2px",
+                        color: active ? "var(--c-amber)" : "var(--c-ink-2)",
+                        fontFamily: "var(--f-sans)",
+                        fontSize: "0.78rem",
+                        cursor: "pointer",
                       }}
                     >
-                      {count}
-                    </span>
+                      {st === "all" ? "All Houses" : st}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.55rem" }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem" }}>
+                <span className="pm-k" style={{ color: "var(--c-ink-3)" }}>All Genres</span>
+                {selectedGenres.length > 0 && (
+                  <button
+                    type="button"
+                    className="pm-link"
+                    style={{ fontSize: "0.74rem", color: "var(--c-amber)" }}
+                    onClick={() => setSelectedGenres([])}
+                  >
+                    Clear ({selectedGenres.length})
                   </button>
-                );
-              })}
+                )}
+              </div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "0.35rem" }}>
+                {genreOptions.map(({ genre, count }) => {
+                  const active = selectedGenres.includes(genre);
+                  return (
+                    <button
+                      key={genre}
+                      type="button"
+                      onClick={() => toggleGenre(genre)}
+                      style={{
+                        padding: "0.32rem 0.65rem",
+                        background: active ? "rgba(var(--accent-rgb), 0.14)" : "transparent",
+                        border: `1px solid ${active ? "var(--c-amber)" : "var(--c-line-2)"}`,
+                        borderRadius: "2px",
+                        color: active ? "var(--c-amber)" : "var(--c-ink-2)",
+                        fontFamily: "var(--f-sans)",
+                        fontSize: "0.78rem",
+                        cursor: "pointer",
+                      }}
+                    >
+                      {genre} <span style={{ color: "var(--c-ink-4)", marginLeft: 4 }}>{count}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
         )}
       </div>
 
-      {/* Featured Cinema Grid using native .pm-grid & vertical Film/Series/Branched cards */}
+      {/* Clean Theatrical Poster Grid */}
       {visible.length === 0 ? (
         <PmEmpty
-          title="No matching films in the index."
-          body={`No titles matched "${activeFilterSummary}". Try another director, studio, genre combination, or keyword.`}
+          title="No matching films in the archive."
+          body="Try clearing your search or broadening your genre and house selection."
         >
-          <button
-            type="button"
-            className="pm-btn"
-            onClick={() => {
-              setQuery("");
-              setStudioFilter("all");
-              setSelectedGenres([]);
-            }}
-          >
-            Reset search index
+          <button type="button" className="pm-btn" onClick={clearAll}>
+            Reset filters
           </button>
         </PmEmpty>
       ) : (
@@ -973,25 +1035,37 @@ function PmWatchlistSection({ catalog, studios, creators }) {
       title="Your Watchlist"
       note={
         savedItems.length > 0
-          ? `${savedItems.length} saved ${savedItems.length === 1 ? "title" : "titles"} · personal screening queue`
-          : "Tap the heart on any title in Featured Cinema to save it here"
+          ? `${savedItems.length} saved ${savedItems.length === 1 ? "title" : "titles"}`
+          : "Personal screening queue"
       }
-      link="Manage Full List"
+      link={savedItems.length > 0 ? "Manage List" : undefined}
       onLink={() => pmGo("/watchlist")}
     >
       {savedItems.length === 0 ? (
-        <PmEmpty
-          title="Your Watchlist is empty."
-          body="Click the heart button on any film or series in Featured Cinema to build your personal screening queue."
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "0.75rem 1.5rem",
+            padding: "1.1rem 1.25rem",
+            background: "var(--c-panel)",
+            border: "1px solid var(--c-line)",
+            borderRadius: "2px",
+          }}
         >
+          <span style={{ fontSize: "var(--fs-body)", color: "var(--c-ink-2)" }}>
+            Hover any film above and tap the heart to save it to your personal screening queue.
+          </span>
           <button
             type="button"
-            className="pm-btn"
+            className="pm-btn pm-btn--sm"
             onClick={() => pmScrollTo && pmScrollTo("featured-cinema")}
           >
-            Browse Featured Cinema
+            Browse Archive
           </button>
-        </PmEmpty>
+        </div>
       ) : (
         <div className="pm-grid">
           {savedItems.map(({ film, studio }) => (
@@ -1071,93 +1145,34 @@ function PmUpcomingPremieres({ catalog, studios, creators }) {
   }, [catalog, studios, creators]);
 
   return (
-    <PmSection
-      id="upcoming-premieres"
+    <PmRailSection
       title="Upcoming Premieres"
-      note={`${premieres.length} scheduled world premieres · set release reminders`}
+      note={`${premieres.length} scheduled world premieres`}
+      col="still"
       link="Festival Slate"
       onLink={() => pmGo("/festival")}
     >
-      <div style={{
-        display: "grid",
-        gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 21rem), 1fr))",
-        gap: "2.2vh 1.8%",
-        width: "100%",
-      }}>
-        {premieres.map(item => {
-          const remKey = "premiere:" + item.id;
-          const notified = pmHasReminder(remKey);
-          const daysLeft = pmDaysUntil(item.releaseDate);
-          return (
-            <article
-              key={item.id}
-              className="pm-panel"
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "space-between",
-                gap: "0.9rem",
-                padding: "1rem",
-              }}
-            >
-              <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-                <div className="pm-card__img" style={{ aspectRatio: "16 / 9", background: item.color }}>
-                  <PmImg kind={item.thumb}/>
-                </div>
-
-                <div style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: "0.75rem",
-                  borderBottom: "1px solid var(--c-line)",
-                  paddingBottom: "0.55rem",
-                }}>
-                  <span className="pm-k t-num" style={{ color: "var(--c-amber)", fontWeight: 600 }}>
-                    {pmFormatFutureDate(item.releaseDate)}
-                  </span>
-                  <span className="pm-k t-num">
-                    In {daysLeft} {daysLeft === 1 ? "day" : "days"} · {item.format}
-                  </span>
-                </div>
-
-                <div style={{ display: "flex", flexDirection: "column", gap: "0.3rem", minWidth: 0 }}>
-                  <h3
-                    className="t-display"
-                    style={{
-                      fontStyle: "italic",
-                      fontSize: "clamp(1.25rem, 1.55vw, 1.6rem)",
-                      fontWeight: 400,
-                      lineHeight: 1.12,
-                      margin: 0,
-                      color: "var(--c-ink)",
-                    }}
-                  >
-                    {item.title}
-                  </h3>
-                  <div className="pm-card__m">
-                    {item.director} · {item.studio} · {item.genre}
-                  </div>
-                  <p className="pm-card__s" style={{ margin: "0.25rem 0 0" }}>
-                    {item.logline}
-                  </p>
-                </div>
+      {premieres.map(item => {
+        const remKey = "premiere:" + item.id;
+        const notified = pmHasReminder(remKey);
+        const daysLeft = pmDaysUntil(item.releaseDate);
+        return (
+          <div key={item.id} className="pm-card" style={{ cursor: "default" }}>
+            <div className="pm-card__img" style={{ aspectRatio: "16 / 9", background: item.color }}>
+              <PmImg kind={item.thumb}/>
+              <div className="pm-card__over">
+                <span className="pm-card__ot">{item.title}</span>
               </div>
-
-              <div style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: "0.75rem",
-                paddingTop: "0.55rem",
-                borderTop: "1px solid var(--c-line)",
-              }}>
-                <span className="pm-k">
-                  {notified ? "Alert scheduled" : "Premiere alert"}
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.35rem" }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem" }}>
+                <span className="pm-k t-num" style={{ color: "var(--c-amber)" }}>
+                  {pmFormatFutureDate(item.releaseDate)} · {daysLeft}d
                 </span>
                 <button
                   type="button"
-                  className={"pm-btn pm-btn--sm" + (notified ? " pm-btn--on" : "")}
+                  className="pm-link"
+                  style={{ fontSize: "0.76rem", color: notified ? "var(--c-amber)" : "var(--c-ink-2)" }}
                   aria-pressed={notified}
                   onClick={() => pmToggleReminder(remKey, {
                     label: `${item.title} (${item.director})`,
@@ -1165,57 +1180,31 @@ function PmUpcomingPremieres({ catalog, studios, creators }) {
                     studio: item.studio,
                   })}
                 >
-                  <Icon name={notified ? "check" : "bell"} size={13}/>
-                  <span>{notified ? "Notified" : "Notify Me"}</span>
+                  <Icon name={notified ? "check" : "bell"} size={12}/>
+                  <span>{notified ? "Notified" : "Notify"}</span>
                 </button>
               </div>
-            </article>
-          );
-        })}
-      </div>
-    </PmSection>
+              <span className="pm-card__m">{item.director} · {item.studio} · {item.format}</span>
+              <p className="pm-card__s" style={{ margin: 0 }}>{item.logline}</p>
+            </div>
+          </div>
+        );
+      })}
+    </PmRailSection>
   );
 }
 
 function PmHome() {
   const S = window.SHELVES || [], C = window.CATALOG || [];
-  const [filter, setFilter] = usPm("all");
 
   const sh = (id) => S.find(s => s.id === id);
   const films = (id) => (sh(id)?.filmIds || []).map(pmFilm).filter(Boolean);
-  const quote = (id) => { const n = sh(id)?.note; return n ? { body: n.body, who: n.who } : null; };
   const continuing = C.filter(f => pmProgress(f) > 0);
   const top = [...C].sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, 10);
-  const forYou = (() => {
-    const p = typeof window.buildPersonalShelves === "function" ? window.buildPersonalShelves()[0] : null;
-    const ids = p ? p.filmIds : (sh("trending")?.filmIds || []);
-    return { title: p ? p.title : "Selected for your taste", note: p ? p.subtitle : "Curated from independent cinema houses", films: ids.map(pmFilm).filter(Boolean) };
-  })();
   const rooms = Object.values(window.BRANCH_FILMS || {}).map(t => ({ t, film: pmFilm(t.filmId) })).filter(x => x.film).sort((a, b) => (b.t.roomSize || 0) - (a.t.roomSize || 0));
   const ed = typeof window.pmNextEdition === "function" ? pmNextEdition() : null;
   const studios = window.STUDIOS || [];
   const creators = window.CREATORS || [];
-  const yours = sh("yourpremieres");
-
-  const FILTERS = [
-    ["all", "All Tonight"],
-    ["film", "Feature Films"],
-    ["series", "Series"],
-    ["branched", "Branched"],
-    ["Sci-Fi", "Sci-Fi"],
-    ["Noir", "Noir"],
-    ["Thriller", "Thriller"],
-    ["Drama", "Drama"],
-  ];
-
-  const filteredCatalog = umPm(() => {
-    if (filter === "all") return [];
-    if (filter === "film") return C.filter(f => f.kind !== "series");
-    if (filter === "series") return C.filter(f => f.kind === "series");
-    if (filter === "branched") return C.filter(f => f.branched || (window.BRANCH_FILMS && window.BRANCH_FILMS[f.id]));
-    const needle = filter.toLowerCase();
-    return C.filter(f => (f.genre || []).some(g => g.toLowerCase().includes(needle)));
-  }, [filter, C.length]);
 
   const leadRoom = rooms[0];
   const liveViewers = rooms.reduce((acc, r) => acc + (r.t.roomSize || 0), 0);
@@ -1224,142 +1213,81 @@ function PmHome() {
     <div className="pm" data-screen-label="Home">
       <PmHomeHero/>
 
-      {/* Architectural Hairline Discovery Bar (0 corner radius) */}
-      <div className="pm-home-bar" role="navigation" aria-label="Screening room filters">
-        <div className="pm-wrap pm-home-bar__inner">
-          <div className="pm-home-bar__tabs" role="tablist">
-            {FILTERS.map(([val, label]) => (
-              <button
-                key={val}
-                role="tab"
-                aria-selected={filter === val}
-                className="pm-tab"
-                data-on={filter === val ? "1" : "0"}
-                onClick={() => setFilter(val)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: "1rem", flexShrink: 0 }}>
-            <button
-              className="pm-link"
-              onClick={() => {
-                if (filter !== "all") setFilter("all");
-                setTimeout(() => pmScrollTo && pmScrollTo("watchlist-section"), 30);
-              }}
-            >
-              <Icon name="heart" size={13}/>Watchlist ({(window.SESSION?.watchlist || []).length})
-            </button>
-            <span className="pm-sep"/>
-            <button className="pm-link" onClick={() => pmGo("/rooms")}>
-              <Icon name="users" size={13}/>Watch Parties
-            </button>
-            <span className="pm-sep"/>
-            <button className="pm-link" onClick={() => pmGo("/festival")}>
-              <Icon name="award" size={13}/>Festival
-            </button>
-          </div>
-        </div>
-      </div>
-
       <div className="pm-over">
-        {filter !== "all" ? (
-          <PmSection
-            title={FILTERS.find(x => x[0] === filter)?.[1] || filter}
-            note={`${filteredCatalog.length} ${filteredCatalog.length === 1 ? "title" : "titles"} screening`}
-            link="Reset to full programme"
-            onLink={() => setFilter("all")}
-          >
-            {filteredCatalog.length > 0 ? (
-              <div className="pm-grid">
-                {filteredCatalog.map(f => <PmPoster key={f.id} film={f}/>)}
+        {continuing.length > 0 && (
+          <PmRailSection title="Continue watching" note="Pick up right at your frame" col="still" link="My Library" onLink={() => pmGo("/library")}>
+            {continuing.map(f => {
+              const ep = f.kind === "series" ? f.series.find(e => e.watched > 0 && e.watched < 1) : null;
+              return (
+                <PmStill
+                  key={f.id}
+                  film={f}
+                  progress={pmProgress(f)}
+                  thumb={ep?.thumb}
+                  meta={ep ? `S${f.season} · E${ep.ep} · ${ep.title}` : `${f.runtime} · ${pmCreatorName(f)}`}
+                  onClick={() => pmGo(ep ? `/series/${f.id}/ep/${ep.ep}` : `/film/${f.id}`)}
+                />
+              );
+            })}
+          </PmRailSection>
+        )}
+
+        <PmFeaturedCinemaIndex catalog={C} studios={studios} creators={creators}/>
+
+        <PmWatchlistSection catalog={C} studios={studios} creators={creators}/>
+
+        <PmRailSection title="Top 10 this week" note="Most watched across independent houses" col="rank">
+          {top.map((f, k) => <PmRankCard key={f.id} film={f} n={k + 1}/>)}
+        </PmRailSection>
+
+        <PmSection title="Screening Rooms" note="Interactive forks, synced rooms & monthly festival">
+          <div className="pm-home-bento">
+            <button className="pm-bento-card" onClick={() => pmGo(leadRoom ? `/branches/${leadRoom.t.filmId}` : "/branches")}>
+              <div className="pm-bento-card__bg"><FrameThumb kind={leadRoom?.film?.thumb || C[0]?.thumb} usePhoto/></div>
+              <div className="pm-bento-card__scrim"/>
+              <div className="pm-bento-card__body">
+                <span className="pm-k"><b>Branched Cinema</b> · {liveViewers.toLocaleString()} watching</span>
+                <span className="pm-h2">{leadRoom ? leadRoom.t.title : "Audience-Voted Forks"}</span>
+                <span className="pm-card__m" style={{ whiteSpace: "normal" }}>
+                  Vote live when a screening reaches a narrative crossroads.
+                </span>
               </div>
-            ) : (
-              <PmEmpty title="Nothing in this filter right now." body="Return to tonight's full screening room.">
-                <button className="pm-btn" onClick={() => setFilter("all")}>Show all titles</button>
-              </PmEmpty>
-            )}
-          </PmSection>
-        ) : (
-          <>
-            {continuing.length > 0 && (
-              <PmRailSection title="Continue watching" note="Pick up right at your frame" col="still" link="My Library" onLink={() => pmGo("/library")}>
-                {continuing.map(f => {
-                  const ep = f.kind === "series" ? f.series.find(e => e.watched > 0 && e.watched < 1) : null;
-                  return (
-                    <PmStill
-                      key={f.id}
-                      film={f}
-                      progress={pmProgress(f)}
-                      thumb={ep?.thumb}
-                      meta={ep ? `S${f.season} · E${ep.ep} · ${ep.title}` : `${f.runtime} · ★ ${f.rating}`}
-                      onClick={() => pmGo(ep ? `/series/${f.id}/ep/${ep.ep}` : `/film/${f.id}`)}
-                    />
-                  );
-                })}
-              </PmRailSection>
-            )}
+            </button>
 
-            <PmFeaturedCinemaIndex catalog={C} studios={studios} creators={creators}/>
-
-            <PmWatchlistSection catalog={C} studios={studios} creators={creators}/>
-
-            <PmRailSection title="Top 10 on Cina this week" note="Most watched across independent houses" col="rank">
-              {top.map((f, k) => <PmRankCard key={f.id} film={f} n={k + 1}/>)}
-            </PmRailSection>
-
-            {/* Live Screening Rooms Bento */}
-            <PmSection title="Live Screening Rooms" note="Interactive forks, synced rooms & monthly festival">
-              <div className="pm-home-bento">
-                <button className="pm-bento-card" onClick={() => pmGo(leadRoom ? `/branches/${leadRoom.t.filmId}` : "/branches")}>
-                  <div className="pm-bento-card__bg"><FrameThumb kind={leadRoom?.film?.thumb || C[0]?.thumb} usePhoto/></div>
-                  <div className="pm-bento-card__scrim"/>
-                  <div className="pm-bento-card__body">
-                    <span className="pm-k"><b>Live Branched Cinema</b> · {liveViewers.toLocaleString()} in rooms</span>
-                    <span className="pm-h2">{leadRoom ? leadRoom.t.title : "Audience-Voted Story Forks"}</span>
-                    <span className="pm-card__m" style={{ whiteSpace: "normal" }}>
-                      Every viewer votes in real time when the story reaches a narrative crossroads.
-                    </span>
-                  </div>
-                </button>
-
-                <button className="pm-bento-card" onClick={() => pmGo("/rooms")}>
-                  <div className="pm-bento-card__bg"><FrameThumb kind={(pmFilm("ll") || C[1] || C[0])?.thumb} usePhoto/></div>
-                  <div className="pm-bento-card__scrim"/>
-                  <div className="pm-bento-card__body">
-                    <span className="pm-k"><b>Synced Watch Parties</b> · Open lobbies</span>
-                    <span className="pm-h2">Watch Together, Frame-Accurate</span>
-                    <span className="pm-card__m" style={{ whiteSpace: "normal" }}>
-                      Drop into a live screening room with friends or host a private premiere.
-                    </span>
-                  </div>
-                </button>
-
-                {ed && (
-                  <button className="pm-bento-card" onClick={() => pmGo("/festival")}>
-                    <div className="pm-bento-card__bg"><FrameThumb kind={(films("new")[0] || C[2] || C[0])?.thumb} usePhoto/></div>
-                    <div className="pm-bento-card__scrim"/>
-                    <div className="pm-bento-card__body">
-                      <span className="pm-k"><b>Edition {String(ed.number).padStart(2, "0")}</b> · {ed.date.toLocaleDateString("en-US", { month: "short", day: "numeric" })} · 7 PM PT</span>
-                      <span className="pm-h2">Cina Monthly Film Festival</span>
-                      <span className="pm-card__m" style={{ whiteSpace: "normal" }}>
-                        Twelve curated world premieres screened in sequence, followed by director rooms.
-                      </span>
-                    </div>
-                  </button>
-                )}
+            <button className="pm-bento-card" onClick={() => pmGo("/rooms")}>
+              <div className="pm-bento-card__bg"><FrameThumb kind={(pmFilm("ll") || C[1] || C[0])?.thumb} usePhoto/></div>
+              <div className="pm-bento-card__scrim"/>
+              <div className="pm-bento-card__body">
+                <span className="pm-k"><b>Watch Parties</b> · Open lobbies</span>
+                <span className="pm-h2">Watch Together, In Sync</span>
+                <span className="pm-card__m" style={{ whiteSpace: "normal" }}>
+                  Host a private screening room or join a live lobby.
+                </span>
               </div>
-            </PmSection>
+            </button>
 
-            <PmUpcomingPremieres catalog={C} studios={studios} creators={creators}/>
-
-            {studios.length > 0 && (
-              <PmRailSection title="Director-Owned Studios" note="Subscribe directly to independent houses" col="studio" link="All Studios" onLink={() => pmGo("/studios")}>
-                {studios.map(s => <PmStudioCard key={s.id} studio={s}/>)}
-              </PmRailSection>
+            {ed && (
+              <button className="pm-bento-card" onClick={() => pmGo("/festival")}>
+                <div className="pm-bento-card__bg"><FrameThumb kind={(films("new")[0] || C[2] || C[0])?.thumb} usePhoto/></div>
+                <div className="pm-bento-card__scrim"/>
+                <div className="pm-bento-card__body">
+                  <span className="pm-k"><b>Edition {String(ed.number).padStart(2, "0")}</b> · {ed.date.toLocaleDateString("en-US", { month: "short", day: "numeric" })}</span>
+                  <span className="pm-h2">Cina Film Festival</span>
+                  <span className="pm-card__m" style={{ whiteSpace: "normal" }}>
+                    Twelve world premieres screened in sequence with director rooms.
+                  </span>
+                </div>
+              </button>
             )}
-          </>
+          </div>
+        </PmSection>
+
+        <PmUpcomingPremieres catalog={C} studios={studios} creators={creators}/>
+
+        {studios.length > 0 && (
+          <PmRailSection title="Director-Owned Houses" note="Subscribe directly to independent studios" col="studio" link="All Studios" onLink={() => pmGo("/studios")}>
+            {studios.map(s => <PmStudioCard key={s.id} studio={s}/>)}
+          </PmRailSection>
         )}
       </div>
     </div>

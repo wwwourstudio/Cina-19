@@ -54,9 +54,10 @@ function PmGenre({ slug }) {
     <div className="pm" data-screen-label={sec.title}>
       {featured ? (
         <PmHero
+          short
           image={featured.thumb}
           color={featured.color}
-          kicker={<><b>{sec.path} · Tonight's Lead Selection</b> — {all.length} curated works</>}
+          kicker={<><b>{sec.path}</b></>}
           title={featured.title}
           lede={featured.logline || sec.lede}
           note={noteObj}
@@ -94,36 +95,59 @@ function PmGenre({ slug }) {
         </div>
       </nav>
 
-      {genre === "All" && !ql && topTrending.length > 3 && !isBranched && (
-        <PmRailSection n="01" title={`Tonight in ${sec.title}`} note="Ranked by live screening attendance" col="poster">
-          {topTrending.map(f => <PmPoster key={f.id} film={f}/>)}
+      {genre === "All" && !ql && topAcclaimed.length > 2 && !isBranched && (
+        <PmRailSection title={`Essential ${sec.title}`} note="Curator selections" col="still">
+          {topAcclaimed.slice(0, 6).map(f => <PmStill key={f.id} film={f} sub={f.logline}/>)}
         </PmRailSection>
       )}
 
-      {genre === "All" && !ql && topAcclaimed.length > 3 && (
-        <PmRailSection n="02" title="Highest Acclaimed" note="Audience & programmer consensus" col="still">
-          {topAcclaimed.slice(0, 8).map(f => <PmStill key={f.id} film={f} sub={f.logline}/>)}
-        </PmRailSection>
-      )}
-
-      <PmSection n="03" title={`Complete ${sec.title} Index`} note={`${list.length} shown`}>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "0.55rem", alignItems: "center", justifyContent: "space-between", marginBottom: "1.75rem" }}>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.45rem", alignItems: "center" }}>
+      <PmSection title={`${sec.title} Archive`} note={`${list.length} works`}>
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "0.75rem 1.25rem",
+            alignItems: "center",
+            justifyContent: "space-between",
+            marginBottom: "1.65rem",
+            borderBottom: "1px solid var(--c-line)",
+            paddingBottom: "0.2rem",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: "0.15rem", overflowX: "auto", scrollbarWidth: "none", minWidth: 0, flex: "1 1 auto" }}>
             <PmChips options={genres} value={genre} onChange={setGenre}/>
             <span className="pm-sep"/>
             <PmChips options={[{ value: "trending", label: "Most Watched" }, { value: "new", label: "Newest" }, { value: "rating", label: "Top Rated" }]} value={sort} onChange={setSort}/>
           </div>
-          <input
-            type="search"
-            value={query}
-            onChange={e => setQuery(e.target.value)}
-            placeholder="Filter title or director…"
+          <div
             style={{
-              height: "2.15rem", width: "min(100%, 16rem)", padding: "0 0.75rem",
-              background: "var(--c-panel)", border: "1px solid var(--c-line-2)", borderRadius: "var(--r-1)",
-              color: "var(--c-ink)", fontSize: "var(--fs-body)", fontFamily: "var(--f-sans)",
+              display: "flex",
+              alignItems: "center",
+              gap: "0.45rem",
+              width: "min(100%, 16rem)",
+              padding: "0.35rem 0",
+              borderBottom: query ? "1px solid var(--c-amber)" : "1px solid transparent",
+              color: "var(--c-ink-3)",
+              flexShrink: 0,
             }}
-          />
+          >
+            <Icon name="search" size={14}/>
+            <input
+              type="search"
+              value={query}
+              onChange={e => setQuery(e.target.value)}
+              placeholder="Search title or director…"
+              aria-label="Filter archive"
+              style={{
+                all: "unset",
+                flex: 1,
+                minWidth: 0,
+                color: "var(--c-ink)",
+                fontSize: "0.86rem",
+                fontFamily: "var(--f-sans)",
+              }}
+            />
+          </div>
         </div>
         {list.length ? (
           <div className={isBranched ? "pm-branch-grid" : "pm-grid"}>
@@ -218,7 +242,7 @@ function PmStudios() {
       />
 
       <PmSection n="01" title="Studio Directory" note={`${list.length} active houses`}>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", alignItems: "center", marginBottom: "1.5rem" }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "0.25rem", alignItems: "center", marginBottom: "1.65rem", borderBottom: "1px solid var(--c-line)" }}>
           <PmChips options={["All", "Collectives", "Solo"]} value={kind} onChange={setKind}/>
         </div>
         <div className="pm-grid pm-grid--wide">{list.map(s => <PmStudioCard key={s.id} studio={s}/>)}</div>
@@ -294,7 +318,7 @@ function PmCastIndex() {
       />
 
       <PmSection n="01" title="Performers" note={`${list.length} shown`}>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", alignItems: "center", marginBottom: "1.5rem" }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "0.25rem", alignItems: "center", marginBottom: "1.65rem", borderBottom: "1px solid var(--c-line)" }}>
           <PmChips options={ranges} value={r} onChange={setR}/>
         </div>
         <div className="pm-grid">{list.map(p => <PmPerson key={p.id} person={p}/>)}</div>
