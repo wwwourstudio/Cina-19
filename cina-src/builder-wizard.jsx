@@ -177,7 +177,7 @@ function WzBubble({ who, children }) {
           background: "rgba(var(--accent-rgb),.14)", border: "1px solid rgba(var(--accent-rgb),.45)",
           display: "inline-flex", alignItems: "center", justifyContent: "center",
           color: "var(--c-amber)", fontSize: "var(--fs-label)",
-        }}>✦</span>
+        }}>C</span>
       )}
       <div style={{
         padding: "10px 13px", borderRadius: "3px 10px 10px 10px",
@@ -342,7 +342,7 @@ function CinaSiteWizard({ page, creator, onClose, onApply }) {
           </div>
         </div>
       ),
-      cta: "✦ Generate my site", onCta: () => setStep(5), disabled: () => blocks.length === 0 },
+      cta: "Generate site", onCta: () => setStep(5), disabled: () => blocks.length === 0 },
     // 5 — generating / done
     { title: genPct < 1 ? "Building your site…" : "Your site is ready.",
       body: (

@@ -168,7 +168,7 @@ button { border-radius: 0; }
   padding: 0 10px;
   background: var(--c-panel-2);
   border: 1px solid var(--c-line-2);
-  border-radius: 8px;
+  border-radius: 2px;
   color: var(--c-ink-2);
   font-size:var(--fs-label);
   font-weight: 500;
@@ -190,7 +190,7 @@ button { border-radius: 0; }
   background: var(--c-amber-x);
   color: var(--c-on-amber);
   border-color: var(--c-amber);
-  box-shadow: 0 0 0 3px rgba(232,163,61,.18);
+  box-shadow: 0 0 0 2px rgba(var(--accent-rgb),.22);
 }
 .btn-primary:active { background: var(--c-amber-d); }
 
@@ -209,17 +209,15 @@ button { border-radius: 0; }
 
 /* ──────────────────────────────────────────────────────────────────────
    Phase 3 · Locked button scale
-   Three sizes only. Use these for any new control. Existing .btn (26px)
-   stays as the "pro-tool" inline density (data tables, toolbars).
    ────────────────────────────────────────────────────────────────────── */
 :root {
   --btn-sm: 32px;   /* dense rows, chips, inline actions */
   --btn-md: 40px;   /* the default — forms, cards, drawers */
   --btn-lg: 48px;   /* one primary per view */
 }
-.btn-sm { height: var(--btn-sm); padding: 0 14px; font-size:var(--fs-body); gap: 8px; border-radius: 8px; }
-.btn-md { height: var(--btn-md); padding: 0 18px; font-size:var(--fs-body); gap: 8px; border-radius: 8px; }
-.btn-lg { height: var(--btn-lg); padding: 0 22px; font-size:var(--fs-body); gap: 10px; border-radius: 8px; }
+.btn-sm { height: var(--btn-sm); padding: 0 14px; font-size:var(--fs-body); gap: 8px; border-radius: 2px; }
+.btn-md { height: var(--btn-md); padding: 0 18px; font-size:var(--fs-body); gap: 8px; border-radius: 2px; }
+.btn-lg { height: var(--btn-lg); padding: 0 22px; font-size:var(--fs-body); gap: 10px; border-radius: 2px; }
 .btn-sm.btn-icon, .btn-md.btn-icon, .btn-lg.btn-icon { padding: 0; }
 .btn-sm.btn-icon { width: var(--btn-sm); }
 .btn-md.btn-icon { width: var(--btn-md); }
@@ -227,8 +225,6 @@ button { border-radius: 0; }
 
 /* ──────────────────────────────────────────────────────────────────────
    Phase 3 · Locked display type scale
-   Editorial type — italic Fraunces. Use these instead of inline font-size.
-   The numbers are the scale: 22 · 32 · 52 · 80 · 112 (px).
    ────────────────────────────────────────────────────────────────────── */
 .t-d-1 { font-family: var(--f-display); font-style: italic; font-weight: 400; font-size:var(--fs-title);  line-height: 1.20; letter-spacing: -0.010em; }
 .t-d-2 { font-family: var(--f-display); font-style: italic; font-weight: 400; font-size:var(--fs-head);  line-height: 1.05; letter-spacing: -0.020em; }
@@ -236,34 +232,26 @@ button { border-radius: 0; }
 .t-d-4 { font-family: var(--f-display); font-style: italic; font-weight: 400; font-size:var(--fs-display);  line-height: 0.96; letter-spacing: -0.030em; text-wrap: balance; }
 .t-d-5 { font-family: var(--f-display); font-style: italic; font-weight: 400; font-size:var(--fs-display); line-height: 0.92; letter-spacing: -0.035em; text-wrap: balance; }
 
-/* Editorial eyebrow — mono uppercase amber with optional dot.
-   Use .t-eyebrow as the canonical kicker above titles. */
+/* Editorial eyebrow — clean mono uppercase amber */
 .t-eyebrow {
   font-family: var(--f-mono);
   font-size:var(--fs-label);
-  letter-spacing: .26em;
+  letter-spacing: .22em;
   color: var(--c-amber);
   text-transform: uppercase;
-  font-weight: 700;
+  font-weight: 600;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 .t-eyebrow::before {
-  content: "";
-  width: 7px; height: 7px; border-radius: 50%;
-  background: var(--c-amber);
-  box-shadow: 0 0 8px var(--c-amber);
-  display: inline-block;
+  display: none;
 }
 .t-eyebrow.t-eyebrow--bare::before { display: none; }
 .t-eyebrow--dim { color: var(--c-ink-3); }
-.t-eyebrow--dim::before { background: var(--c-ink-3); box-shadow: none; }
 
 /* ──────────────────────────────────────────────────────────────────────
    Phase 4 · Motion cadence tokens
-   One scale for the whole building. Use var(--mo-*) instead of inline
-   transition durations. Easings: in/out for live, ambient for slow.
    ────────────────────────────────────────────────────────────────────── */
 :root {
   --mo-instant: 80ms;        /* taps, focus rings */
@@ -292,14 +280,12 @@ button { border-radius: 0; }
 
 .cina-live-dot {
   display: inline-block;
-  width: 7px; height: 7px; border-radius: 50%;
+  width: 6px; height: 6px; border-radius: 50%;
   background: var(--c-amber);
-  box-shadow: 0 0 8px var(--c-amber);
   animation: cina-pulse-live var(--mo-live) ease-in-out infinite;
 }
 .cina-live-dot--blood {
   background: var(--c-blood-l);
-  box-shadow: 0 0 8px var(--c-blood-l);
 }
 .cina-ambient {
   animation: cina-pulse-ambient var(--mo-ambient) ease-in-out infinite;
@@ -307,14 +293,13 @@ button { border-radius: 0; }
 
 /* ──────────────────────────────────────────────────────────────────────
    Phase 4 · Empty / Error / Skeleton states
-   Pair with <EmptyState/> <ErrorState/> <Skeleton/> in primitives.jsx.
    ────────────────────────────────────────────────────────────────────── */
 .cina-state {
-  padding: 56px 28px;
+  padding: 48px 28px;
   text-align: center;
   background: var(--c-panel);
   border: 1px solid var(--c-line);
-  border-radius: 8px;
+  border-radius: 2px;
   max-width: 520px; margin: 40px auto;
 }
 .cina-state__icon {

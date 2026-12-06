@@ -84,7 +84,7 @@ function SlateSignalChips({ film, compact }) {
 
   if (sig.trophy) chips.push(
     <span key="tr" style={{ ...base, background: "rgba(var(--accent-rgb),.12)", border: "1px solid rgba(var(--accent-rgb),.4)", color: "var(--c-amber)" }}>
-      ✦ {sig.trophy.award === "GRAND JURY" ? "Grand jury" : sig.trophy.award === "AUDIENCE PICK" ? "Audience" : "Craft"}
+      {sig.trophy.award === "GRAND JURY" ? "Grand jury" : sig.trophy.award === "AUDIENCE PICK" ? "Audience" : "Craft"}
     </span>
   );
 

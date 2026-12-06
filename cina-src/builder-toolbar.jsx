@@ -229,8 +229,7 @@ function BuilderToolbar({
           title="Chat with Cina AI Architect to design or rebuild your site"
           style={{ borderColor: "rgba(var(--accent-rgb),.45)", color: "var(--c-amber)", background: "rgba(var(--accent-rgb),.08)" }}
         >
-          <span>✦</span>
-          <span className="t-mono btb-x2" style={{ fontSize: 10.5, letterSpacing: ".08em", fontWeight: 700 }}>AI BUILD</span>
+          <span className="t-mono btb-x2" style={{ fontSize: 10.5, letterSpacing: ".08em", fontWeight: 700 }}>COMPANION</span>
         </button>
       )}
 

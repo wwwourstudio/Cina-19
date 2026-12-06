@@ -85,14 +85,12 @@ function TopNav() {
   const inWallet = part0 === "wallet";
 
   const navTabs = [
-    { id: "home",      label: "Home",          to: "/" },
-    { id: "films",     label: "Films",         to: "/genre/film" },
-    { id: "series",    label: "Series",        to: "/genre/series" },
-    { id: "branched",  label: "Branched",      to: "/branches" },
-    { id: "parties",   label: "Watch Parties", to: "/rooms" },
-    { id: "festival",  label: "Festivals",     to: "/festival" },
-    { id: "analytics", label: "Analytics",     to: "/analytics" },
-    { id: "mylist",    label: "My List",       to: "/watchlist" },
+    { id: "home",      label: "Home",     to: "/" },
+    { id: "films",     label: "Films",    to: "/genre/film" },
+    { id: "series",    label: "Series",   to: "/genre/series" },
+    { id: "branched",  label: "Branched", to: "/branches" },
+    { id: "festival",  label: "Festival", to: "/festival" },
+    { id: "mylist",    label: "My List",  to: "/watchlist" },
   ];
   const isActive = (to) => {
     if (to === "/") return onSplash;
@@ -100,9 +98,7 @@ function TopNav() {
     if (to === "/genre/series" && route.parts[0] === "series") return true;
     if (to.startsWith("/genre/")) return route.parts[0] === "genre" && route.parts[1] === to.split("/")[2];
     if (to === "/branches") return route.parts[0] === "branches";
-    if (to === "/rooms") return route.parts[0] === "rooms" || route.parts[0] === "party" || route.parts[0] === "premiere";
     if (to === "/festival") return route.parts[0] === "festival";
-    if (to === "/analytics") return route.parts[0] === "analytics";
     if (to === "/watchlist") return ["watchlist", "library", "history", "taste"].includes(route.parts[0]);
     return false;
   };
@@ -111,6 +107,7 @@ function TopNav() {
     <>
       <UnifiedTopNav
         surface="watch"
+        collapseAt={1060}
         onWordmark={() => { navigate("/"); setMenuOpen(false); }}
         wallet={null}
         bell={null}
@@ -120,59 +117,40 @@ function TopNav() {
             {!isMobile && (
               <>
                 <button
-                  onClick={() => window.openCinemaSearch ? window.openCinemaSearch() : navigate("/search")}
-                  title="Search real-time cinema news, reviews & film data"
-                  aria-label="Live Cinema News and Reviews Search"
-                  style={{
-                    display: "inline-flex", alignItems: "center", gap: "0.4rem",
-                    height: "2.15rem", padding: "0 0.7rem",
-                    background: "rgba(255,255,255,.04)", border: "1px solid var(--c-line-2)",
-                    color: "var(--c-ink-3)", cursor: "pointer", borderRadius: 0,
-                    fontFamily: "var(--f-sans)", fontSize: "var(--fs-label)", whiteSpace: "nowrap",
-                    transition: "border-color .14s ease, color .14s ease, background .14s ease",
-                  }}
-                  onMouseEnter={e => { e.currentTarget.style.borderColor = "var(--c-amber)"; e.currentTarget.style.color = "var(--c-ink)"; e.currentTarget.style.background = "rgba(var(--accent-rgb),.1)"; }}
-                  onMouseLeave={e => { e.currentTarget.style.borderColor = "var(--c-line-2)"; e.currentTarget.style.color = "var(--c-ink-3)"; e.currentTarget.style.background = "rgba(255,255,255,.04)"; }}
-                >
-                  <Icon name="globe" size={13}/>
-                  <span>Cinema Pulse</span>
-                </button>
-                <button
                   onClick={() => window.openWatchCmdK ? window.openWatchCmdK() : (window.toggleCinaAtlas && window.toggleCinaAtlas(true))}
                   title="Search films, directors, cast (⌘K)"
-                  aria-label="Search cinema catalog"
+                  aria-label="Search catalog"
                   style={{
                     display: "inline-flex", alignItems: "center", gap: "0.45rem",
-                    height: "2.15rem", padding: "0 0.7rem",
-                    background: "rgba(255,255,255,.04)", border: "1px solid var(--c-line-2)",
-                    color: "var(--c-ink-3)", cursor: "pointer", borderRadius: 0,
-                    fontFamily: "var(--f-sans)", fontSize: "var(--fs-label)",
-                    transition: "border-color .14s ease, color .14s ease, background .14s ease",
+                    height: "2.1rem", padding: "0 0.75rem",
+                    background: "transparent", border: "1px solid var(--c-line-2)",
+                    color: "var(--c-ink-3)", cursor: "pointer", borderRadius: 2,
+                    fontFamily: "var(--f-sans)", fontSize: "var(--fs-label)", whiteSpace: "nowrap",
+                    transition: "border-color .14s ease, color .14s ease",
                   }}
-                  onMouseEnter={e => { e.currentTarget.style.borderColor = "var(--c-line-3)"; e.currentTarget.style.color = "var(--c-ink)"; e.currentTarget.style.background = "rgba(255,255,255,.07)"; }}
-                  onMouseLeave={e => { e.currentTarget.style.borderColor = "var(--c-line-2)"; e.currentTarget.style.color = "var(--c-ink-3)"; e.currentTarget.style.background = "rgba(255,255,255,.04)"; }}
+                  onMouseEnter={e => { e.currentTarget.style.borderColor = "var(--c-amber)"; e.currentTarget.style.color = "var(--c-ink)"; }}
+                  onMouseLeave={e => { e.currentTarget.style.borderColor = "var(--c-line-2)"; e.currentTarget.style.color = "var(--c-ink-3)"; }}
                 >
                   <Icon name="search" size={14}/>
                   <span>Search</span>
                 </button>
                 <button
                   onClick={() => window.toggleCinaAtlas && window.toggleCinaAtlas(true)}
-                  title="Open Cina Workspace Atlas (⌘K)"
-                  aria-label="Open Cina Workspace Atlas"
+                  title="Open Archive Index (⌘K)"
+                  aria-label="Open Archive Index"
                   style={{
                     display: "inline-flex", alignItems: "center", gap: "0.4rem",
-                    height: "2.15rem", padding: "0 0.7rem",
-                    background: "rgba(255,255,255,.04)", border: "1px solid var(--c-line-2)",
-                    color: "var(--c-ink-3)", cursor: "pointer", borderRadius: 0,
-                    fontFamily: "var(--f-sans)", fontSize: "var(--fs-label)",
-                    transition: "border-color .14s ease, color .14s ease, background .14s ease",
+                    height: "2.1rem", padding: "0 0.7rem",
+                    background: "transparent", border: "1px solid var(--c-line-2)",
+                    color: "var(--c-ink-3)", cursor: "pointer", borderRadius: 2,
+                    fontFamily: "var(--f-mono)", fontSize: "0.66rem", letterSpacing: ".08em", whiteSpace: "nowrap",
+                    transition: "border-color .14s ease, color .14s ease",
                   }}
-                  onMouseEnter={e => { e.currentTarget.style.borderColor = "var(--c-amber)"; e.currentTarget.style.color = "var(--c-ink)"; e.currentTarget.style.background = "rgba(var(--accent-rgb),.1)"; }}
-                  onMouseLeave={e => { e.currentTarget.style.borderColor = "var(--c-line-2)"; e.currentTarget.style.color = "var(--c-ink-3)"; e.currentTarget.style.background = "rgba(255,255,255,.04)"; }}
+                  onMouseEnter={e => { e.currentTarget.style.borderColor = "var(--c-amber)"; e.currentTarget.style.color = "var(--c-ink)"; }}
+                  onMouseLeave={e => { e.currentTarget.style.borderColor = "var(--c-line-2)"; e.currentTarget.style.color = "var(--c-ink-3)"; }}
                 >
-                  <span style={{ fontFamily: "var(--f-display)", fontStyle: "italic", color: "var(--c-amber)" }}>Cina</span>
-                  <span>Workspace</span>
-                  <span className="t-mono" style={{ fontSize: "0.64rem", color: "var(--c-ink-4)", letterSpacing: ".06em" }}>⌘K</span>
+                  <span>Index</span>
+                  <span style={{ color: "var(--c-ink-4)" }}>⌘K</span>
                 </button>
               </>
             )}
@@ -683,6 +661,11 @@ window.Icon = function(p) {
   );
   if (p.name === "heart") return (
     <svg width={p.size||14} height={p.size||14} viewBox="0 0 24 24" fill="currentColor" stroke="none" className={p.className}>
+      <path d="M12 21s-7-4.5-9-9c-1.5-3.4 1-7 4.5-7 1.7 0 3 .9 4.5 2.5C13.5 5.9 14.8 5 16.5 5c3.5 0 6 3.6 4.5 7-2 4.5-9 9-9 9z"/>
+    </svg>
+  );
+  if (p.name === "heart-o") return (
+    <svg width={p.size||14} height={p.size||14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className={p.className}>
       <path d="M12 21s-7-4.5-9-9c-1.5-3.4 1-7 4.5-7 1.7 0 3 .9 4.5 2.5C13.5 5.9 14.8 5 16.5 5c3.5 0 6 3.6 4.5 7-2 4.5-9 9-9 9z"/>
     </svg>
   );

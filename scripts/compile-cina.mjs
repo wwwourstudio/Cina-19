@@ -275,7 +275,15 @@ function wrapAndCompileFile(filename) {
     )
     .join('\n');
 
-  return `// ── MODULE: ${filename} ──\n;(function() {\n${compiled.code}\n${exportLines}\n})();\n`;
+  const wrapped = `;(function() {\n${compiled.code}\n${exportLines}\n})();\n`;
+  const minified = esbuild.transformSync(wrapped, {
+    loader: 'js',
+    minify: true,
+    target: 'es2020',
+    sourcefile: filename,
+  });
+
+  return `// ${filename}\n${minified.code}`;
 }
 
 fs.mkdirSync(OUT_DIR, { recursive: true });

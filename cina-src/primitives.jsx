@@ -92,6 +92,8 @@ function Icon({ name, size = 14, className }) {
     case "info":return <svg {...props}><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>;
     case "star":return <svg {...props}><polygon points="12 2.5 14.95 8.48 21.55 9.44 16.77 14.1 17.9 20.67 12 17.56 6.1 20.67 7.23 14.1 2.45 9.44 9.05 8.48 12 2.5" fill="currentColor" stroke="currentColor" strokeWidth="1.2" /></svg>;
     case "star-o":return <svg {...props}><polygon points="12 2.5 14.95 8.48 21.55 9.44 16.77 14.1 17.9 20.67 12 17.56 6.1 20.67 7.23 14.1 2.45 9.44 9.05 8.48 12 2.5" /></svg>;
+    case "heart-o":return <svg {...props}><path d="M12 20.2s-7-4.5-9.2-8.8A4.9 4.9 0 0 1 12 6.2a4.9 4.9 0 0 1 9.2 5.2c-2.2 4.3-9.2 8.8-9.2 8.8z" /></svg>;
+    case "award":return <svg {...props}><circle cx="12" cy="9" r="5.5" /><path d="M8.5 13.8L7 21l5-2.6L17 21l-1.5-7.2" /></svg>;
     default:return <svg {...props}><circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none" /></svg>;
   }
 }
@@ -386,21 +388,21 @@ function StatusPill({ status }) {
     draft: { color: tkc("ink-3"), label: "Draft" },
     queued: { color: "var(--c-ink-4)", label: "Queued" },
     rendering: { color: "var(--c-amber)", label: "Rendering" },
-    rendered: { color: "var(--c-amber)", label: "Rendered ✦" },
+    rendered: { color: "var(--c-amber)", label: "Rendered" },
     active: { color: tkc("good"), label: "Active" },
     idle: { color: tkc("ink-3"), label: "Idle" }
   };
   const s = map[status] || map.draft;
   return (
     <span style={{
-      display: "inline-flex", alignItems: "center", gap: 5,
+      display: "inline-flex", alignItems: "center", gap: 6,
       fontSize: "var(--fs-label)", fontFamily: "var(--f-mono)",
       textTransform: "uppercase", letterSpacing: ".08em",
       color: s.color, fontWeight: 500
     }}>
       <span style={{
         width: 5, height: 5, borderRadius: "50%",
-        background: s.color, boxShadow: `0 0 6px ${s.color}`
+        background: s.color
       }} />
       {s.label}
     </span>);
@@ -515,11 +517,11 @@ function FilmTile({
         position: "relative",
         aspectRatio: ratio,
         background: color || "var(--c-panel-2)",
-        border: selected ? "1px solid var(--c-amber)" : hover && onClick ? "1px solid var(--c-line-3)" : "1px solid var(--c-line-2)",
-        borderRadius: "var(--r-2)",
+        border: selected ? "1px solid var(--c-amber)" : hover && onClick ? "1px solid rgba(var(--accent-rgb),.45)" : "1px solid var(--c-line)",
+        borderRadius: "2px",
         overflow: "hidden",
-        boxShadow: hover ? "0 18px 38px rgba(0,0,0,.6)" : "0 2px 6px rgba(0,0,0,.35)",
-        transition: "box-shadow .22s ease, border-color .15s ease"
+        boxShadow: hover ? "0 18px 36px rgba(0,0,0,.55)" : "0 2px 6px rgba(0,0,0,.35)",
+        transition: "box-shadow .22s ease, border-color .16s ease"
       }}>
         <div style={{
           position: "absolute", inset: 0,
@@ -537,8 +539,8 @@ function FilmTile({
           <style>{`@keyframes cinaTilePlay{0%{transform:scale(1.07) translate(0,0)}100%{transform:scale(1.16) translate(-2.5%,-1.5%)}}@keyframes cinaTileBar{from{transform:scaleY(0)}to{transform:scaleY(1)}}@keyframes cinaTileTC{from{width:0%}to{width:100%}}`}</style>
           <span aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: 0, height: "9%", background: "rgba(4,3,3,.92)", transformOrigin: "top", animation: "cinaTileBar .45s ease both", zIndex: 2 }}></span>
           <span aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "9%", background: "rgba(4,3,3,.92)", transformOrigin: "bottom", animation: "cinaTileBar .45s ease both", zIndex: 2 }}></span>
-          <span className="t-mono" style={{ position: "absolute", top: 8, left: 8, zIndex: 3, display: "inline-flex", alignItems: "center", gap: 5, padding: "3px 8px", borderRadius: "var(--r-1)", background: "rgba(0,0,0,.72)", border: "1px solid rgba(255,255,255,.16)", fontSize: "var(--fs-label)", letterSpacing: ".16em", color: tkc("white") }}>
-            <span style={{ width: 5, height: 5, borderRadius: "50%", background: "var(--c-amber)", boxShadow: "0 0 6px var(--c-amber)", animation: "pulse-dot 1.4s ease-in-out infinite" }}></span>PREVIEW · MUTED
+          <span className="t-mono" style={{ position: "absolute", top: 8, left: 8, zIndex: 3, display: "inline-flex", alignItems: "center", gap: 5, padding: "3px 8px", borderRadius: "2px", background: "rgba(10,10,12,.82)", border: "1px solid rgba(255,255,255,.16)", fontSize: "var(--fs-label)", letterSpacing: ".14em", color: tkc("white") }}>
+            PREVIEW · MUTED
           </span>
           <span aria-hidden="true" style={{ position: "absolute", left: 0, bottom: 0, height: 2, background: "var(--c-amber)", zIndex: 3, animation: "cinaTileTC 9s linear both" }}></span>
         </>}
@@ -831,8 +833,8 @@ function FromTheProgrammer({ film, variant = "block", style }) {
       padding: "22px 26px",
       background: "var(--c-panel)",
       border: "1px solid var(--c-line)",
-      borderLeft: "2px solid var(--c-amber)",
-      borderRadius: "var(--r-2)",
+      borderTop: "2px solid rgba(var(--accent-rgb),.55)",
+      borderRadius: "2px",
       ...style
     }}>
       <div style={{
@@ -893,7 +895,8 @@ function SurfaceSegment({ surface }) {
   [
   { id: "watch", label: "Watch", href: "index.html" },
   { id: "studio", label: "Studio", href: "Cina.html" },
-  { id: "producers", label: "Producers", href: "Producers.html" }];
+  { id: "producers", label: "Producers", href: "Producers.html" },
+  { id: "about", label: "About", href: "About.html" }];
 
   return (
     <div style={{ display: "flex", alignItems: "stretch", height: "100%" }}>
@@ -960,15 +963,15 @@ function NavWalletPill({ value, label, dot = tkc("amber"), onClick, href, active
         height: 34, padding: "0 12px",
         background: active ? "rgba(var(--accent-rgb),.08)" : "var(--c-panel-2)",
         border: `1px solid ${active ? "rgba(var(--accent-rgb),.35)" : h ? "var(--c-line-3)" : "var(--c-line-2)"}`,
-        borderRadius: "var(--r-3)",
+        borderRadius: "2px",
         cursor: "pointer", textDecoration: "none",
         transition: "border-color .14s ease, background .14s ease",
         appearance: "none", flexShrink: 0
       }}>
       
       <span style={{
-        width: 6, height: 6, borderRadius: "50%",
-        background: dot, boxShadow: `0 0 6px ${dot}`,
+        width: 5, height: 5, borderRadius: "50%",
+        background: dot,
         flexShrink: 0
       }} />
       <span style={{
@@ -1088,8 +1091,8 @@ function UTNMobileDrawer({ items, actions, onClose }) {
         <div style={{ borderTop: "1px solid var(--c-line)", marginTop: 10, padding: "16px 28px 8px" }}>
           <div style={{ fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "var(--c-ink-4)", textTransform: "uppercase", marginBottom: 10 }}>Switch surface</div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            {[{ label: "Watch", href: "index.html" }, { label: "Studio", href: "Cina.html" }, { label: "Producers", href: "Producers.html" }].map(s => (
-              <a key={s.label} href={s.href} style={{ padding: "8px 14px", background: "var(--c-panel-2)", border: "1px solid var(--c-line-2)", borderRadius: "var(--r-2)", fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "var(--c-ink-3)", textDecoration: "none", textTransform: "uppercase" }}>{s.label}</a>
+            {[{ label: "Watch", href: "index.html" }, { label: "Studio", href: "Cina.html" }, { label: "Producers", href: "Producers.html" }, { label: "About", href: "About.html" }].map(s => (
+              <a key={s.label} href={s.href} style={{ padding: "8px 14px", background: "var(--c-panel-2)", border: "1px solid var(--c-line-2)", borderRadius: "2px", fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", letterSpacing: ".14em", color: "var(--c-ink-3)", textDecoration: "none", textTransform: "uppercase", whiteSpace: "nowrap" }}>{s.label}</a>
             ))}
           </div>
         </div>
@@ -1215,7 +1218,7 @@ function UnifiedTopNav({ collapseAt = 768,
           {utnNarrow && (mobileNav || mobileActions) &&
           <button aria-label="Open menu" onClick={() => setUtnDrawer(true)} style={{
             width: 38, height: 38, display: "flex", alignItems: "center", justifyContent: "center",
-            background: "var(--c-panel-2)", border: "1px solid var(--c-line-2)", borderRadius: "var(--r-2)",
+            background: "var(--c-panel-2)", border: "1px solid var(--c-line-2)", borderRadius: "2px",
             color: "var(--c-ink-2)", cursor: "pointer", flexShrink: 0,
           }}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>

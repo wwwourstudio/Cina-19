@@ -188,7 +188,7 @@ function CastIndexPageV4() {
         <div style={{ display: "flex", gap: 12, marginTop: 26, flexWrap: "wrap" }}>
           <button onClick={() => v4Go_watchCastV4("Cina.html", { intent: "birth" }, { title: "OPENING STUDIO", text: "Birth flow · the vault", kind: "good" })}
             className="btn btn-primary" style={{ height: 52, padding: "0 28px", fontSize: "var(--fs-body)" }}>
-            ✦ Birth a performer
+            Birth a performer
           </button>
           <button onClick={() => navigate(spotlight ? `/journey/${spotlight.id}` : "/cast")} className="btn" style={{ height: 52, padding: "0 24px", fontSize: "var(--fs-body)" }}>
             Career journeys →
@@ -272,7 +272,7 @@ function CastIndexPageV4() {
               </div>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 <button onClick={() => navigate(`/cast/${spotlight.id}`)} className="btn btn-primary" style={{ height: 40, padding: "0 18px", fontSize: "var(--fs-body)" }}>Open profile →</button>
-                <button onClick={() => navigate(`/cast/${spotlight.id}/studio`)} className="btn" style={{ height: 40, padding: "0 16px", fontSize: "var(--fs-body)" }}>✦ AI Studio</button>
+                <button onClick={() => navigate(`/cast/${spotlight.id}/studio`)} className="btn" style={{ height: 40, padding: "0 16px", fontSize: "var(--fs-body)" }}>Performer Studio</button>
                 <button onClick={() => navigate(`/journey/${spotlight.id}`)} className="btn" style={{ height: 40, padding: "0 16px", fontSize: "var(--fs-body)" }}>Career journey</button>
               </div>
             </div>

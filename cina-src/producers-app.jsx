@@ -244,13 +244,7 @@ function MarketSkeleton() {
 function ProducerMarket({ projects, query, onOpen }) {
   const [sort, setSort] = prUseState("trending");
   const [kindFilter, setKindFilter] = prUseState("all"); // all | series | film
-  const [booting, setBooting] = prUseState(!_marketBooted);
-
-  prUseEffect(() => {
-    if (_marketBooted) return;
-    const t = setTimeout(() => { _marketBooted = true; setBooting(false); }, 640);
-    return () => clearTimeout(t);
-  }, []);
+  const booting = false;
 
   const filtered = prUseMemo(() => {
     let list = projects;
@@ -343,8 +337,8 @@ function ProducerMarket({ projects, query, onOpen }) {
       <TopMovers projects={projects} onOpen={onOpen}/>
 
       {/* Filter row */}
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", margin: "28px 0 14px", gap: 16, flexWrap: "wrap" }}>
-        <div style={{ display: "flex", gap: 4 }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", margin: "28px 0 16px", gap: 16, flexWrap: "wrap", borderBottom: "1px solid var(--c-line)" }}>
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
           {[
             { id: "all", label: "All projects" },
             { id: "series", label: "Series" },
@@ -354,11 +348,13 @@ function ProducerMarket({ projects, query, onOpen }) {
             const active = kindFilter === k.id;
             return (
               <button key={k.id} onClick={() => setKindFilter(k.id)} style={{
-                appearance: "none", padding: "6px 12px", borderRadius: 999,
-                background: active ? "var(--c-amber)" : "transparent",
-                color: active ? tkc("on-amber") : "var(--c-ink-2)",
-                border: `1px solid ${active ? "var(--c-amber)" : "var(--c-line)"}`,
+                appearance: "none", padding: "9px 12px", borderRadius: 0,
+                background: "transparent",
+                color: active ? "var(--c-ink)" : "var(--c-ink-3)",
+                border: "none",
+                borderBottom: `2px solid ${active ? "var(--c-amber)" : "transparent"}`,
                 fontSize: "var(--fs-body)", fontWeight: active ? 600 : 500, cursor: "pointer", fontFamily: "var(--f-sans)",
+                marginBottom: -1, transition: "color .14s ease, border-color .14s ease",
               }}>{k.label}</button>
             );
           })}
@@ -402,11 +398,11 @@ function FeaturedHero({ project, onOpen }) {
   return (
     <div style={{
       marginTop: 22, display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1.2fr 1fr", gap: 0,
-      background: "var(--c-panel)", border: "1px solid var(--c-line)", borderRadius: "var(--r-3)", overflow: "hidden",
+      background: "var(--c-panel)", border: "1px solid var(--c-line)", borderRadius: "2px", overflow: "hidden",
     }}>
       <div style={{ position: "relative", aspectRatio: "16/9", background: project.color, overflow: "hidden" }}>
         <FrameThumb kind={project.thumb} usePhoto/>
-        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(0deg, rgba(0,0,0,.85) 0%, rgba(0,0,0,0) 50%)" }}/>
+        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(0deg, rgba(10,10,10,.88) 0%, rgba(10,10,10,0) 50%)" }}/>
         <div style={{ position: "absolute", left: 18, bottom: 16, color: tkc("white") }}>
           <div className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "var(--c-amber)", marginBottom: 6 }}>FEATURED · {project.branched ? "BRANCHED" : project.kind === "series" ? "SERIES" : "FILM"}</div>
           <h2 style={{ fontFamily: "var(--f-display)", fontSize: "var(--fs-head)", fontStyle: "italic", margin: 0, fontWeight: 400, letterSpacing: "-0.01em", color: tkc("white") }}>{project.film?.title || project.title}</h2>
@@ -425,7 +421,7 @@ function FeaturedHero({ project, onOpen }) {
 
         {/* Progress bar */}
         <div>
-          <div style={{ height: 5, borderRadius: 999, background: "var(--c-line)", overflow: "hidden" }}>
+          <div style={{ height: 2, borderRadius: 0, background: "var(--c-line)", overflow: "hidden" }}>
             <div style={{ width: `${pctRaised*100}%`, height: "100%", background: "var(--c-amber)" }}/>
           </div>
           <div style={{ display: "flex", justifyContent: "space-between", marginTop: 6, fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", color: "var(--c-ink-3)", letterSpacing: ".16em" }}>
@@ -437,12 +433,12 @@ function FeaturedHero({ project, onOpen }) {
         <div style={{ display: "flex", gap: 8 }}>
           <button onClick={() => onOpen(project.id)} style={{
             appearance: "none", padding: "10px 16px", background:  "var(--c-amber)",
-            border: 0, borderRadius: "var(--r-2)", color: "var(--c-on-amber)", fontWeight: 700, fontSize: "var(--fs-body)", cursor: "pointer", letterSpacing: ".02em",
-          }}>Buy producer NFT →</button>
+            border: 0, borderRadius: "2px", color: "var(--c-on-amber)", fontWeight: 700, fontSize: "var(--fs-body)", cursor: "pointer", letterSpacing: ".02em",
+          }}>Back this film</button>
           <button onClick={() => onOpen(project.id)} style={{
             appearance: "none", padding: "10px 14px", background: "transparent",
-            border: "1px solid var(--c-line)", borderRadius: "var(--r-2)", color: "var(--c-ink)", fontSize: "var(--fs-body)", cursor: "pointer",
-          }}>View project</button>
+            border: "1px solid var(--c-line)", borderRadius: "2px", color: "var(--c-ink)", fontSize: "var(--fs-body)", cursor: "pointer",
+          }}>View dossier</button>
         </div>
       </div>
     </div>
@@ -462,7 +458,7 @@ function MarketCard({ project, onOpen }) {
   const meta = project.branch || null;
   const topLeft = [
     <TileBadge key="k">{project.branched ? "BRANCHED" : project.kind === "series" ? "SERIES" : "FILM"}</TileBadge>,
-    meta && <TileBadge key="live" kind="amber">● {meta.liveNow.toLocaleString()} IN ROOM</TileBadge>,
+    meta && <TileBadge key="live" kind="amber">{meta.liveNow.toLocaleString()} IN ROOM</TileBadge>,
     !meta && project.daysLeft <= 7 && <TileBadge key="d" kind="amber">{project.daysLeft}D LEFT</TileBadge>,
   ];
 
@@ -476,18 +472,15 @@ function MarketCard({ project, onOpen }) {
       topRight={window.HeartButton ? <HeartButton projectId={project.id} size={15}/> : null}
       onClick={() => onOpen(project.id)}
       footer={
-        <div style={{ padding: "12px 2px 2px", display: "flex", flexDirection: "column", gap: 13 }}>
-          {meta && window.BranchedStatStrip ? <window.BranchedStatStrip meta={meta}/> : null}
+        <div style={{ padding: "10px 2px 2px", display: "flex", flexDirection: "column", gap: 10 }}>
           <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between" }}>
             <div>
-              <div style={{ fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", color: "var(--c-ink-3)", letterSpacing: ".16em" }}>FROM</div>
+              <div style={{ fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", color: "var(--c-ink-3)", letterSpacing: ".14em" }}>FROM</div>
               <div style={{ fontFamily: "var(--f-display)", fontSize: "var(--fs-title)", fontWeight: 500, color: "var(--c-amber)", lineHeight: 1, marginTop: 4 }}>${cheapest.priceUSD}</div>
-              <div style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-3)", marginTop: 3 }}>{cheapest.name} tier</div>
             </div>
             <div style={{ textAlign: "right" }}>
-              <div style={{ fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", color: "var(--c-ink-3)", letterSpacing: ".16em" }}>REV SHARE</div>
+              <div style={{ fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", color: "var(--c-ink-3)", letterSpacing: ".14em" }}>REV SHARE</div>
               <div style={{ fontFamily: "var(--f-display)", fontSize: "var(--fs-lead)", fontWeight: 500, color: "var(--c-ink)", lineHeight: 1, marginTop: 4 }}>{project.revShare}%</div>
-              <div style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-3)", marginTop: 3 }}>{meta ? `+ ${meta.cutRevShare}% cut rentals` : "through Y5"}</div>
             </div>
           </div>
 
@@ -497,15 +490,15 @@ function MarketCard({ project, onOpen }) {
                 {(pctRaised*100).toFixed(0)}% funded
               </span>
               <span style={{ fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", color: "var(--c-ink-3)", letterSpacing: ".08em" }}>
-                {fmtUSDK(project.raised)} <span style={{ color: "var(--c-ink-4)" }}>/ {fmtUSDK(project.goal)}</span>
+                {fmtUSDK(project.raised)} / {fmtUSDK(project.goal)}
               </span>
             </div>
-            <div style={{ height: 4, borderRadius: 999, background: "var(--c-line)", overflow: "hidden" }}>
+            <div style={{ height: 2, borderRadius: 0, background: "var(--c-line)", overflow: "hidden" }}>
               <div style={{ width: `${pctRaised*100}%`, height: "100%", background: "var(--c-amber)" }}/>
             </div>
-            <div style={{ display: "flex", justifyContent: "space-between", marginTop: 7, fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", color: "var(--c-ink-3)", letterSpacing: ".08em" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", marginTop: 6, fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", color: "var(--c-ink-4)", letterSpacing: ".08em" }}>
               <span>{totalSold.toLocaleString()} backers</span>
-              <span>{Math.max(0, totalSupply - totalSold).toLocaleString()} passes left</span>
+              <span>{Math.max(0, totalSupply - totalSold).toLocaleString()} left</span>
             </div>
           </div>
         </div>

@@ -151,10 +151,9 @@ function SiteFooter() {
         display: "flex", gap: "12px 24px", alignItems: "center", flexWrap: "wrap"
       }}>
         <span style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-4)" }}>© {yr} Cina, Inc. · All films © their respective creators.</span>
-        <a href="https://status.cina" target="_blank" rel="noreferrer" className="foot-lnk"
-          style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: "var(--fs-label)", color: "var(--c-ink-3)", textDecoration: "none" }}>
-          <span style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--c-good)", boxShadow: "0 0 0 3px rgba(106,163,122,.16)" }} />
-          All systems operational
+        <a href="About.html" className="foot-lnk"
+          style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-3)", textDecoration: "none" }}>
+          Architecture Manifesto
         </a>
         <span style={{ flex: 1, minWidth: 16 }} />
         <div style={{ display: "flex", gap: "10px 18px", fontSize: "var(--fs-label)", flexWrap: "wrap" }}>
@@ -201,17 +200,17 @@ const ABOUT_PAGES = {
     title: "Filmmaker handbook", kicker: "MAKE",
     body: "Everything you need to ship your first film on Cina, from idea to release night.",
     sections: [
-    { h: "Idea → Bible", p: "Open Studio, pitch your film in one paragraph. The Crew (writer, director, visual designer, editor, audio designer) drafts a film bible: tone, palette, pacing rules, world rules. You revise from there." },
-    { h: "Script → Board", p: "Write in industry-standard format inside the Script panel. Every scene auto-links to a storyboard. The board generates concept frames you can promote to actual shots." },
-    { h: "Cast → Render", p: "Birth original performers in the Vault, or cast from the public catalog. Send shots to the Generate panel — Veo 3, Kling, Gen-3, Sora, or Pika, depending on what fits the shot best." },
-    { h: "Cut → Release", p: "The Editor is a real multi-track NLE. Lock picture, master audio, color, and ship a release window. Your film lives on Watch the moment you publish." }]
+    { h: "Idea to Bible", p: "Open Studio, pitch your film in one paragraph. The Crew drafts a film bible: tone, palette, pacing rules, and world rules. You revise from there." },
+    { h: "Script to Board", p: "Write in industry-standard format inside the Script panel. Every scene links to a storyboard generating concept frames you can promote to rendered shots." },
+    { h: "Cast & Render", p: "Birth original performers in the Vault, or cast from the public catalog, then send shots directly to render." },
+    { h: "Cut & Release", p: "The Editor is a multi-track NLE. Lock picture, master audio, color, and ship a release window. Your film lives on Watch the moment you publish." }]
 
   },
   pricing: {
     title: "Pricing & credits", kicker: "MAKE",
     body: "Every Studio account gets 1,000 render credits per month, free. Beyond that, credits are billed at the cost of compute with no markup.",
     sections: [
-    { h: "Free", p: "1,000 monthly credits. ~30 seconds of Veo 3, ~3 minutes of Kling, unlimited Pika. All editor and script tools." },
+    { h: "Free", p: "1,000 monthly credits, all editor and script tools." },
     { h: "Studio", p: "$49/mo. 10,000 monthly credits, priority queue, custom domain on your Watch channel, sponsor integrations." },
     { h: "House", p: "$199/mo. 50,000 monthly credits, multi-seat, found-a-studio tools, audited contracts, white-glove onboarding." }]
 
@@ -224,7 +223,7 @@ const ABOUT_PAGES = {
     { h: "Quality bar", p: "We don't gate on production budget. We do gate on craft — story, sound, image. Most submissions get notes back, not rejections." }]
 
   },
-  press: { title: "Press", kicker: "COMPANY", body: "For press inquiries: press@cina.studio. We do not respond to outreach about generic AI think pieces.", sections: [{ h: "Brand assets", p: "Logo lockups, screenshots, and approved film stills available on request." }, { h: "Founder bios", p: "Available on request." }] },
+  press: { title: "Press", kicker: "COMPANY", body: "For press inquiries: press@cina.studio.", sections: [{ h: "Brand assets", p: "Logo lockups, archival stills, and typography specimens available on request." }, { h: "Manifesto & Architecture", p: "Read the complete technical architecture and revenue split overview in the Cina Manifesto.", to: "About.html", cta: "Read Manifesto" }] },
   careers: {
     title: "Careers", kicker: "COMPANY",
     body: "We're hiring filmmakers, engineers, and operators. Remote-first, with hubs in LA and Tokyo.",
@@ -233,12 +232,22 @@ const ABOUT_PAGES = {
     { h: "How we work", p: "Async by default, four-day work weeks, equity for everyone, no Slack after 6pm. Apply at jobs@cina.studio." }]
 
   },
-  blog: { title: "The Cina blog", kicker: "COMPANY", body: "Notes from the studio: filmmaker spotlights, model release notes, distribution data, and the occasional manifesto.", sections: [{ h: "Recent posts", p: "→ How Hara Lin shot a six-episode space drama for $4,200 in render credits  ·  → The economics of releasing a series weekly versus all-at-once  ·  → Why we built our own NLE instead of integrating Resolve  ·  → A field guide to Cina's six channel themes" }] },
-  contact: { title: "Contact", kicker: "COMPANY", body: "support@cina.studio for everything that isn't press, careers, or partnerships.", sections: [{ h: "Other inboxes", p: "press@cina.studio  ·  jobs@cina.studio  ·  studios@cina.studio  ·  legal@cina.studio" }, { h: "Mailing address", p: "Cina, Inc. · 1421 Sunset Blvd · Los Angeles, CA 90026" }] },
-  terms: { title: "Terms of service", kicker: "LEGAL", body: "By using Cina you agree to the following. Plain-language summary first; the full agreement is below.", sections: [{ h: "What you can do", p: "Watch films, invest in productions, make your own films, share what you love." }, { h: "What you can't do", p: "Reupload films you don't own, resell render output as your own training data, harass other users, or use the platform for prohibited categories (CSAM, non-consensual sexual content, real-person deepfakes without permission)." }, { h: "Your content", p: "You own your films. You grant Cina a non-exclusive license to host, transcode, and distribute them on the platform." }] },
-  privacy: { title: "Privacy policy", kicker: "LEGAL", body: "We collect what we need to run the platform and nothing else. We do not sell user data.", sections: [{ h: "What we collect", p: "Account info, payment info via Stripe, viewing history, render usage, and crash logs. That's it." }, { h: "What we share", p: "Anonymized aggregates with creators (your views, ratings) so they can improve their films. Nothing personally identifiable." }, { h: "Your rights", p: "Export your data, delete your account, opt out of analytics — all from /settings." }] },
-  cookies: { title: "Cookie policy", kicker: "LEGAL", body: "We use a small number of cookies for sign-in, preferences, and analytics. You can disable analytics cookies in /settings.", sections: [{ h: "Strictly necessary", p: "Session, sign-in, CSRF protection." }, { h: "Preferences", p: "Theme, audio defaults, kid mode, language." }, { h: "Analytics", p: "Aggregate page views and player engagement. Off by default in EU." }] },
-  guidelines: { title: "Content guidelines", kicker: "LEGAL", body: "Cina is for serious creative work. The bar is craft, not taste — but a few categories are out of bounds.", sections: [{ h: "Not allowed", p: "Sexual content involving minors, non-consensual deepfakes of real people, content promoting violence against protected groups, instructional content for self-harm or weapon manufacture." }, { h: "Allowed with rating gate", p: "Graphic violence, sexual content between adults, drug use, gore. These earn an R rating and require ID verification to view." }, { h: "Reporting", p: "Every film page has a Report button. We respond to reports within 24h." }] },
+  blog: {
+    title: "The Cina Journal",
+    kicker: "COMPANY",
+    body: "Dispatches from the archive: filmmaker spotlights, release economics, and engineering notes.",
+    sections: [
+      { h: "How Hara Lin shot a six-episode space drama on a micro-slate budget", p: "Production breakdown covering character continuity, lens tables, and weekly pacing across six releases.", to: "/studios", cta: "Explore Studios" },
+      { h: "The economics of weekly premieres versus single-night drops", p: "Retention data and co-finance revenue yields across 40 independent releases.", to: "/analytics", cta: "View Analytics" },
+      { h: "Why we built a browser NLE inside the studio slate", p: "Eliminating round-trip exports so picture cuts and audio stems stay linked to screenplay beats.", href: "Cina.html#editor", cta: "Open Studio Editor" },
+      { h: "Architecture of Chained Smart-Contract Splits", p: "How box-office receipts route simultaneously to directors, cast likeness vaults, and backers.", href: "About.html", cta: "Read Manifesto" },
+    ],
+  },
+  contact: { title: "Contact", kicker: "COMPANY", body: "support@cina.studio for general inquiries.", sections: [{ h: "Other inboxes", p: "press@cina.studio  ·  jobs@cina.studio  ·  studios@cina.studio  ·  legal@cina.studio" }, { h: "Mailing address", p: "Cina, Inc. · 1421 Sunset Blvd · Los Angeles, CA 90026" }] },
+  terms: { title: "Terms of service", kicker: "LEGAL", body: "By using Cina you agree to the following. Plain-language summary first; the full agreement is below.", sections: [{ h: "What you can do", p: "Watch films, invest in productions, make your own films, share what you love." }, { h: "What you can't do", p: "Reupload films you don't own, resell render output as your own training data, harass other users, or use the platform for prohibited categories." }, { h: "Your content", p: "You own your films. You grant Cina a non-exclusive license to host, transcode, and distribute them on the platform." }] },
+  privacy: { title: "Privacy policy", kicker: "LEGAL", body: "We collect what we need to run the platform and nothing else. We do not sell user data.", sections: [{ h: "What we collect", p: "Account info, payment info via Stripe, viewing history, render usage, and crash logs." }, { h: "What we share", p: "Anonymized aggregates with creators (your views, ratings) so they can improve their films. Nothing personally identifiable." }, { h: "Your rights", p: "Export your data, delete your account, opt out of analytics from Account Settings." }] },
+  cookies: { title: "Cookie policy", kicker: "LEGAL", body: "We use a small number of cookies for sign-in, preferences, and analytics.", sections: [{ h: "Strictly necessary", p: "Session, sign-in, CSRF protection." }, { h: "Preferences", p: "Theme, audio defaults, kid mode, language." }, { h: "Analytics", p: "Aggregate page views and player engagement." }] },
+  guidelines: { title: "Content guidelines", kicker: "LEGAL", body: "Cina is for serious creative work. The bar is craft, not taste — but a few categories are out of bounds.", sections: [{ h: "Not allowed", p: "Sexual content involving minors, non-consensual deepfakes of real people, content promoting violence against protected groups, instructional content for self-harm or weapon manufacture." }, { h: "Allowed with rating gate", p: "Graphic violence, sexual content between adults, drug use, gore. These earn an R rating and require verification to view." }, { h: "Reporting", p: "Every film page has a Report button. We respond to reports within 24h." }] },
   dmca: { title: "DMCA notice", kicker: "LEGAL", body: "Send takedown requests to dmca@cina.studio. Include the URL, the original work, your contact info, and a sworn statement.", sections: [{ h: "Counter-notices", p: "If your film was taken down in error, file a counter-notice via the same address. We restore content within 10-14 business days unless the original claimant files suit." }] }
 };
 
@@ -252,6 +261,15 @@ function GenericAboutPage({ slug }) {
       <section key={i} style={{ marginBottom: 36, paddingBottom: 28, borderBottom: i === page.sections.length - 1 ? "none" : "1px solid var(--c-line)" }}>
           <h2 className="t-display" style={{ fontSize: "var(--fs-title)", fontStyle: "italic", fontWeight: 400, margin: "0 0 12px", color: "var(--c-ink)" }}>{s.h}</h2>
           <p style={{ fontSize: "var(--fs-body)", lineHeight: 1.65, color: "var(--c-ink-2)", margin: 0 }}>{s.p}</p>
+          {(s.to || s.href) && (
+            <div style={{ marginTop: 14 }}>
+              {s.href ? (
+                <a href={s.href} className="pm-link" style={{ color: "var(--c-amber)", textDecoration: "none" }}>{s.cta || "Read more"} ›</a>
+              ) : (
+                <button type="button" className="pm-link" style={{ color: "var(--c-amber)" }} onClick={fNav(s.to)}>{s.cta || "Read more"} ›</button>
+              )}
+            </div>
+          )}
         </section>
       )}
       </div></div>

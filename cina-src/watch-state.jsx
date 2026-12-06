@@ -110,15 +110,17 @@ function signOut() {
 }
 
 // ─── Watchlist ────────────────────────────────────────────────────────
-function isOnWatchlist(filmId) { return SESSION.watchlist.includes(filmId); }
+function isOnWatchlist(filmId) { return Array.isArray(SESSION.watchlist) && SESSION.watchlist.includes(filmId); }
 function toggleWatchlist(filmId) {
-  if (!SESSION.signedIn) { openSignIn(); return; }
-  const on = isOnWatchlist(filmId);
-  SESSION.watchlist = on ? SESSION.watchlist.filter(x => x !== filmId) : [...SESSION.watchlist, filmId];
+  if (!filmId) return;
+  const list = Array.isArray(SESSION.watchlist) ? SESSION.watchlist : [];
+  const on = list.includes(filmId);
+  SESSION.watchlist = on ? list.filter(x => x !== filmId) : [filmId, ...list];
   _save(SK.watchlist, SESSION.watchlist);
   bumpSession();
+  try { window.dispatchEvent(new Event("cina:watchlist-changed")); } catch {}
   const film = (window.CATALOG || []).find(f => f.id === filmId);
-  _t({ title: on ? "REMOVED" : "ADDED", text: on ? `${film?.title || "Title"} removed from watchlist` : `${film?.title || "Title"} saved to watchlist`, kind: on ? "info" : "good" });
+  _t({ title: on ? "REMOVED" : "SAVED TO WATCHLIST", text: on ? `${film?.title || "Title"} removed from your watchlist` : `${film?.title || "Title"} added to your watchlist`, kind: on ? "info" : "good" });
 }
 
 // ─── Continue watching ────────────────────────────────────────────────

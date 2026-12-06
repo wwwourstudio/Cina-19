@@ -290,7 +290,7 @@ function LogoStudio({ logo, setLogo, studioName, accent, onClose }) {
                 color: aiGenerating ? "var(--c-ink-3)" : tkc("on-amber"),
                 border: "none", borderRadius: "var(--r-1)", cursor: aiGenerating ? "default" : "pointer",
                 fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", letterSpacing: ".16em", fontWeight: 700, textTransform: "uppercase",
-              }}>{aiGenerating ? "Drafting marks…" : "✦ Generate 8 candidates"}</button>
+              }}>{aiGenerating ? "Drafting marks…" : "Generate 8 candidates"}</button>
               {aiResults.length > 0 && (
                 <div style={{ marginTop: 18, display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8 }}>
                   {aiResults.map((src, i) => (
@@ -419,7 +419,7 @@ function CinaAssistV2({ page, onClose, onApply }) {
         display: "flex", flexDirection: "column", gap: 18, maxHeight: "90vh", overflowY: "auto",
       }}>
         <div>
-          <div className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-amber)", letterSpacing: ".16em" }}>✦ CINA · AI SITE ARCHITECT</div>
+          <div className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-amber)", letterSpacing: ".16em" }}>CINA · SITE ARCHITECT</div>
           <h2 className="t-display" style={{ fontStyle: "italic", fontSize: "var(--fs-title)", fontWeight: 500, margin: "6px 0 8px" }}>Describe your Awwwards website.</h2>
           <p style={{ fontSize: "var(--fs-body)", color: "var(--c-ink-3)", margin: 0 }}>Cina generates palette, Google Fonts, layout sections, store items, and blog essays directly onto your canvas.</p>
         </div>

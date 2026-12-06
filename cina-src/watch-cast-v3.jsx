@@ -294,7 +294,7 @@ function ActorProfilePageV3({ id }) {
                 padding: "10px 22px", fontSize: "var(--fs-body)", fontWeight: 600,
                 background: "var(--c-amber)", color: "var(--c-void)", border: "1px solid var(--c-amber)",
                 borderRadius: "var(--r-3)", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6
-              }}>✦ AI Studio</button>
+              }}>Performer Studio</button>
               <button onClick={() => navigate(`/journey/${actor.id}`)} title="A scrollable career story + full timeline" style={{
                 padding: "10px 18px", fontSize: "var(--fs-body)", fontWeight: 600,
                 background: "transparent", color: "var(--c-ink)", border: "1px solid var(--c-line-3)", borderRadius: "var(--r-3)", cursor: "pointer"

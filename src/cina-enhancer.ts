@@ -499,133 +499,7 @@ export function initCinaEnhancer(surface: CinaSurface) {
   window.toggleCinaAtlas = setAtlasOpen;
 
   function renderSubBar() {
-    if (surface !== 'watch') {
-      subBarContainer.remove();
-      return;
-    }
-    const mainEl = document.getElementById('main-content');
-    if (!mainEl || !mainEl.parentElement) return;
-    if (!document.getElementById('__cina-contextual-subbar')) {
-      mainEl.parentElement.insertBefore(subBarContainer, mainEl);
-    }
-
-    const hash = (window.location.hash || '#/').replace(/^#/, '');
-    const parts = hash.split('?')[0].split('/').filter(Boolean);
-    const p0 = parts[0] || '';
-    const p1 = parts[1] || '';
-    const p2 = parts[2] || '';
-
-    // Cluster 1: Actors, Timelines & AI Training
-    if (p0 === 'cast' || p0 === 'journey' || p0 === 'talent') {
-      const actorId = p1 || 'nadya-ash';
-      const tabs = [
-        { label: 'Performer Hub', href: 'index.html#/cast', active: p0 === 'cast' && !p1 },
-        {
-          label: 'Performer Profile',
-          href: `index.html#/cast/${actorId}`,
-          active: p0 === 'cast' && Boolean(p1) && p2 !== 'studio',
-        },
-        {
-          label: 'Career Timelines & Hall of Fame',
-          href: `index.html#/journey/${actorId}`,
-          active: p0 === 'journey' || (p0 === 'talent' && Boolean(p1)),
-        },
-        {
-          label: 'AI Training Studio (LoRA · Stills · Motion · Lip-Sync)',
-          href: `index.html#/cast/${actorId}/studio`,
-          active: p0 === 'cast' && p2 === 'studio',
-        },
-      ];
-      mountSubStrip('Performers & AI', tabs, {
-        label: 'Open Actor Editor & Vault →',
-        href: 'Cina.html#vault',
-      });
-      return;
-    }
-
-    // Cluster 2: User Dashboards, Sales, Royalties & Stats
-    if (
-      ['payouts', 'wallet', 'leaderboard', 'tokens', 'auctions', 'auction', 'producers', 'portfolio'].includes(p0)
-    ) {
-      const tabs = [
-        { label: 'Sales & Payouts', href: 'index.html#/payouts', active: p0 === 'payouts' },
-        {
-          label: 'Wallet & Stakes',
-          href: 'index.html#/wallet',
-          active: p0 === 'wallet' || p0 === 'portfolio' || p0 === 'producers',
-        },
-        { label: 'Leaderboard', href: 'index.html#/leaderboard', active: p0 === 'leaderboard' },
-        { label: 'Studio Tokens', href: 'index.html#/tokens', active: p0 === 'tokens' },
-        {
-          label: 'Auction Floor',
-          href: 'index.html#/auctions',
-          active: p0 === 'auctions' || p0 === 'auction',
-        },
-      ];
-      mountSubStrip('Dashboards & Sales', tabs, {
-        label: 'Studio Revenue Analytics →',
-        href: 'Cina.html#analytics',
-      });
-      return;
-    }
-
-    // Cluster 3: Press, Blog & Editorial
-    if (p0 === 'about') {
-      const tabs = [
-        { label: 'Editorial Blog', href: 'index.html#/about/blog', active: p1 === 'blog' },
-        { label: 'Press Room', href: 'index.html#/about/press', active: p1 === 'press' },
-        { label: 'About Cina', href: 'index.html#/about', active: !p1 },
-        { label: 'Found a Studio', href: 'index.html#/about/found', active: p1 === 'found' },
-        { label: 'Careers', href: 'index.html#/about/careers', active: p1 === 'careers' },
-        { label: 'Contact', href: 'index.html#/about/contact', active: p1 === 'contact' },
-      ];
-      mountSubStrip('Press & Editorial', tabs, {
-        label: 'Read Full Manifesto →',
-        href: 'About.html',
-      });
-      return;
-    }
-
-    subBarContainer.innerHTML = '';
-  }
-
-  function mountSubStrip(
-    eyebrow: string,
-    tabs: Array<{ label: string; href: string; active: boolean }>,
-    cta: { label: string; href: string }
-  ) {
-    subBarContainer.innerHTML = '';
-    const nav = document.createElement('div');
-    nav.className = 'cina-subbar';
-    nav.setAttribute('role', 'navigation');
-    nav.setAttribute('aria-label', eyebrow);
-
-    const eye = document.createElement('span');
-    eye.className = 'cina-subbar__eyebrow';
-    eye.textContent = eyebrow;
-    nav.appendChild(eye);
-
-    const tabWrap = document.createElement('div');
-    tabWrap.className = 'cina-subbar__tabs';
-    for (const t of tabs) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'cina-subbar__tab';
-      btn.dataset.active = String(t.active);
-      btn.textContent = t.label;
-      btn.addEventListener('click', () => goHref(t.href, t.label));
-      tabWrap.appendChild(btn);
-    }
-    nav.appendChild(tabWrap);
-
-    const ctaBtn = document.createElement('button');
-    ctaBtn.type = 'button';
-    ctaBtn.className = 'cina-subbar__cta';
-    ctaBtn.textContent = cta.label;
-    ctaBtn.addEventListener('click', () => goHref(cta.href, cta.label));
-    nav.appendChild(ctaBtn);
-
-    subBarContainer.appendChild(nav);
+    subBarContainer.remove();
   }
 
   function getFilteredItems(): AtlasItem[] {
@@ -644,7 +518,6 @@ export function initCinaEnhancer(surface: CinaSurface) {
     const cleanPath = hash.split('?')[0];
     const parts = cleanPath.split('/').filter(Boolean);
     const p0 = parts[0] || '';
-    const isWhiteLabel = surface === 'watch' && (p0 === 'build' || p0 === 'site' || p0 === 'creator');
     const isImmersive =
       surface === 'watch' &&
       (p0 === 'party' ||
@@ -657,22 +530,6 @@ export function initCinaEnhancer(surface: CinaSurface) {
       document.body.dataset.immersiveRoute = '1';
     } else {
       delete document.body.dataset.immersiveRoute;
-    }
-
-    // Bottom-left fixed .cina-dock removed so nothing overlaps page columns, sidebars, or footers.
-    // Workspace Atlas remains 1-click via the header Search/Workspace button and ⌘K / Ctrl+K shortcut.
-    if (surface === 'watch' && isWhiteLabel) {
-      const mainEl = document.getElementById('main-content');
-      if (mainEl && mainEl.parentElement) {
-        mountSubStrip(
-          'Site Builder',
-          [
-            { label: p0 === 'build' ? 'Preview Site →' : 'Edit in Site Builder →', href: p0 === 'build' ? 'index.html#/site/voss' : 'index.html#/build', active: true },
-            { label: '← Watch Home', href: 'index.html#/', active: false },
-          ],
-          { label: 'Workspace Atlas ⌘K', href: '#workspace' }
-        );
-      }
     }
 
     if (!atlasOpen) return;

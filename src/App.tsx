@@ -13,6 +13,7 @@ import {
   Copy,
   Film,
   Flame,
+  Heart,
   HeartHandshake,
   MessageSquare,
   Pause,
@@ -637,6 +638,8 @@ interface FeaturedCinemaProps {
   onSelectFeature: (feature: CinemaFeature) => void;
   userRatings: Record<string, number>;
   onRateFeature: (featureId: string, stars: number) => void;
+  watchlistIds: string[];
+  onToggleWatchlist: (featureId: string) => void;
 }
 
 export function FeaturedCinema({
@@ -652,6 +655,8 @@ export function FeaturedCinema({
   onSelectFeature,
   userRatings,
   onRateFeature,
+  watchlistIds,
+  onToggleWatchlist,
 }: FeaturedCinemaProps) {
   const [brokenThumbs, setBrokenThumbs] = useState<Record<string, boolean>>({});
   const [hoveredRatings, setHoveredRatings] = useState<Record<string, number>>({});
@@ -1006,6 +1011,30 @@ export function FeaturedCinema({
                     </span>
                   )}
 
+                  {/* Personal Watchlist Heart Toggle */}
+                  {(() => {
+                    const isSaved = watchlistIds.includes(item.id);
+                    return (
+                      <button
+                        type="button"
+                        aria-pressed={isSaved}
+                        aria-label={isSaved ? `Remove ${item.title} from Watchlist` : `Add ${item.title} to Watchlist`}
+                        title={isSaved ? 'Remove from Watchlist' : 'Save to Watchlist'}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onToggleWatchlist(item.id);
+                        }}
+                        className={`absolute top-2 right-2 z-40 inline-flex h-8 w-8 items-center justify-center border backdrop-blur-md transition-all cursor-pointer ${
+                          isSaved
+                            ? 'border-[#e5482f]/75 bg-[#120a0a]/90 text-[#e5482f]'
+                            : 'border-white/25 bg-black/75 text-white/80 hover:border-white/60 hover:text-white'
+                        }`}
+                      >
+                        <Heart className={`h-4 w-4 ${isSaved ? 'fill-current' : ''}`} aria-hidden="true" />
+                      </button>
+                    );
+                  })()}
+
                   {item.kind === 'series' && (
                     <div
                       aria-hidden="true"
@@ -1202,6 +1231,104 @@ export function FeaturedCinema({
               </div>
             );
           })}
+        </div>
+      )}
+    </section>
+  );
+}
+
+interface WatchlistSectionProps {
+  items: CinemaFeature[];
+  onToggleWatchlist: (featureId: string) => void;
+  onSelectFeature: (feature: CinemaFeature) => void;
+}
+
+export function WatchlistSection({ items, onToggleWatchlist, onSelectFeature }: WatchlistSectionProps) {
+  return (
+    <section
+      id="watchlist-section"
+      aria-labelledby="watchlist-heading"
+      className="w-full border-t border-[var(--c-line)] px-[4.5%] py-[6vh]"
+    >
+      <div className="mb-8 flex flex-col justify-between gap-2 border-b border-[var(--c-line)] pb-4 md:flex-row md:items-end">
+        <div className="flex flex-col gap-1.5">
+          <span
+            className="text-[var(--fs-label)] uppercase tracking-[0.16em] text-[var(--c-amber)]"
+            style={{ fontFamily: 'var(--f-mono)' }}
+          >
+            Personal Screening Queue
+          </span>
+          <h2 id="watchlist-heading" className="pm-h2">
+            Your Watchlist
+          </h2>
+        </div>
+        <span
+          className="text-[var(--fs-label)] tabular-nums uppercase tracking-[0.14em] text-[var(--c-ink-3)]"
+          style={{ fontFamily: 'var(--f-mono)' }}
+        >
+          {items.length} {items.length === 1 ? 'Title' : 'Titles'} Saved
+        </span>
+      </div>
+
+      {items.length === 0 ? (
+        <div className="flex flex-col items-start gap-3 border border-[var(--c-line)] bg-[var(--c-panel)] px-[4%] py-10">
+          <p className="text-[var(--fs-lead)] text-[var(--c-ink)]" style={{ fontFamily: 'var(--f-display)', fontStyle: 'italic' }}>
+            Your Watchlist is empty.
+          </p>
+          <p className="max-w-[54ch] text-[var(--fs-body)] text-[var(--c-ink-3)]">
+            Tap the heart icon on any film or series in Featured Cinema to save it to your personal list.
+          </p>
+          <a href="#featured-cinema" className="pm-btn mt-1 no-underline">
+            Browse Featured Cinema
+          </a>
+        </div>
+      ) : (
+        <div className="pm-grid">
+          {items.map((item) => (
+            <div
+              key={`wl-${item.id}`}
+              role="button"
+              tabIndex={0}
+              className="pm-card group"
+              onClick={() => onSelectFeature(item)}
+              onKeyDown={(e) => {
+                if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+                  e.preventDefault();
+                  onSelectFeature(item);
+                }
+              }}
+              aria-label={`Watch ${item.title} from Watchlist`}
+            >
+              <div className="pm-card__img aspect-[2/3]">
+                <img
+                  src={item.thumbnail}
+                  alt={`${item.title} — directed by ${item.director}`}
+                  referrerPolicy="no-referrer"
+                  loading="lazy"
+                  className="h-full w-full object-cover"
+                />
+                <button
+                  type="button"
+                  aria-pressed={true}
+                  aria-label={`Remove ${item.title} from Watchlist`}
+                  title="Remove from Watchlist"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onToggleWatchlist(item.id);
+                  }}
+                  className="absolute top-2 right-2 z-30 inline-flex h-8 w-8 items-center justify-center border border-[#e5482f]/75 bg-[#120a0a]/90 text-[#e5482f] backdrop-blur-md transition-transform hover:scale-105 cursor-pointer"
+                >
+                  <Heart className="h-4 w-4 fill-current" aria-hidden="true" />
+                </button>
+              </div>
+              <div className="flex min-w-0 flex-col gap-1 pt-0.5">
+                <span className="pm-card__t">{item.title}</span>
+                <span className="pm-card__m">
+                  {item.director} · {item.year} · {item.runtime}
+                </span>
+              </div>
+            </div>
+          ))}
         </div>
       )}
     </section>
@@ -2434,6 +2561,17 @@ function loadSavedUserRatings(): Record<string, number> {
   }
 }
 
+function loadSavedWatchlist(): string[] {
+  try {
+    const raw = window.localStorage.getItem('cina:watchlist');
+    if (!raw) return ['ll', 'marauder', 'frequency', 'kindling'];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return ['ll', 'marauder', 'frequency', 'kindling'];
+  }
+}
+
 export default function App({ onEnterWatch }: AppProps) {
   const heroFeatures = useMemo(() => FEATURED_CINEMA.slice(0, 4), []);
   const [heroIndex, setHeroIndex] = useState(0);
@@ -2447,6 +2585,21 @@ export default function App({ onEnterWatch }: AppProps) {
   const [userRatings, setUserRatings] = useState<Record<string, number>>(() =>
     loadSavedUserRatings()
   );
+  const [watchlistIds, setWatchlistIds] = useState<string[]>(() => loadSavedWatchlist());
+
+  const handleToggleWatchlist = useCallback((featureId: string) => {
+    setWatchlistIds((prev) => {
+      const exists = prev.includes(featureId);
+      const next = exists ? prev.filter((id) => id !== featureId) : [featureId, ...prev];
+      try {
+        window.localStorage.setItem('cina:watchlist', JSON.stringify(next));
+        window.dispatchEvent(new Event('cina:watchlist-changed'));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
 
   const handleToggleGenre = useCallback((genre: CinemaFeature['genre']) => {
     setSelectedGenres((prev) =>
@@ -2512,6 +2665,14 @@ export default function App({ onEnterWatch }: AppProps) {
     });
   }, [featuresWithProgress, selectedGenres, searchQuery]);
 
+  const watchlistFeatures = useMemo(
+    () =>
+      watchlistIds
+        .map((id) => featuresWithProgress.find((f) => f.id === id))
+        .filter((f): f is CinemaFeature => Boolean(f)),
+    [watchlistIds, featuresWithProgress]
+  );
+
   const activeScreening = useMemo(
     () => featuresWithProgress.find((f) => f.id === activeScreeningId) || null,
     [featuresWithProgress, activeScreeningId]
@@ -2570,6 +2731,12 @@ export default function App({ onEnterWatch }: AppProps) {
             className="text-[var(--c-ink)] no-underline hover:text-[var(--c-amber-x)] transition-colors whitespace-nowrap shrink-0"
           >
             Featured
+          </a>
+          <a
+            href="#watchlist-section"
+            className="text-inherit no-underline hover:text-[var(--c-ink)] transition-colors whitespace-nowrap shrink-0"
+          >
+            Watchlist ({watchlistFeatures.length})
           </a>
           <button
             type="button"
@@ -2633,6 +2800,14 @@ export default function App({ onEnterWatch }: AppProps) {
           onSelectFeature={(feature) => setActiveScreeningId(feature.id)}
           userRatings={userRatings}
           onRateFeature={handleRateFeature}
+          watchlistIds={watchlistIds}
+          onToggleWatchlist={handleToggleWatchlist}
+        />
+
+        <WatchlistSection
+          items={watchlistFeatures}
+          onToggleWatchlist={handleToggleWatchlist}
+          onSelectFeature={(feature) => setActiveScreeningId(feature.id)}
         />
 
         <UpcomingPremieres

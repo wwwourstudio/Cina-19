@@ -54,7 +54,7 @@ const { useState: usPm, useEffect: uePm, useRef: urPm, useMemo: umPm } = React;
 .pm-over{position:relative;z-index:3;margin-top:0}
 .pm-over>.pm-sec:first-child{margin-top:clamp(1.75rem,3vw,2.75rem)}
 /* Home Hero Programme Strip */
-.pm-prog-strip{display:flex;flex-direction:column;gap:0;width:100%;background:rgba(10,10,12,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.12);border-radius:0}
+.pm-prog-strip{display:flex;flex-direction:column;gap:0;width:100%;background:rgba(12,11,10,.78);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.12);border-radius:0}
 .pm-prog-strip__head{display:flex;justify-content:space-between;align-items:center;padding:0.6rem 0.85rem;border-bottom:1px solid rgba(255,255,255,.1);font-family:var(--f-mono);font-size:0.65rem;letter-spacing:.16em;text-transform:uppercase;color:var(--c-ink-3)}
 .pm-prog-item{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:1.6rem 3.8rem minmax(0,1fr) auto;align-items:center;gap:0.7rem;padding:0.6rem 0.85rem;border-bottom:1px solid rgba(255,255,255,.08);position:relative;transition:background .16s ease;width:100%;border-radius:0!important}
 .pm-prog-item:last-child{border-bottom:none}
@@ -67,17 +67,17 @@ const { useState: usPm, useEffect: uePm, useRef: urPm, useMemo: umPm } = React;
 .pm-prog-item[data-on="1"] .pm-prog-item__bar>span{display:block;height:100%;background:var(--c-amber);animation:pmFill 8s linear forwards}
 .pm-prog-item[data-paused="1"] .pm-prog-item__bar>span{animation:none;width:100%}
 /* Home Discovery Bar — zero radius architectural hairline bar */
-.pm-home-bar{position:sticky;top:3.75rem;z-index:7;width:100%;background:rgba(10,10,12,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--c-line)}
+.pm-home-bar{position:sticky;top:3.75rem;z-index:7;width:100%;background:rgba(10,10,10,.94);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--c-line)}
 .pm-home-bar__inner{display:flex;align-items:center;justify-content:space-between;gap:1.25rem;overflow-x:auto;scrollbar-width:none}
 .pm-home-bar__inner::-webkit-scrollbar{display:none}
 .pm-home-bar__tabs{display:flex;align-items:center;gap:clamp(1rem,2vw,1.85rem)}
 .pm-home-bento{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4%;width:100%}
-.pm-bento-card{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:13.5rem;padding:1.25rem;overflow:hidden;background:var(--c-panel);border:1px solid var(--c-line);transition:border-color .2s ease,transform .22s cubic-bezier(.16,1,.3,1)}
+.pm-bento-card{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:13.5rem;padding:1.25rem;overflow:hidden;background:var(--c-panel);border:1px solid var(--c-line);border-radius:2px;transition:border-color .2s ease,transform .22s cubic-bezier(.16,1,.3,1)}
 .pm-bento-card:hover{border-color:rgba(var(--accent-rgb),.55);transform:translateY(-2px)}
 .pm-bento-card__bg{position:absolute;inset:0;z-index:0;opacity:.52;transition:transform .45s cubic-bezier(.16,1,.3,1),opacity .25s ease}
 .pm-bento-card:hover .pm-bento-card__bg{transform:scale(1.04);opacity:.68}
 .pm-bento-card__bg>*{width:100%;height:100%;object-fit:cover}
-.pm-bento-card__scrim{position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,rgba(8,8,10,.95) 0%,rgba(8,8,10,.62) 52%,rgba(8,8,10,.18) 100%)}
+.pm-bento-card__scrim{position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,rgba(10,10,10,.95) 0%,rgba(10,10,10,.62) 52%,rgba(10,10,10,.18) 100%)}
 .pm-bento-card__body{position:relative;z-index:2;display:flex;flex-direction:column;gap:0.4rem}
 /* Facts */
 .pm-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5rem,1fr));gap:1.25rem 2.5%;margin:0;width:100%}
@@ -90,12 +90,12 @@ const { useState: usPm, useEffect: uePm, useRef: urPm, useMemo: umPm } = React;
 .pm-btn:active{transform:scale(.985)}
 .pm-btn--primary{background:var(--c-amber);border-color:var(--c-amber);color:var(--c-on-amber);font-weight:600;padding:0 1.45rem}
 .pm-btn--primary:hover{background:var(--c-amber-x);border-color:var(--c-amber-x)}
-.pm-btn--glass{background:rgba(12,12,14,.62);border-color:rgba(255,255,255,.2);backdrop-filter:blur(14px)}
+.pm-btn--glass{background:rgba(14,13,12,.68);border-color:rgba(255,255,255,.2);backdrop-filter:blur(14px)}
 .pm-btn--on{border-color:var(--c-amber);color:var(--c-amber)}
 .pm-btn--sm{height:2.1rem;padding:0 0.85rem;font-size:0.8rem}
 .pm-btn--icon{width:2.65rem;padding:0;border-radius:2px}
 .pm-btn--icon.pm-btn--sm{width:2.1rem}
-.pm-link{background:none;border:none;border-radius:0;padding:0;color:var(--c-ink-3);font-family:var(--f-sans);font-size:var(--fs-body);font-weight:500;cursor:pointer;white-space:nowrap;transition:color .15s;display:inline-flex;align-items:center;gap:0.25rem}
+.pm-link{background:none;border:none;border-radius:0;padding:0;color:var(--c-ink-3);font-family:var(--f-sans);font-size:var(--fs-body);font-weight:500;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:color .15s;display:inline-flex;align-items:center;gap:0.3rem}
 .pm-link:hover{color:var(--c-ink)}
 /* Hairline Filter Tabs (replaces rounded pills — strict 0 corner radius) */
 .pm-chip{height:2.25rem;padding:0 0.85rem;border-radius:0!important;border:none;border-bottom:2px solid transparent;background:transparent;color:var(--c-ink-3);font-family:var(--f-sans);font-size:var(--fs-body);font-weight:500;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:0.4rem;transition:color .15s,border-color .15s,background .15s}
@@ -103,26 +103,26 @@ const { useState: usPm, useEffect: uePm, useRef: urPm, useMemo: umPm } = React;
 .pm-chip[data-on="1"]{border-bottom-color:var(--c-amber);color:var(--c-ink);font-weight:600;background:transparent}
 .pm-sep{width:1px;height:1.15rem;background:var(--c-line-2);margin:0 0.35rem}
 .pm-more{position:relative;display:inline-flex}
-.pm-more__menu{position:absolute;bottom:calc(100% + 0.5rem);left:0;min-width:14rem;background:rgba(14,14,16,.98);backdrop-filter:blur(20px);border:1px solid var(--c-line-2);border-radius:0!important;padding:0.25rem 0;box-shadow:0 24px 60px rgba(0,0,0,.68);display:flex;flex-direction:column;gap:0;z-index:30;animation:pmRise .16s ease both}
+.pm-more__menu{position:absolute;bottom:calc(100% + 0.5rem);left:0;min-width:14rem;background:rgba(16,15,14,.98);backdrop-filter:blur(20px);border:1px solid var(--c-line-2);border-radius:0!important;padding:0.25rem 0;box-shadow:0 24px 60px rgba(0,0,0,.68);display:flex;flex-direction:column;gap:0;z-index:30;animation:pmRise .16s ease both}
 .pm-more__menu .pm-btn{justify-content:flex-start;background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,.05);height:2.4rem;border-radius:0!important;backdrop-filter:none;padding:0 0.9rem;width:100%}
 .pm-more__menu .pm-btn:last-child{border-bottom:none}
 .pm-more__menu .pm-btn:hover{background:rgba(255,255,255,.07)}
 .pm-more__menu .pm-btn--primary{color:var(--c-amber)}
 /* Architectural Hairline Tabs — strict 0 corner radius */
-.pm-tabs{position:sticky;top:3.75rem;z-index:6;background:rgba(10,10,12,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--c-line);border-radius:0!important;margin-top:0;width:100%}
+.pm-tabs{position:sticky;top:3.75rem;z-index:6;background:rgba(10,10,10,.94);backdrop-filter:blur(16px);border-bottom:1px solid var(--c-line);border-radius:0!important;margin-top:0;width:100%}
 .pm-tabs .pm-wrap{display:flex;gap:clamp(1.25rem,2.4vw,2.25rem);overflow-x:auto;scrollbar-width:none}
 .pm-tab{all:unset;cursor:pointer;padding:0.95rem 0 0.85rem;font-size:var(--fs-body);font-weight:500;color:var(--c-ink-3);border-bottom:2px solid transparent;border-radius:0!important;white-space:nowrap;transition:color .15s}
 .pm-tab:hover{color:var(--c-ink)}
 .pm-tab[data-on="1"]{color:var(--c-ink);border-bottom-color:var(--c-amber);font-weight:600}
 .pm-tab:focus-visible{outline:2px solid var(--c-ink);outline-offset:2px}
 /* Sections */
-.pm-sec{margin-top:clamp(2rem,3.6vw,3.25rem);width:100%}
-.pm-sec__head{display:flex;justify-content:space-between;align-items:flex-end;gap:1.25rem;margin-bottom:1.1rem;padding-bottom:0.65rem;border-bottom:1px solid var(--c-line);border-radius:0!important}
+.pm-sec{margin-top:clamp(2.2rem,4vw,3.5rem);width:100%}
+.pm-sec__head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:0.65rem 1.25rem;margin-bottom:1.15rem;padding-bottom:0.7rem;border-bottom:1px solid var(--c-line);border-radius:0!important}
 .pm-sec__titles{display:flex;flex-direction:column;gap:0.3rem;min-width:0}
 .pm-sec__note{font-size:var(--fs-label);color:var(--c-ink-3);font-family:var(--f-mono);letter-spacing:.09em;text-transform:uppercase}
 .pm-sec__quote{margin:0;font-family:var(--f-display);font-style:italic;font-size:var(--fs-body);color:var(--c-ink-2);max-width:70ch}
 .pm-sec__quote cite{font-style:normal;font-family:var(--f-mono);font-size:var(--fs-label);letter-spacing:.12em;text-transform:uppercase;color:var(--c-ink-4);margin-left:0.6rem}
-.pm-sec__tools{display:flex;align-items:center;gap:0.45rem;flex-shrink:0}
+.pm-sec__tools{display:flex;align-items:center;gap:0.45rem;flex-shrink:0;white-space:nowrap}
 .pm-arrow{width:1.95rem;height:1.95rem;border-radius:0;border:1px solid var(--c-line-2);background:transparent;color:var(--c-ink-2);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;opacity:.85;transition:opacity .2s,border-color .15s,color .15s,background .15s}
 .pm-arrow:hover{border-color:var(--c-ink);color:var(--c-ink);background:rgba(255,255,255,.04);opacity:1}
 @media (hover:none){.pm-arrow{display:none}}
@@ -132,24 +132,24 @@ const { useState: usPm, useEffect: uePm, useRef: urPm, useMemo: umPm } = React;
 .pm-rail>*{scroll-snap-align:start}
 .pm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--pm-min,15.5%),1fr));gap:2.8vh 1.4%;width:100%}
 .pm-grid--wide{grid-template-columns:repeat(auto-fill,minmax(28.5%,1fr));gap:3vh 1.8%}
-/* Refined Cinema Cards — zero clunky orange blocks or giant corner squares */
+/* Refined Warm 35mm Cinema Cards */
 .pm-card{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:0.55rem;cursor:pointer;min-width:0;width:100%;color:var(--c-ink)}
 .pm-card:focus-visible .pm-card__img{outline:2px solid var(--c-amber);outline-offset:3px}
-.pm-card__img{position:relative;width:100%;overflow:hidden;background:var(--c-panel-2);border-radius:1px;transition:transform .28s cubic-bezier(.16,1,.3,1),box-shadow .28s cubic-bezier(.16,1,.3,1)}
-.pm-card:hover .pm-card__img{transform:translateY(-3px);box-shadow:0 18px 42px rgba(0,0,0,.62)}
+.pm-card__img{position:relative;width:100%;overflow:hidden;background:var(--c-panel-2);border-radius:2px;transition:transform .26s cubic-bezier(.16,1,.3,1),box-shadow .26s cubic-bezier(.16,1,.3,1)}
+.pm-card:hover .pm-card__img{transform:translateY(-3px);box-shadow:0 18px 40px rgba(0,0,0,.62)}
 .pm-card__img>.pm-fill{position:absolute;inset:0;width:100%;height:100%;transition:transform .45s cubic-bezier(.16,1,.3,1)}
 .pm-card:hover .pm-card__img>.pm-fill{transform:scale(1.035)}
 .pm-card__img>.pm-fill>*{width:100%;height:100%;object-fit:cover}
 .pm-card__img img,.pm-card__img video{width:100%;height:100%;object-fit:cover;display:block}
-.pm-card__img::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09);border-radius:inherit;pointer-events:none;z-index:4;transition:box-shadow .22s ease}
+.pm-card__img::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);border-radius:inherit;pointer-events:none;z-index:4;transition:box-shadow .2s ease}
 .pm-card:hover .pm-card__img::after{box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),.45)}
 /* Widescreen Still Bottom Overlay */
-.pm-card__over{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:2.4rem 0.9rem 0.75rem;background:linear-gradient(0deg,rgba(8,8,10,.92) 0%,rgba(8,8,10,.45) 55%,rgba(8,8,10,0) 100%);display:flex;align-items:flex-end;justify-content:space-between;gap:0.65rem}
+.pm-card__over{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:2.2rem 0.9rem 0.75rem;background:linear-gradient(0deg,rgba(10,10,10,.92) 0%,rgba(10,10,10,.45) 55%,rgba(10,10,10,0) 100%);display:flex;align-items:flex-end;justify-content:space-between;gap:0.65rem}
 .pm-card__ot{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-family:var(--f-display);font-style:italic;font-size:clamp(1.02rem,1.3vw,1.3rem);line-height:1.14;letter-spacing:-0.01em;color:var(--c-ink);text-shadow:0 1px 12px rgba(0,0,0,.75)}
-.pm-card__cue{display:inline-flex;align-items:center;gap:0.3rem;padding:0.2rem 0.5rem;background:rgba(10,10,12,.76);backdrop-filter:blur(10px);border:1px solid rgba(var(--accent-rgb),.42);border-radius:1px;font-family:var(--f-mono);font-size:0.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--c-amber);opacity:0;transform:translateX(-4px);transition:opacity .2s ease,transform .2s ease;flex-shrink:0}
+.pm-card__cue{display:inline-flex;align-items:center;gap:0.3rem;padding:0.2rem 0.5rem;background:rgba(12,11,10,.8);backdrop-filter:blur(10px);border:1px solid rgba(var(--accent-rgb),.42);border-radius:2px;font-family:var(--f-mono);font-size:0.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--c-amber);opacity:0;transform:translateX(-4px);transition:opacity .18s ease,transform .18s ease;flex-shrink:0}
 .pm-card:hover .pm-card__cue{opacity:1;transform:none}
 /* Poster Darkroom Hover Curtain */
-.pm-card__curtain{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:flex-end;padding:0.85rem;background:linear-gradient(0deg,rgba(8,8,10,.95) 0%,rgba(8,8,10,.72) 44%,rgba(8,8,10,.06) 100%);opacity:0;transition:opacity .22s ease;pointer-events:none}
+.pm-card__curtain{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:flex-end;padding:0.85rem;background:linear-gradient(0deg,rgba(10,10,10,.94) 0%,rgba(10,10,10,.68) 44%,rgba(10,10,10,.06) 100%);opacity:0;transition:opacity .18s ease;pointer-events:none}
 .pm-card:hover .pm-card__curtain,.pm-card:focus-visible .pm-card__curtain,.pm-card:focus-within .pm-card__curtain{opacity:1}
 .pm-card__dir{font-family:var(--f-mono);font-size:0.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--c-amber);margin-bottom:0.25rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pm-card__log{font-size:0.76rem;line-height:1.38;color:var(--c-ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:0.55rem}
@@ -159,15 +159,15 @@ const { useState: usPm, useEffect: uePm, useRef: urPm, useMemo: umPm } = React;
 .pm-card:hover .pm-card__t{color:var(--c-amber-x)}
 .pm-card__m{font-size:var(--fs-label);line-height:1.35;min-height:1.35em;color:var(--c-ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .pm-card__s{font-size:var(--fs-body);line-height:1.48;color:var(--c-ink-3);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-/* Understated Dark-Glass Status Tag (never solid loud orange) */
-.pm-badge{position:absolute;top:0.5rem;left:0.5rem;z-index:3;font-family:var(--f-mono);font-size:0.6rem;letter-spacing:.13em;text-transform:uppercase;padding:0.18rem 0.45rem;background:rgba(10,10,12,.76);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--c-ink-2);border:1px solid rgba(255,255,255,.14);border-radius:1px;line-height:1.2}
-.pm-badge--red{background:rgba(12,10,10,.82);border-color:rgba(var(--accent-rgb),.45);color:var(--c-amber);font-weight:600}
-/* Minimal Dark-Glass Architectural Bookmark Ribbon (zero bulky circles or solid orange squares) */
-.pm-quick{position:absolute;top:0.45rem;right:0.45rem;z-index:5;width:1.72rem;height:1.85rem;border-radius:1px;border:1px solid rgba(255,255,255,.16);background:rgba(10,10,12,.68);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--c-ink-2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;transform:translateY(-2px);transition:opacity .18s ease,transform .18s ease,background .15s,color .15s,border-color .15s}
-.pm-card:hover .pm-quick,.pm-card:focus-within .pm-quick,.pm-quick.is-on{opacity:1;transform:none}
-.pm-quick:hover{background:rgba(16,16,20,.94);color:var(--c-ink);border-color:rgba(255,255,255,.45)}
-.pm-quick.is-on{background:rgba(10,10,12,.86);border-color:rgba(var(--accent-rgb),.7);color:var(--c-amber);box-shadow:0 4px 12px rgba(0,0,0,.45)}
-@media (hover:none){.pm-quick{opacity:1;transform:none}}
+/* Understated Dark-Glass Format Badge */
+.pm-badge{position:absolute;top:0.5rem;left:0.5rem;z-index:3;font-family:var(--f-mono);font-size:0.6rem;letter-spacing:.12em;text-transform:uppercase;padding:0.2rem 0.45rem;background:rgba(12,11,10,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--c-ink-2);border:1px solid rgba(255,255,255,.14);border-radius:2px;line-height:1.2}
+.pm-badge--red{background:rgba(14,12,10,.84);border-color:rgba(var(--accent-rgb),.45);color:var(--c-amber);font-weight:600}
+/* Clean Architectural Heart Toggle Button */
+.pm-quick{position:absolute;top:0.5rem;right:0.5rem;z-index:6;width:2rem;height:2rem;border-radius:2px;border:1px solid rgba(255,255,255,.22);background:rgba(12,11,10,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--c-ink-2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;opacity:.88;transition:opacity .18s ease,transform .16s ease,background .15s,color .15s,border-color .15s}
+.pm-card:hover .pm-quick,.pm-card:focus-within .pm-quick,.pm-quick.is-on{opacity:1}
+.pm-quick:hover{background:rgba(18,16,14,.94);color:var(--c-ink);border-color:rgba(255,255,255,.55);transform:scale(1.06)}
+.pm-quick.is-on{background:rgba(22,12,10,.9);border-color:rgba(229,72,47,.75);color:#e5482f;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+@media (hover:none){.pm-quick{opacity:1}}
 /* Quick-star hover rating selection overlay on cinema cards */
 .pm-quick-rate{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:0.4rem;width:100%;box-sizing:border-box;padding:0.34rem 0.5rem;margin-bottom:0.45rem;background:rgba(10,10,12,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.15);border-radius:1px;pointer-events:auto;opacity:0;transform:translateY(4px);transition:opacity .18s cubic-bezier(.16,1,.3,1),transform .18s cubic-bezier(.16,1,.3,1),border-color .15s ease}
 .pm-card:hover .pm-quick-rate,.pm-card:focus-within .pm-quick-rate,.pm-branch-card:hover .pm-quick-rate,.pm-branch-card:focus-within .pm-quick-rate{opacity:1;transform:none}
@@ -233,10 +233,10 @@ const { useState: usPm, useEffect: uePm, useRef: urPm, useMemo: umPm } = React;
 /* Top 10 Rank Card — Fixed percentage column ratio locks every poster at identical size and baseline */
 .pm-rank{display:grid;grid-template-columns:30% minmax(0,70%);align-items:start;gap:0.25rem;width:100%}
 .pm-rank>.pm-card{position:relative;z-index:1;width:100%}
-.pm-rank__n{align-self:end;text-align:right;font-variant-numeric:tabular-nums;font-family:var(--f-display);font-style:italic;font-weight:400;font-size:clamp(2.8rem,4.6vw,4.9rem);line-height:.84;letter-spacing:-0.05em;color:transparent;-webkit-text-stroke:1.25px var(--c-ink-4);padding-bottom:3.75rem;user-select:none;transition:color .2s,-webkit-text-stroke-color .2s}
+.pm-rank__n{align-self:end;text-align:right;font-variant-numeric:tabular-nums;font-family:var(--f-display);font-style:italic;font-weight:400;font-size:clamp(2.8rem,4.6vw,4.9rem);line-height:.84;letter-spacing:-0.05em;color:transparent;-webkit-text-stroke:1.25px var(--c-ink-4);padding-bottom:2.6rem;user-select:none;transition:color .2s,-webkit-text-stroke-color .2s}
 .pm-rank:hover .pm-rank__n{-webkit-text-stroke-color:var(--c-amber)}
 /* Editorial + panels */
-.pm-quote{display:grid;grid-template-columns:minmax(0,1fr);gap:0.85rem;padding:clamp(1.35rem,2.6vw,2.15rem);background:var(--c-panel);border:1px solid var(--c-line);border-left:2px solid var(--c-amber);border-radius:0}
+.pm-quote{display:grid;grid-template-columns:minmax(0,1fr);gap:0.85rem;padding:clamp(1.35rem,2.6vw,2.15rem);background:var(--c-panel);border:1px solid var(--c-line);border-top:2px solid rgba(var(--accent-rgb),.55);border-radius:2px}
 .pm-quote blockquote{margin:0;font-family:var(--f-display);font-style:italic;font-size:clamp(1.15rem,1.75vw,1.65rem);line-height:1.38;letter-spacing:-0.01em;color:var(--c-ink);text-wrap:pretty;max-width:54ch}
 .pm-index{display:grid;width:100%}
 .pm-index>button,.pm-index>.pm-row{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:3rem minmax(0,1fr) auto;align-items:center;gap:2%;padding:0.95rem 0;border-top:1px solid var(--c-line);border-radius:0!important;width:100%}
@@ -399,6 +399,11 @@ function pmBranchInfo(f) {
 }
 function useWatchlistTick() {
   const [, set] = usPm(0);
+  uePm(() => {
+    const h = () => set(n => n + 1);
+    window.addEventListener("cina:watchlist-changed", h);
+    return () => window.removeEventListener("cina:watchlist-changed", h);
+  }, []);
   return () => set(n => n + 1);
 }
 
@@ -460,9 +465,19 @@ function PmQuickAdd({ film }) {
   if (!film || !film.id) return null;
   const on = window.isOnWatchlist && isOnWatchlist(film.id);
   return (
-    <button className={"pm-quick" + (on ? " is-on" : "")} aria-label={on ? `Remove ${film.title} from watchlist` : `Save ${film.title} to watchlist`} title={on ? "Saved to My List" : "Save to My List"}
-      onClick={(e) => { e.stopPropagation(); window.toggleWatchlist && toggleWatchlist(film.id); bump(); }}>
-      <Icon name={on ? "bookmark-fill" : "bookmark"} size={13}/>
+    <button
+      type="button"
+      className={"pm-quick" + (on ? " is-on" : "")}
+      aria-pressed={!!on}
+      aria-label={on ? `Remove ${film.title} from Watchlist` : `Add ${film.title} to Watchlist`}
+      title={on ? "Remove from Watchlist" : "Save to Watchlist"}
+      onClick={(e) => {
+        e.stopPropagation();
+        window.toggleWatchlist && toggleWatchlist(film.id);
+        bump();
+      }}
+    >
+      <Icon name={on ? "heart" : "heart-o"} size={14}/>
     </button>
   );
 }
@@ -630,62 +645,34 @@ function PmSeriesPoster({ film, badge, onClick, quick, studioLabel }) {
   const eps = Array.isArray(film.series) ? film.series : [];
   const totalEps = film.totalEpisodes || eps.length || 6;
   const season = film.season || 1;
-  const releasedCount = eps.filter(e => e.status === "released").length || totalEps;
-  const activeEp = stats.activeEp || eps.find(e => e.new) || eps.find(e => e.watched === 0 && e.status === "released") || eps[0];
   const b = badge !== undefined ? badge : { t: `S${season} · ${totalEps} EP`, red: Boolean(film.nftPremiere) };
   const dir = pmCreatorName(film);
 
   return (
     <PmCardShell className="pm-card--poster pm-card--series" onClick={onClick || (() => pmGo(pmDest(film)))} label={`${film.title} · Season ${season}, ${totalEps} episodes`}>
-      <div className="pm-series-stack" aria-hidden="true">
-        <span/>
-        <span/>
-      </div>
       <div className="pm-card__img" style={{ aspectRatio: "2 / 3", background: film.color }}>
         <PmImg kind={film.thumb}/>
         {b && <span className={"pm-badge" + (b.red ? " pm-badge--red" : "")}>{b.t}</span>}
         {quick !== false && <PmQuickAdd film={film}/>}
-        <div className="pm-ep-strip" aria-hidden="true">
-          <div className="pm-ep-strip__top">
-            <span>Season {season}</span>
-            <span>{stats.watchedEps || 0}/{totalEps} EP</span>
-          </div>
-          <div className="pm-ep-ticks" style={{ gridTemplateColumns: `repeat(${Math.min(12, Math.max(1, eps.length || totalEps))}, minmax(0, 1fr))` }}>
-            {(eps.length ? eps.slice(0, 12) : Array.from({ length: Math.min(12, totalEps) }, (_, i) => ({ ep: i + 1, watched: 0, status: "released" }))).map(ep => {
-              const sess = (window.SESSION?.continued || []).find(c => c.filmId === film.id && c.ep === ep.ep);
-              const w = sess && sess.dur ? Math.min(1, Math.max(ep.watched || 0, sess.t / sess.dur)) : (ep.watched || 0);
-              const done = w >= 0.95;
-              const sched = ep.status === "scheduled";
-              return (
-                <div key={ep.ep} className={"pm-ep-tick" + (done ? " is-done" : "") + (sched ? " is-sched" : "")}>
-                  {w > 0 && <span style={{ width: `${Math.round(w * 100)}%` }}/>}
-                </div>
-              );
-            })}
-          </div>
-          <span className="pm-ep-strip__sub">
-            {activeEp ? `E${String(activeEp.ep).padStart(2, "0")} · ${activeEp.title}` : `${releasedCount} episodes streaming`}
-          </span>
-        </div>
         <div className="pm-card__curtain">
           {(dir || studioLabel) && <span className="pm-card__dir">{[dir, studioLabel].filter(Boolean).join(" · ")}</span>}
           {film.logline && <span className="pm-card__log">{film.logline}</span>}
-          <PmQuickRate film={film}/>
           <div className="pm-card__foot">
             <span><Icon name="play" size={10}/>{stats.watched ? `Resume S${season}` : `Start S${season}`}</span>
             {film.rating && <span style={{ color: "var(--c-amber)" }}>★ {film.rating}</span>}
           </div>
         </div>
-        <div className={"pm-watch-line" + (stats.completed ? " is-done" : !stats.watched ? " is-idle" : "")}>
-          <span style={{ width: `${stats.pct}%` }}/>
-        </div>
+        {stats.watched && !stats.completed && (
+          <div className="pm-watch-line">
+            <span style={{ width: `${stats.pct}%` }}/>
+          </div>
+        )}
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
         <span className="pm-card__t">{film.title}</span>
         <span className="pm-card__m">
-          {[studioLabel ? `${dir} · ${studioLabel}` : `Season ${season} · ${totalEps} EP`, film.year, film.rating ? `★ ${film.rating}` : null, (window.getRating && getRating(film.id)) ? `You ${getRating(film.id)}/5` : null].filter(Boolean).join(" · ")}
+          {[studioLabel ? `${dir} · ${studioLabel}` : dir, `S${season} · ${totalEps} EP`, film.year].filter(Boolean).join(" · ")}
         </span>
-        <PmWatchFooter film={film} stats={stats}/>
       </div>
     </PmCardShell>
   );
@@ -706,32 +693,25 @@ function PmBranchedPoster({ film, badge, onClick, quick, studioLabel }) {
         <PmImg kind={film.thumb}/>
         {b && <span className={"pm-badge" + (b.red ? " pm-badge--red" : "")}>{b.t}</span>}
         {quick !== false && <PmQuickAdd film={film}/>}
-        <div className="pm-branch-corner" aria-hidden="true">
-          <PmBranchSvg tree={bInfo?.tree} compact/>
-          <div className="pm-ep-strip__top">
-            <span style={{ color: "var(--c-amber)" }}>{forks} Forks · {cuts} Cuts</span>
-            {bInfo && bInfo.roomSize > 0 && <span>{pmNum(bInfo.roomSize)} live</span>}
-          </div>
-        </div>
         <div className="pm-card__curtain">
           {(dir || studioLabel) && <span className="pm-card__dir">{[dir, studioLabel].filter(Boolean).join(" · ")}</span>}
           {film.logline && <span className="pm-card__log">{film.logline}</span>}
-          <PmQuickRate film={film}/>
           <div className="pm-card__foot">
             <span><Icon name="play" size={10}/>Enter Cut</span>
             {film.rating && <span style={{ color: "var(--c-amber)" }}>★ {film.rating}</span>}
           </div>
         </div>
-        <div className={"pm-watch-line" + (stats.completed ? " is-done" : !stats.watched ? " is-idle" : "")}>
-          <span style={{ width: `${stats.pct}%` }}/>
-        </div>
+        {stats.watched && !stats.completed && (
+          <div className="pm-watch-line">
+            <span style={{ width: `${stats.pct}%` }}/>
+          </div>
+        )}
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
         <span className="pm-card__t">{film.title}</span>
         <span className="pm-card__m">
-          {[studioLabel ? `${dir} · ${studioLabel}` : `${forks} Forks · ${cuts} Cuts`, film.year, film.rating ? `★ ${film.rating}` : null, (window.getRating && getRating(film.id)) ? `You ${getRating(film.id)}/5` : null].filter(Boolean).join(" · ")}
+          {[studioLabel ? `${dir} · ${studioLabel}` : dir, `${forks} Forks · ${cuts} Cuts`, film.year].filter(Boolean).join(" · ")}
         </span>
-        <PmWatchFooter film={film} stats={stats}/>
       </div>
     </PmCardShell>
   );
@@ -766,11 +746,10 @@ function PmBranchedCard({ film, tree: treeProp, userPath, onClick, badge }) {
     >
       <div className="pm-card__img" style={{ aspectRatio: "16 / 9", background: targetFilm?.color || tkc("panel-2") }}>
         <PmImg kind={targetFilm?.thumb || "sci-neon"}/>
-        <span className="pm-badge pm-badge--red pm-card__badge-pushed">
-          {badge?.t || `● Live · ${cuts} Cuts`}
+        <span className="pm-badge pm-badge--red">
+          {badge?.t || `Live · ${cuts} Cuts`}
         </span>
         {targetFilm && <PmQuickAdd film={targetFilm}/>}
-        {targetFilm && <PmQuickRate film={targetFilm} className="pm-quick-rate--still"/>}
         <div className="pm-card__over" style={{ paddingBottom: "1rem", flexDirection: "column", alignItems: "stretch", gap: "0.45rem" }}>
           <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: "0.65rem" }}>
             <div style={{ minWidth: 0 }}>
@@ -793,9 +772,11 @@ function PmBranchedCard({ film, tree: treeProp, userPath, onClick, badge }) {
             </div>
           )}
         </div>
-        <div className={"pm-watch-line" + (stats.completed ? " is-done" : !stats.watched ? " is-idle" : "")}>
-          <span style={{ width: `${stats.pct}%` }}/>
-        </div>
+        {stats.watched && !stats.completed && (
+          <div className="pm-watch-line">
+            <span style={{ width: `${stats.pct}%` }}/>
+          </div>
+        )}
       </div>
 
       <div className="pm-branch-panel">
@@ -824,8 +805,6 @@ function PmBranchedCard({ film, tree: treeProp, userPath, onClick, badge }) {
             <dd>{userPath ? userPath.join("·") : (leadGlyphs || `${forks.length} forks`)}</dd>
           </div>
         </dl>
-
-        <PmWatchFooter film={targetFilm || { id: tree.filmId, runtime: `${runtimeMin}m` }} stats={stats}/>
       </div>
     </div>
   );
@@ -852,30 +831,30 @@ function PmPoster({ film, badge, onClick, quick, studioLabel }) {
         <div className="pm-card__curtain">
           {(dir || studioLabel) && <span className="pm-card__dir">{[dir, studioLabel].filter(Boolean).join(" · ")}</span>}
           {film.logline && <span className="pm-card__log">{film.logline}</span>}
-          <PmQuickRate film={film}/>
           <div className="pm-card__foot">
             <span><Icon name="play" size={10}/>{stats.watched && !stats.completed ? "Resume" : "Watch"}</span>
             {film.rating && <span style={{ color: "var(--c-amber)" }}>★ {film.rating}</span>}
           </div>
         </div>
-        <div className={"pm-watch-line" + (stats.completed ? " is-done" : !stats.watched ? " is-idle" : "")}>
-          <span style={{ width: `${stats.pct}%` }}/>
-        </div>
+        {stats.watched && !stats.completed && (
+          <div className="pm-watch-line">
+            <span style={{ width: `${stats.pct}%` }}/>
+          </div>
+        )}
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
         <span className="pm-card__t">{film.title}</span>
-        <span className="pm-card__m">{[studioLabel ? `${dir} · ${studioLabel} · ${film.year}` : pmMeta(film, true), (window.getRating && getRating(film.id)) ? `You ${getRating(film.id)}/5` : null].filter(Boolean).join(" · ")}</span>
-        <PmWatchFooter film={film} stats={stats}/>
+        <span className="pm-card__m">{[studioLabel ? `${dir} · ${studioLabel}` : dir, film.year, film.runtime].filter(Boolean).join(" · ")}</span>
       </div>
     </PmCardShell>
   );
 }
 
-function PmStill({ film, title, meta, sub, thumb, progress, badge, onClick, quick = true, showWatch = true }) {
+function PmStill({ film, title, meta, sub, thumb, progress, badge, onClick, quick = true }) {
   useSession && useSession();
   if (!film && !title) return null;
   const hasQuick = quick !== false && film?.id && (window.CATALOG || []).some(c => c.id === film.id);
-  const stats = film ? pmWatchStats(film, progress) : { ratio: progress || 0, pct: Math.round((progress || 0) * 100), watched: (progress || 0) > 0, completed: (progress || 0) >= 0.96, statusLabel: (progress || 0) > 0 ? `Watched · ${Math.round((progress || 0) * 100)}%` : "Not watched", timeLabel: "—" };
+  const stats = film ? pmWatchStats(film, progress) : { ratio: progress || 0, pct: Math.round((progress || 0) * 100), watched: (progress || 0) > 0, completed: (progress || 0) >= 0.96 };
   const barRatio = progress != null ? progress : stats.ratio;
   const bInfo = film ? pmBranchInfo(film) : null;
   const effBadge = badge !== undefined ? badge : (bInfo ? { t: `Branched · ${bInfo.totalCuts} Cuts`, red: true } : null);
@@ -883,21 +862,21 @@ function PmStill({ film, title, meta, sub, thumb, progress, badge, onClick, quic
     <PmCardShell onClick={onClick || (() => pmGo(pmDest(film)))} label={title || film.title}>
       <div className="pm-card__img" style={{ aspectRatio: "16 / 9", background: film?.color }}>
         <PmImg kind={thumb || film?.thumb}/>
-        {effBadge && <span className={"pm-badge" + (effBadge.red ? " pm-badge--red" : "") + " pm-card__badge-pushed"}>{effBadge.t}</span>}
+        {effBadge && <span className={"pm-badge" + (effBadge.red ? " pm-badge--red" : "")}>{effBadge.t}</span>}
         {hasQuick && <PmQuickAdd film={film}/>}
-        {film?.id && <PmQuickRate film={film} className="pm-quick-rate--still"/>}
-        <div className="pm-card__over" style={{ paddingBottom: "1.1rem" }}>
+        <div className="pm-card__over" style={{ paddingBottom: barRatio > 0 && barRatio < 0.96 ? "1rem" : "0.75rem" }}>
           <span className="pm-card__ot">{title || film.title}</span>
           <span className="pm-card__cue" aria-hidden="true"><Icon name="play" size={10}/>Watch</span>
         </div>
-        <div className={"pm-watch-line" + (stats.completed ? " is-done" : barRatio <= 0 ? " is-idle" : "")}>
-          <span style={{ width: `${Math.round(Math.min(1, Math.max(0, barRatio)) * 100)}%` }}/>
-        </div>
+        {barRatio > 0 && barRatio < 0.96 && (
+          <div className="pm-watch-line">
+            <span style={{ width: `${Math.round(Math.min(1, Math.max(0, barRatio)) * 100)}%` }}/>
+          </div>
+        )}
       </div>
-      {(meta !== null || sub || (showWatch && film)) && <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
-        {meta !== null && <span className="pm-card__m">{[meta || pmMeta(film, true), film?.id && window.getRating && getRating(film.id) ? `You ${getRating(film.id)}/5` : null].filter(Boolean).join(" · ")}</span>}
+      {(meta !== null || sub) && <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
+        {meta !== null && <span className="pm-card__m">{meta || pmMeta(film, true)}</span>}
         {sub && <span className="pm-card__s">{sub}</span>}
-        {showWatch && meta !== null && film && <PmWatchFooter film={film} stats={stats}/>}
       </div>}
     </PmCardShell>
   );
@@ -1071,13 +1050,13 @@ function PmWatchlistBtn({ film, glass, icon }) {
   const bump = useWatchlistTick();
   const on = window.isOnWatchlist && window.isOnWatchlist(film.id);
   if (icon) return (
-    <button className={"pm-btn pm-btn--icon" + (glass ? " pm-btn--glass" : "") + (on ? " pm-btn--on" : "")} aria-label={on ? "Remove from My List" : "Save to My List"} title={on ? "Saved to My List" : "Save to My List"} onClick={() => { window.toggleWatchlist && window.toggleWatchlist(film.id); bump(); }}>
-      <Icon name={on ? "bookmark-fill" : "bookmark"} size={15}/>
+    <button type="button" className={"pm-btn pm-btn--icon" + (glass ? " pm-btn--glass" : "") + (on ? " pm-btn--on" : "")} aria-pressed={!!on} aria-label={on ? "Remove from Watchlist" : "Save to Watchlist"} title={on ? "Saved to Watchlist" : "Save to Watchlist"} onClick={() => { window.toggleWatchlist && window.toggleWatchlist(film.id); bump(); }}>
+      <Icon name={on ? "heart" : "heart-o"} size={15}/>
     </button>
   );
   return (
-    <button className={"pm-btn" + (glass ? " pm-btn--glass" : "") + (on ? " pm-btn--on" : "")} onClick={() => { window.toggleWatchlist && window.toggleWatchlist(film.id); bump(); }}>
-      <Icon name={on ? "bookmark-fill" : "bookmark"} size={14}/>{on ? "Saved to My List" : "My List"}
+    <button type="button" className={"pm-btn" + (glass ? " pm-btn--glass" : "") + (on ? " pm-btn--on" : "")} aria-pressed={!!on} onClick={() => { window.toggleWatchlist && window.toggleWatchlist(film.id); bump(); }}>
+      <Icon name={on ? "heart" : "heart-o"} size={14}/>{on ? "In Watchlist" : "Add to Watchlist"}
     </button>
   );
 }

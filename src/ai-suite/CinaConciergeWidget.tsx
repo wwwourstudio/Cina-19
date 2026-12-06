@@ -1144,32 +1144,33 @@ export const CinaConciergeWidget: React.FC<{
   return (
     <div className="cina-voice-orb-wrap" data-state={busy ? 'thinking' : orbState}>
       {chatOpen && (
-        <section className="cina-ai-copilot" role="dialog" aria-label="Cina AI Architect">
+        <section className="cina-ai-copilot" role="dialog" aria-label="Cina Concierge">
           <div
             style={{
-              padding: '12px 14px',
-              borderBottom: '1px solid rgba(255,255,255,0.1)',
+              padding: '13px 16px',
+              borderBottom: '1px solid #26231F',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               gap: 10,
-              background: 'rgba(18,18,24,0.9)',
+              background: '#161412',
             }}
           >
             <div>
               <div
                 style={{
-                  fontFamily: 'var(--f-mono)',
-                  fontSize: '0.68rem',
-                  letterSpacing: '0.16em',
-                  color: 'var(--c-amber)',
-                  fontWeight: 700,
+                  fontFamily: 'var(--f-display)',
+                  fontStyle: 'italic',
+                  fontSize: '1.05rem',
+                  color: '#F3EFE8',
+                  fontWeight: 500,
+                  lineHeight: 1.1,
                 }}
               >
-                CINA AI ARCHITECT
+                Director Companion
               </div>
-              <div style={{ fontSize: '0.78rem', color: 'var(--c-ink-3)', marginTop: 2 }}>
-                {isActive ? `Live voice · ${orbState}` : 'Chat to generate or restyle your entire site'}
+              <div style={{ fontFamily: 'var(--f-mono)', fontSize: '0.66rem', letterSpacing: '0.1em', textTransform: 'uppercase', color: '#9C9488', marginTop: 4 }}>
+                {isActive ? `Live audio · ${orbState}` : 'Site architect & archive guide'}
               </div>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -1177,30 +1178,30 @@ export const CinaConciergeWidget: React.FC<{
                 type="button"
                 onClick={() => void startLiveVoice()}
                 style={{
-                  padding: '5px 10px',
+                  padding: '5px 11px',
                   borderRadius: 2,
-                  border: `1px solid ${isActive ? 'var(--c-amber)' : 'rgba(255,255,255,0.16)'}`,
-                  background: isActive ? 'rgba(232,163,61,0.18)' : 'transparent',
-                  color: isActive ? 'var(--c-amber)' : 'var(--c-ink-2)',
+                  border: `1px solid ${isActive ? '#D99B38' : '#2E2A24'}`,
+                  background: isActive ? 'rgba(217,155,56,0.16)' : 'transparent',
+                  color: isActive ? '#D99B38' : '#C9C3B8',
                   fontFamily: 'var(--f-mono)',
-                  fontSize: '0.66rem',
-                  letterSpacing: '0.1em',
+                  fontSize: '0.64rem',
+                  letterSpacing: '0.12em',
                   cursor: 'pointer',
                 }}
               >
-                {isActive ? 'STOP MIC' : 'VOICE'}
+                {isActive ? 'Stop Mic' : 'Voice'}
               </button>
               <button
                 type="button"
                 onClick={() => setChatOpen(false)}
-                aria-label="Close AI Architect"
+                aria-label="Close Companion"
                 style={{
                   width: 28,
                   height: 28,
                   borderRadius: 2,
-                  border: '1px solid rgba(255,255,255,0.14)',
+                  border: '1px solid #2E2A24',
                   background: 'transparent',
-                  color: 'var(--c-ink-3)',
+                  color: '#9C9488',
                   cursor: 'pointer',
                   fontSize: '1rem',
                   lineHeight: 1,
@@ -1216,7 +1217,7 @@ export const CinaConciergeWidget: React.FC<{
             style={{
               flex: 1,
               overflowY: 'auto',
-              padding: '12px 14px',
+              padding: '14px 16px',
               display: 'flex',
               flexDirection: 'column',
               gap: 10,
@@ -1228,24 +1229,24 @@ export const CinaConciergeWidget: React.FC<{
                 style={{
                   alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start',
                   maxWidth: '90%',
-                  padding: '9px 12px',
+                  padding: '10px 12px',
                   borderRadius: 2,
                   background:
                     m.role === 'user'
-                      ? 'rgba(232, 163, 61, 0.16)'
+                      ? 'rgba(217, 155, 56, 0.14)'
                       : m.error
-                      ? 'rgba(185, 65, 52, 0.18)'
-                      : 'rgba(255, 255, 255, 0.05)',
+                      ? 'rgba(185, 65, 52, 0.16)'
+                      : '#181614',
                   border: `1px solid ${
                     m.role === 'user'
-                      ? 'rgba(232, 163, 61, 0.36)'
+                      ? 'rgba(217, 155, 56, 0.34)'
                       : m.error
                       ? 'rgba(185, 65, 52, 0.45)'
-                      : 'rgba(255, 255, 255, 0.09)'
+                      : '#26231F'
                   }`,
                   fontSize: '0.84rem',
-                  lineHeight: 1.48,
-                  color: m.error ? '#ffb4ab' : 'var(--c-ink)',
+                  lineHeight: 1.5,
+                  color: m.error ? '#ffb4ab' : '#F3EFE8',
                 }}
               >
                 <div>{m.text}</div>
@@ -1254,39 +1255,39 @@ export const CinaConciergeWidget: React.FC<{
                     style={{
                       marginTop: 8,
                       paddingTop: 8,
-                      borderTop: '1px solid rgba(255,255,255,0.1)',
+                      borderTop: '1px solid #26231F',
                       display: 'flex',
                       flexWrap: 'wrap',
                       gap: 6,
                       fontFamily: 'var(--f-mono)',
                       fontSize: '0.66rem',
-                      color: 'var(--c-amber)',
+                      color: '#D99B38',
                     }}
                   >
-                    <span>✓ {m.sitePlan.sections?.length || 0} SECTIONS</span>
+                    <span>{m.sitePlan.sections?.length || 0} sections</span>
                     {m.sitePlan.theme?.headlineFont && (
-                      <span>· TYPE: {String(m.sitePlan.theme.headlineFont).toUpperCase()}</span>
+                      <span>· {String(m.sitePlan.theme.headlineFont)}</span>
                     )}
                     {Array.isArray(m.sitePlan.blogPosts) && m.sitePlan.blogPosts.length > 0 && (
-                      <span>· {m.sitePlan.blogPosts.length} POSTS</span>
+                      <span>· {m.sitePlan.blogPosts.length} posts</span>
                     )}
                     {Array.isArray(m.sitePlan.storeProducts) && m.sitePlan.storeProducts.length > 0 && (
-                      <span>· {m.sitePlan.storeProducts.length} PRODUCTS</span>
+                      <span>· {m.sitePlan.storeProducts.length} items</span>
                     )}
                     {!window.location.hash.includes('/build') && (
                       <a
                         href="index.html#/build"
                         style={{
                           marginLeft: 'auto',
-                          color: '#0A0A0C',
-                          background: 'var(--c-amber)',
-                          padding: '3px 8px',
+                          color: '#0A0A0A',
+                          background: '#D99B38',
+                          padding: '3px 9px',
                           borderRadius: 2,
                           textDecoration: 'none',
-                          fontWeight: 700,
+                          fontWeight: 600,
                         }}
                       >
-                        OPEN BUILDER →
+                        Open Builder
                       </a>
                     )}
                   </div>
@@ -1300,29 +1301,30 @@ export const CinaConciergeWidget: React.FC<{
                   alignSelf: 'flex-start',
                   padding: '8px 12px',
                   borderRadius: 2,
-                  background: 'rgba(255,255,255,0.04)',
-                  border: '1px solid rgba(255,255,255,0.08)',
+                  background: '#181614',
+                  border: '1px solid #26231F',
                   fontFamily: 'var(--f-mono)',
                   fontSize: '0.7rem',
-                  letterSpacing: '0.1em',
-                  color: 'var(--c-amber)',
+                  letterSpacing: '0.08em',
+                  color: '#D99B38',
                 }}
               >
-                COMPOSING ARCHITECTURE, TYPOGRAPHY &amp; COPY…
+                Preparing layout &amp; typography…
               </div>
             )}
 
             {messages.length <= 2 && !busy && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 5, marginTop: 4 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 4 }}>
                 <div
                   style={{
                     fontFamily: 'var(--f-mono)',
                     fontSize: '0.64rem',
                     letterSpacing: '0.12em',
-                    color: 'var(--c-ink-4)',
+                    textTransform: 'uppercase',
+                    color: '#7F786E',
                   }}
                 >
-                  TRY A ONE-CLICK BUILD PROMPT
+                  Suggested prompts
                 </div>
                 {quickPrompts.map((qp) => (
                   <button
@@ -1331,17 +1333,26 @@ export const CinaConciergeWidget: React.FC<{
                     onClick={() => void sendPrompt(qp)}
                     style={{
                       textAlign: 'left',
-                      padding: '7px 10px',
+                      padding: '8px 10px',
                       borderRadius: 2,
-                      background: 'rgba(255,255,255,0.03)',
-                      border: '1px solid rgba(255,255,255,0.1)',
-                      color: 'var(--c-ink-2)',
+                      background: '#161412',
+                      border: '1px solid #26231F',
+                      color: '#C9C3B8',
                       fontSize: '0.78rem',
                       cursor: 'pointer',
-                      lineHeight: 1.35,
+                      lineHeight: 1.4,
+                      transition: 'border-color 0.16s ease, color 0.16s ease',
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.borderColor = '#D99B38';
+                      e.currentTarget.style.color = '#F3EFE8';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.borderColor = '#26231F';
+                      e.currentTarget.style.color = '#C9C3B8';
                     }}
                   >
-                    ✦ {qp}
+                    {qp}
                   </button>
                 ))}
               </div>
@@ -1355,25 +1366,25 @@ export const CinaConciergeWidget: React.FC<{
             }}
             style={{
               padding: '10px 12px',
-              borderTop: '1px solid rgba(255,255,255,0.1)',
+              borderTop: '1px solid #26231F',
               display: 'flex',
               gap: 6,
-              background: 'rgba(10,10,13,0.96)',
+              background: '#0E0D0C',
             }}
           >
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Describe the site, fonts, sections, or store to build…"
+              placeholder="Ask about films, or describe a site to draft…"
               disabled={busy}
               style={{
                 flex: 1,
                 minWidth: 0,
                 padding: '8px 10px',
                 borderRadius: 2,
-                border: '1px solid rgba(255,255,255,0.16)',
-                background: '#08080a',
-                color: 'var(--c-ink)',
+                border: '1px solid #2E2A24',
+                background: '#0A0A0A',
+                color: '#F3EFE8',
                 fontSize: '0.84rem',
                 outline: 'none',
               }}
@@ -1385,16 +1396,16 @@ export const CinaConciergeWidget: React.FC<{
                 padding: '0 14px',
                 borderRadius: 2,
                 border: 'none',
-                background: busy || !input.trim() ? 'rgba(255,255,255,0.1)' : 'var(--c-amber)',
-                color: busy || !input.trim() ? 'var(--c-ink-4)' : '#0a0a0c',
+                background: busy || !input.trim() ? '#26231F' : '#D99B38',
+                color: busy || !input.trim() ? '#7F786E' : '#0A0A0A',
                 fontFamily: 'var(--f-mono)',
-                fontSize: '0.72rem',
-                fontWeight: 700,
+                fontSize: '0.7rem',
+                fontWeight: 600,
                 letterSpacing: '0.1em',
                 cursor: busy || !input.trim() ? 'default' : 'pointer',
               }}
             >
-              BUILD
+              Send
             </button>
           </form>
         </section>
@@ -1405,9 +1416,9 @@ export const CinaConciergeWidget: React.FC<{
           type="button"
           onClick={() => setChatOpen((o) => !o)}
           className={`cina-voice-orb ${isActive ? 'cina-voice-orb--active' : ''}`}
-          aria-label={chatOpen ? 'Minimize Cina AI Architect' : 'Open Cina AI Architect'}
+          aria-label={chatOpen ? 'Minimize Director Companion' : 'Open Director Companion'}
           aria-expanded={chatOpen}
-          title={chatOpen ? 'Close Cina AI Architect (Esc)' : 'Open Cina AI Chat & Site Builder'}
+          title={chatOpen ? 'Close companion (Esc)' : 'Open companion'}
         >
           <canvas
             ref={canvasRef}
@@ -1415,16 +1426,6 @@ export const CinaConciergeWidget: React.FC<{
             aria-hidden="true"
           />
         </button>
-        {!chatOpen && (
-          <button
-            type="button"
-            onClick={() => setChatOpen(true)}
-            className="cina-orb-badge"
-            title="Chat with Cina AI to build your website"
-          >
-            ✦ AI ARCHITECT
-          </button>
-        )}
       </div>
     </div>
   );

@@ -687,7 +687,7 @@ function StepPrompt({ prompt, setPrompt, cinaRewrite, rewriting }) {
           cursor: rewriting ? "default" : "pointer",
           fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", letterSpacing: ".16em",
           fontWeight: 700, textTransform: "uppercase",
-        }}>{rewriting ? "Cina is thinking…" : "✦ Cina rewrites"}</button>
+        }}>{rewriting ? "Refining…" : "Refine prompt"}</button>
         <button onClick={() => setPrompt("")} style={{
           padding: "10px 12px", background: "transparent", color: "var(--c-ink-3)",
           border: "1px solid var(--c-line-2)", borderRadius: "var(--r-1)", cursor: "pointer",

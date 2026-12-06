@@ -205,7 +205,7 @@ function Player({ film, autoplay = true }) {
           padding: "9px 14px", background: "rgba(0,0,0,.72)", backdropFilter: "blur(8px)",
           border: "1px solid rgba(255,255,255,.3)", borderRadius: "var(--r-2)", cursor: "pointer",
           color: tkc("white"), fontSize: "var(--fs-label)", letterSpacing: ".16em", fontWeight: 600,
-        }}>✦ SHOP THIS LOOK</button>
+        }}>SHOP THIS LOOK</button>
       )}
 
       {hover && playing && yc.letters.length > 0 && !yc.open && !adGate.showAds && !fm.active && !shop.open && (
@@ -229,7 +229,7 @@ function Player({ film, autoplay = true }) {
           padding: "9px 14px", background: "rgba(0,0,0,.72)", backdropFilter: "blur(8px)",
           border: "1px solid rgba(255,255,255,.3)", borderRadius: "var(--r-2)", cursor: "pointer",
           color: tkc("white"), fontSize: "var(--fs-label)", letterSpacing: ".16em", fontWeight: 600,
-        }}>SKIP INTRO · ✦ AI</button>
+        }}>SKIP INTRO</button>
       )}
 
       {/* Cina Intelligence rail */}
@@ -327,7 +327,7 @@ function Player({ film, autoplay = true }) {
             color: aiOpen ? "var(--c-amber)" : tkc("white"),
             padding: "5px 10px", borderRadius: "var(--r-1)",
             fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", letterSpacing: ".16em", fontWeight: 600,
-          }}>✦ CINA</button>
+          }}>COMPANION</button>
           <button onClick={() => {
               if (!entitledCommentary) { setPaywallOpen(true); return; }
               setCommentaryOn(o => !o);

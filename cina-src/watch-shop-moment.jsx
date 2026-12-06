@@ -94,7 +94,7 @@
     return (
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         <div style={{ padding: compact ? "4px 2px 6px" : "8px 2px 10px" }}>
-          <div className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "var(--c-amber)", fontWeight: 700 }}>✦ SHOPPING IS OFF</div>
+          <div className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "var(--c-amber)", fontWeight: 700 }}>COMMERCE OFF</div>
           <div style={{ fontFamily: "var(--f-display)", fontStyle: "italic", fontSize: compact ? 16 : 19, color: tkc("white"), marginTop: 5, lineHeight: 1.25 }}>Connect a platform to shop the film.</div>
           <div style={{ fontSize: "var(--fs-body)", color: "rgba(255,255,255,.55)", lineHeight: 1.55, marginTop: 4 }}>Wardrobe pieces become buyable the moment a platform is linked. {Math.round(SM_COMMERCE.commissionRate * 100)}% of every sale supports the director.</div>
         </div>
@@ -181,7 +181,7 @@
         }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <div style={{ flex: 1 }}>
-              <div className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "var(--c-amber)", fontWeight: 700 }}>✦ SHOP THE SCENE</div>
+              <div className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "var(--c-amber)", fontWeight: 700 }}>WARDROBE IN SCENE</div>
               <div className="t-display" style={{ fontStyle: "italic", fontSize: "var(--fs-lead)", color: tkc("white"), marginTop: 3 }}>{film.title}</div>
               <div className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "rgba(255,255,255,.4)", marginTop: 3 }}>PAUSED · AS WORN IN THIS SCENE</div>
             </div>

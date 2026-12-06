@@ -947,7 +947,7 @@ function BranchedViewerV4({ filmId }) {
               color: aiOpen ? tree.accentColor : "rgba(255,255,255,.85)", cursor: "pointer",
               fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", letterSpacing: ".16em",
               fontWeight: 700, textTransform: "uppercase",
-            }}>✦ Cina AI</button>
+            }}>Companion</button>
           </div>
 
           {/* Pre-fork warning */}

@@ -758,7 +758,7 @@ function IdentityTab({ actor, state, setState }) {
                 fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)",
                 letterSpacing: ".16em", cursor: state.refs >= state.target ? "default" : "pointer",
                 fontWeight: 600, textTransform: "uppercase",
-              }}>✦ Generate w/ Flux</button>
+              }}>Generate reference</button>
               <span style={{ flex: 1 }}/>
               <button onClick={addBatch} style={{
                 padding: "7px 12px",

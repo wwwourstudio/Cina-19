@@ -275,8 +275,11 @@ function PmExpandableTrailerModal({ film, studioLabel, onClose }) {
   const progNote = window.PROGRAMMER_NOTES && window.PROGRAMMER_NOTES[film.id];
   const rawCast = (window.getCastForFilm && window.getCastForFilm(film.id)) || [];
   const castList = rawCast.length > 0
-    ? rawCast
-    : (window.CAST || []).slice(0, 4);
+    ? rawCast.map(entry => (entry && entry.actor ? entry : { actor: entry, role: null })).filter(x => x.actor)
+    : (window.CAST || []).slice(0, 4).map(actor => ({
+        actor,
+        role: (actor.roles || []).find(r => r.filmId === film.id) || (actor.roles || [])[0] || null,
+      }));
   const isSeries = film.kind === "series";
   const ctaLabel = isSeries ? "Open Series" : film.free ? "Watch Free" : `Watch · $${film.rent || "4.99"}`;
   const mediaSrc = film.trailerUrl || film.videoUrl || (typeof film.video === "string" ? film.video : null);
@@ -431,7 +434,7 @@ function PmExpandableTrailerModal({ film, studioLabel, onClose }) {
               padding: "0.22rem 0.55rem",
               borderRadius: "2px",
             }}>
-              {playing ? "● PREVIEW REEL PLAYING" : "❚❚ PAUSED"}
+              {playing ? "PREVIEW PLAYING" : "PAUSED"}
             </span>
             <span className="t-mono t-num" style={{
               fontSize: "0.64rem",
@@ -529,7 +532,7 @@ function PmExpandableTrailerModal({ film, studioLabel, onClose }) {
                 {film.logline || "An original independent work screening exclusively on Cina."}
               </p>
               {progNote && (
-                <p style={{ margin: "0.75rem 0 0", paddingLeft: "0.85rem", borderLeft: "2px solid var(--c-amber)", fontFamily: "var(--f-display)", fontStyle: "italic", fontSize: "0.95rem", lineHeight: 1.5, color: "var(--c-ink-3)" }}>
+                <p style={{ margin: "0.75rem 0 0", paddingTop: "0.65rem", borderTop: "1px solid var(--c-line)", fontFamily: "var(--f-display)", fontStyle: "italic", fontSize: "0.95rem", lineHeight: 1.5, color: "var(--c-ink-3)" }}>
                   “{progNote}”
                 </p>
               )}
@@ -580,12 +583,16 @@ function PmExpandableTrailerModal({ film, studioLabel, onClose }) {
               </div>
             ) : (
               <div style={{ display: "flex", flexDirection: "column", gap: "0.55rem" }}>
-                {castList.map((actor) => {
-                  const credit = (actor.roles || []).find(r => r.filmId === film.id);
-                  const roleLabel = credit?.role || actor.role || "Featured Performer";
+                {castList.map(({ actor, role }, idx) => {
+                  const credit = role || (actor.roles || []).find(r => r.filmId === film.id) || null;
+                  const roleLabel =
+                    (typeof credit === "string" ? credit : credit?.as)
+                    || (typeof actor.role === "string" ? actor.role : actor.role?.as)
+                    || actor.archetype
+                    || (credit?.lead ? "Lead Performer" : "Featured Performer");
                   return (
                     <button
-                      key={actor.id || actor.name}
+                      key={actor.id || actor.name || idx}
                       type="button"
                       onClick={() => { onClose && onClose(); pmGo(`/cast/${actor.id}`); }}
                       style={{
@@ -612,10 +619,10 @@ function PmExpandableTrailerModal({ film, studioLabel, onClose }) {
                       </div>
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontSize: "var(--fs-body)", fontWeight: 600, color: "var(--c-ink)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                          {actor.name}
+                          {String(actor.name || "Cina Performer")}
                         </div>
                         <div className="pm-k" style={{ color: "var(--c-ink-3)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                          {roleLabel}
+                          {String(roleLabel)}
                         </div>
                       </div>
                       <span style={{ color: "var(--c-amber)", fontSize: "0.85rem", flexShrink: 0 }}>→</span>
@@ -639,40 +646,6 @@ function PmFeaturedCinemaIndex({ catalog, studios, creators }) {
   const [selectedGenres, setSelectedGenres] = usPm([]);
   const [expanded, setExpanded] = usPm(false);
   const [trailerItem, setTrailerItem] = usPm(null);
-
-  const sessionVersion = (window.SESSION && window.SESSION.v) || 0;
-  const continueWatching = umPm(() => {
-    const entries = (window.SESSION && Array.isArray(window.SESSION.continued)) ? window.SESSION.continued : [];
-    const byFilm = new Map();
-    entries.forEach(entry => {
-      if (!entry || !entry.filmId) return;
-      const dur = Number(entry.dur) || 0;
-      const t = Number(entry.t) || 0;
-      if (t <= 0 || dur <= 0) return;
-      const ratio = t / dur;
-      if (ratio >= 0.96) return;
-      const prev = byFilm.get(entry.filmId);
-      if (!prev || (entry.at || 0) > (prev.at || 0)) {
-        byFilm.set(entry.filmId, { ...entry, t, dur, pct: Math.max(1, Math.min(99, Math.round(ratio * 100))) });
-      }
-    });
-    return Array.from(byFilm.values())
-      .sort((a, b) => (b.at || 0) - (a.at || 0))
-      .map(entry => {
-        const film = (catalog || []).find(f => f.id === entry.filmId);
-        if (!film) return null;
-        const leftMin = Math.max(1, Math.round((entry.dur - entry.t) / 60));
-        return {
-          ...entry,
-          film,
-          studio: pmResolveStudio(film, studios, creators),
-          director: pmCreatorName(film),
-          leftMin,
-          ago: pmFormatWatchedAgo(entry.at),
-        };
-      })
-      .filter(Boolean);
-  }, [catalog, studios, creators, sessionVersion]);
 
   const enriched = umPm(() => {
     return (catalog || []).map(f => {
@@ -767,96 +740,6 @@ function PmFeaturedCinemaIndex({ catalog, studios, creators }) {
         }
       }}
     >
-      {/* Continue Watching row — partially watched titles ordered by most recent activity */}
-      {continueWatching.length > 0 && (
-        <div
-          aria-label="Continue Watching"
-          style={{
-            marginBottom: "2rem",
-            paddingBottom: "1.6rem",
-            borderBottom: "1px solid var(--c-line)",
-          }}
-        >
-          <div style={{
-            display: "flex",
-            alignItems: "baseline",
-            justifyContent: "space-between",
-            flexWrap: "wrap",
-            gap: "0.5rem 1rem",
-            marginBottom: "0.9rem",
-          }}>
-            <span className="pm-k" style={{ color: "var(--c-ink)" }}>
-              <b>Continue Watching</b> · Ordered by most recent activity
-            </span>
-            <span className="pm-k t-num" style={{ color: "var(--c-ink-3)" }}>
-              {continueWatching.length} in progress
-            </span>
-          </div>
-
-          <div
-            className="pm-rail"
-            style={{
-              "--pm-col": "clamp(16rem, 23.5%, 24rem)",
-            }}
-          >
-            {continueWatching.map(({ film, pct, leftMin, ago, ep, t, dur, studio, director }) => {
-              const userR = window.getRating ? getRating(film.id) : 0;
-              return (
-                <PmCardShell
-                  key={`${film.id}-${ep || "f"}`}
-                  label={`Resume ${film.title} at ${pct}%`}
-                  onClick={() => {
-                    if (window.recordWatchActivity) {
-                      window.recordWatchActivity(film.id, t, dur, ep);
-                    }
-                    pmGo(pmDest(film));
-                  }}
-                >
-                  <div className="pm-card__img" style={{ aspectRatio: "16 / 9", background: film.color }}>
-                    <PmImg kind={film.thumb}/>
-                    <span className="pm-badge pm-badge--red pm-card__badge-pushed t-num">Resume · {pct}%</span>
-                    <span
-                      className="t-mono t-num"
-                      style={{
-                        position: "absolute",
-                        right: "0.5rem",
-                        top: "0.5rem",
-                        zIndex: 3,
-                        padding: "0.18rem 0.45rem",
-                        fontSize: "0.58rem",
-                        letterSpacing: "0.1em",
-                        textTransform: "uppercase",
-                        background: "rgba(10,10,12,.78)",
-                        border: "1px solid rgba(255,255,255,.16)",
-                        color: "var(--c-ink-2)",
-                      }}
-                    >
-                      {ago}
-                    </span>
-                    <PmQuickRate film={film} className="pm-quick-rate--still"/>
-                    <div className="pm-card__over" style={{ paddingBottom: "1rem" }}>
-                      <span className="pm-card__ot">{film.title}</span>
-                      <span className="pm-card__cue" aria-hidden="true"><Icon name="play" size={10}/>Resume</span>
-                    </div>
-                    <div className="pm-watch-line" aria-label={`${pct}% watched`}>
-                      <span style={{ width: `${pct}%` }}/>
-                    </div>
-                  </div>
-                  <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                    <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: "0.5rem" }}>
-                      <span className="pm-card__t">{film.title}</span>
-                      <span className="pm-k t-num" style={{ color: "var(--c-amber)", flexShrink: 0 }}>{leftMin}m left</span>
-                    </div>
-                    <span className="pm-card__m">
-                      {[director, studio, ep ? `Ep ${ep}` : null, userR ? `You ${userR}/5` : null].filter(Boolean).join(" · ")}
-                    </span>
-                  </div>
-                </PmCardShell>
-              );
-            })}
-          </div>
-        </div>
-      )}
 
       {/* Searchable index controls */}
       <div style={{
@@ -1038,6 +921,82 @@ function PmFeaturedCinemaIndex({ catalog, studios, creators }) {
           {visible.map(({ film, studio }) => (
             <PmPoster
               key={film.id}
+              film={film}
+              studioLabel={studio}
+              onClick={() => setTrailerItem({ film, studio })}
+            />
+          ))}
+        </div>
+      )}
+
+      {trailerItem && (
+        <PmExpandableTrailerModal
+          film={trailerItem.film}
+          studioLabel={trailerItem.studio}
+          onClose={() => setTrailerItem(null)}
+        />
+      )}
+    </PmSection>
+  );
+}
+
+function PmWatchlistSection({ catalog, studios, creators }) {
+  useSession && useSession();
+  usePmState();
+  const [trailerItem, setTrailerItem] = usPm(null);
+  const [, setTick] = usPm(0);
+
+  uePm(() => {
+    const h = () => setTick(n => n + 1);
+    window.addEventListener("cina:watchlist-changed", h);
+    window.addEventListener("storage", h);
+    return () => {
+      window.removeEventListener("cina:watchlist-changed", h);
+      window.removeEventListener("storage", h);
+    };
+  }, []);
+
+  const savedIds = (window.SESSION && Array.isArray(window.SESSION.watchlist)) ? window.SESSION.watchlist : [];
+  const savedItems = umPm(() => {
+    return savedIds
+      .map(id => (catalog || []).find(f => f.id === id))
+      .filter(Boolean)
+      .map(film => ({
+        film,
+        studio: pmResolveStudio(film, studios, creators),
+      }));
+  }, [savedIds.join(","), catalog, studios, creators]);
+
+  return (
+    <PmSection
+      id="watchlist-section"
+      title="Your Watchlist"
+      note={
+        savedItems.length > 0
+          ? `${savedItems.length} saved ${savedItems.length === 1 ? "title" : "titles"} · personal screening queue`
+          : "Tap the heart on any title in Featured Cinema to save it here"
+      }
+      link="Manage Full List"
+      onLink={() => pmGo("/watchlist")}
+    >
+      {savedItems.length === 0 ? (
+        <PmEmpty
+          title="Your Watchlist is empty."
+          body="Click the heart button on any film or series in Featured Cinema to build your personal screening queue."
+        >
+          <button
+            type="button"
+            className="pm-btn"
+            onClick={() => pmScrollTo && pmScrollTo("featured-cinema")}
+          >
+            Browse Featured Cinema
+          </button>
+        </PmEmpty>
+      ) : (
+        <div className="pm-grid">
+          {savedItems.map(({ film, studio }) => (
+            <PmPoster
+              key={"home-wl-" + film.id}
               film={film}
               studioLabel={studio}
               onClick={() => setTrailerItem({ film, studio })}
@@ -1283,6 +1242,16 @@ function PmHome() {
             ))}
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "1rem", flexShrink: 0 }}>
+            <button
+              className="pm-link"
+              onClick={() => {
+                if (filter !== "all") setFilter("all");
+                setTimeout(() => pmScrollTo && pmScrollTo("watchlist-section"), 30);
+              }}
+            >
+              <Icon name="heart" size={13}/>Watchlist ({(window.SESSION?.watchlist || []).length})
+            </button>
+            <span className="pm-sep"/>
             <button className="pm-link" onClick={() => pmGo("/rooms")}>
               <Icon name="users" size={13}/>Watch Parties
             </button>
@@ -1334,16 +1303,20 @@ function PmHome() {
 
             <PmFeaturedCinemaIndex catalog={C} studios={studios} creators={creators}/>
 
-            <PmUpcomingPremieres catalog={C} studios={studios} creators={creators}/>
+            <PmWatchlistSection catalog={C} studios={studios} creators={creators}/>
 
-            {/* Live Cinema Experiences Bento — replaces scattered generic banners */}
+            <PmRailSection title="Top 10 on Cina this week" note="Most watched across independent houses" col="rank">
+              {top.map((f, k) => <PmRankCard key={f.id} film={f} n={k + 1}/>)}
+            </PmRailSection>
+
+            {/* Live Screening Rooms Bento */}
             <PmSection title="Live Screening Rooms" note="Interactive forks, synced rooms & monthly festival">
               <div className="pm-home-bento">
                 <button className="pm-bento-card" onClick={() => pmGo(leadRoom ? `/branches/${leadRoom.t.filmId}` : "/branches")}>
                   <div className="pm-bento-card__bg"><FrameThumb kind={leadRoom?.film?.thumb || C[0]?.thumb} usePhoto/></div>
                   <div className="pm-bento-card__scrim"/>
                   <div className="pm-bento-card__body">
-                    <span className="pm-k"><b>● Live Branched Cinema</b> · {liveViewers.toLocaleString()} in rooms</span>
+                    <span className="pm-k"><b>Live Branched Cinema</b> · {liveViewers.toLocaleString()} in rooms</span>
                     <span className="pm-h2">{leadRoom ? leadRoom.t.title : "Audience-Voted Story Forks"}</span>
                     <span className="pm-card__m" style={{ whiteSpace: "normal" }}>
                       Every viewer votes in real time when the story reaches a narrative crossroads.
@@ -1355,7 +1328,7 @@ function PmHome() {
                   <div className="pm-bento-card__bg"><FrameThumb kind={(pmFilm("ll") || C[1] || C[0])?.thumb} usePhoto/></div>
                   <div className="pm-bento-card__scrim"/>
                   <div className="pm-bento-card__body">
-                    <span className="pm-k"><b>● Synced Watch Parties</b> · Open lobbies</span>
+                    <span className="pm-k"><b>Synced Watch Parties</b> · Open lobbies</span>
                     <span className="pm-h2">Watch Together, Frame-Accurate</span>
                     <span className="pm-card__m" style={{ whiteSpace: "normal" }}>
                       Drop into a live screening room with friends or host a private premiere.
@@ -1379,98 +1352,7 @@ function PmHome() {
               </div>
             </PmSection>
 
-            <PmSection title="Cinema Intelligence &amp; Director Telemetry" note="Real-time Google Search Grounding &amp; Recharts Studio Analytics">
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 340px), 1fr))", gap: "1.4%" }}>
-                <button
-                  className="pm-card pm-panel"
-                  onClick={() => window.openCinemaSearch && window.openCinemaSearch("Latest cinema news, festival coverage, and critical film reviews", "all", true)}
-                  style={{
-                    justifyContent: "space-between", gap: "0.65rem", textAlign: "left",
-                    transition: "border-color .16s ease",
-                  }}
-                  onMouseEnter={e => { e.currentTarget.style.borderColor = "var(--c-amber)"; }}
-                  onMouseLeave={e => { e.currentTarget.style.borderColor = "var(--c-line)"; }}
-                >
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, width: "100%" }}>
-                    <span className="pm-k"><b>Search Grounding</b> · Live Web</span>
-                    <Icon name="globe" size={15}/>
-                  </div>
-                  <span className="pm-h2">Cinema News, Reviews &amp; Film Data</span>
-                  <span className="pm-card__m" style={{ whiteSpace: "normal", lineHeight: 1.5 }}>
-                    Query real-time festival dispatches, critic consensus, box-office figures, and full cast credits with verified web citations.
-                  </span>
-                  <span className="pm-k" style={{ color: "var(--c-amber)", marginTop: "0.25rem" }}>Open Live Cinema Search →</span>
-                </button>
-
-                <button
-                  className="pm-card pm-panel"
-                  onClick={() => pmGo("/analytics")}
-                  style={{
-                    justifyContent: "space-between", gap: "0.65rem", textAlign: "left",
-                    transition: "border-color .16s ease",
-                  }}
-                  onMouseEnter={e => { e.currentTarget.style.borderColor = "var(--c-amber)"; }}
-                  onMouseLeave={e => { e.currentTarget.style.borderColor = "var(--c-line)"; }}
-                >
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, width: "100%" }}>
-                    <span className="pm-k"><b>Director Analytics</b> · Recharts Telemetry</span>
-                    <Icon name="trend" size={15}/>
-                  </div>
-                  <span className="pm-h2">Film Popularity &amp; Studio Performance</span>
-                  <span className="pm-card__m" style={{ whiteSpace: "normal", lineHeight: 1.5 }}>
-                    Inspect daily view velocity, catalog ratings, act-III audience retention curves, territory reach, and studio revenue streams.
-                  </span>
-                  <span className="pm-k" style={{ color: "var(--c-amber)", marginTop: "0.25rem" }}>Open Director Analytics →</span>
-                </button>
-              </div>
-            </PmSection>
-
-            {yours && films("yourpremieres").length > 0 && (
-              <PmRailSection title={yours.title} note={yours.subtitle} link="Portfolio" onLink={() => pmGo("/wallet")}>
-                {films("yourpremieres").map(f => <PmPoster key={f.id} film={f} badge={{ t: "Backed", red: true }}/>)}
-              </PmRailSection>
-            )}
-
-            <PmRailSection title="Top 10 on Cina this week" note="Most watched across independent houses" col="rank">
-              {top.map((f, k) => <PmRankCard key={f.id} film={f} n={k + 1}/>)}
-            </PmRailSection>
-
-            {forYou.films.length > 0 && (
-              <PmRailSection title={forYou.title} note={forYou.note} link="Taste Print" onLink={() => pmGo("/taste")}>
-                {forYou.films.map(f => <PmPoster key={f.id} film={f}/>)}
-              </PmRailSection>
-            )}
-
-            <PmRailSection title="New releases" quote={quote("new")} col="still" link="All Films" onLink={() => pmGo("/genre/film")}>
-              {films("new").map(f => <PmStill key={f.id} film={f} badge={{ t: "New" }}/>)}
-            </PmRailSection>
-
-            {rooms.length > 0 && (
-              <PmSection title="Branched rooms open now" note="Live fork topology · vote on the canonical cut" link="All Branched" onLink={() => pmGo("/branches")}>
-                <div className="pm-branch-grid">
-                  {rooms.map(({ t, film }) => (
-                    <PmBranchedCard
-                      key={t.filmId}
-                      film={film}
-                      tree={t}
-                      onClick={() => pmGo(`/branches/${t.filmId}`)}
-                    />
-                  ))}
-                </div>
-              </PmSection>
-            )}
-
-            <PmRailSection title="Slow-burn noir" quote={quote("noir")} link="Browse Noir" onLink={() => pmGo("/genre/noir")}>
-              {films("noir").map(f => <PmPoster key={f.id} film={f}/>)}
-            </PmRailSection>
-
-            <PmRailSection title="After-dark horror & tension" quote={quote("horror")}>
-              {films("horror").map(f => <PmPoster key={f.id} film={f}/>)}
-            </PmRailSection>
-
-            <PmRailSection title="Drama, in close" col="poster" link="All Series" onLink={() => pmGo("/genre/series")}>
-              {films("drama").map(f => <PmPoster key={f.id} film={f}/>)}
-            </PmRailSection>
+            <PmUpcomingPremieres catalog={C} studios={studios} creators={creators}/>
 
             {studios.length > 0 && (
               <PmRailSection title="Director-Owned Studios" note="Subscribe directly to independent houses" col="studio" link="All Studios" onLink={() => pmGo("/studios")}>

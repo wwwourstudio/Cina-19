@@ -362,7 +362,7 @@ function PcCoverArt({ data, upd }) {
     r.readAsDataURL(f); e.target.value = "";
   };
 
-  const TABS = [["ai", "✦ AI generate"], ["stills", "Film stills"], ["upload", "Upload"], ["library", "Library"]];
+  const TABS = [["ai", "Generate key art"], ["stills", "Film stills"], ["upload", "Upload"], ["library", "Library"]];
   const note = { fontSize: "var(--fs-body)", color: "var(--c-ink-4)", margin: "0 0 10px", lineHeight: 1.5 };
 
   return (
@@ -383,7 +383,7 @@ function PcCoverArt({ data, upd }) {
               padding: "0 16px", background: "var(--c-amber)", color: "var(--c-on-amber)", border: "none", borderRadius: "var(--r-2)",
               cursor: busy ? "default" : "pointer", fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", letterSpacing: ".16em",
               fontWeight: 700, whiteSpace: "nowrap", opacity: busy ? .7 : 1,
-            }}>{busy ? "GENERATING…" : "✦ GENERATE"}</button>
+            }}>{busy ? "GENERATING…" : "GENERATE"}</button>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8 }}>
             {busy && Array.from({ length: 4 }).map((_, i) => (

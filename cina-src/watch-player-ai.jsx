@@ -176,7 +176,7 @@ function CinaPlayerIntel({ film, t, dur, seek, playing, setPlaying, onClose, top
     }}>
       {/* Header */}
       <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "14px 16px 10px" }}>
-        <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-amber)", letterSpacing: ".16em", fontWeight: 700 }}>✦ CINA · FILM COMPANION</span>
+        <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-amber)", letterSpacing: ".16em", fontWeight: 700 }}>FILM COMPANION</span>
         <span style={{ flex: 1 }}></span>
         <button onClick={onClose} className="btn-ghost btn-icon" style={{ width: 26, height: 26, color: tkc("white") }} aria-label="Close" title="Close">✕</button>
       </div>
@@ -205,7 +205,7 @@ function CinaPlayerIntel({ film, t, dur, seek, playing, setPlaying, onClose, top
       {/* Tabs */}
       <div style={{ display: "flex", borderBottom: "1px solid rgba(255,255,255,.08)", background: "rgba(255,255,255,.02)" }}>
         {chip("scenes", "SCENES", "⧉")}
-        {SHOP && chip("shop", "SHOP", "✦")}
+        {SHOP && chip("shop", "SHOP", "◈")}
         {chip("ask", "ASK", "‽")}
         {chip("audio", "AUDIO", "≋")}
       </div>

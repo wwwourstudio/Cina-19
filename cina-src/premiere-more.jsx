@@ -82,7 +82,7 @@ function PmFestival() {
   return (
     <div className="pm" data-screen-label="Festival">
       <PmHero image={lineup[0]?.thumb} color={tkc("black")}
-        kicker={<><b>{ed.live ? "● Live now" : `Edition ${String(ed.number).padStart(2, "0")}`}</b> — {dateLabel} · 7:00 PM PT</>}
+        kicker={<><b>{ed.live ? "Live now" : `Edition ${String(ed.number).padStart(2, "0")}`}</b> — {dateLabel} · 7:00 PM PT</>}
         title={<>A film festival, once a month, on the internet.</>}
         lede="Three guest curators pick twelve films you couldn't see anywhere else. We screen them once, live, in order. Then the room turns into voice channels with the directors."
         actions={<>

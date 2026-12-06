@@ -30,8 +30,8 @@ const DASH_CSS = `
 .dsh-hero__scrim {
   position: absolute; inset: 0; pointer-events: none;
   background:
-    linear-gradient(96deg, rgba(8,8,10,.94) 0%, rgba(8,8,10,.76) 44%, rgba(8,8,10,.28) 76%, rgba(8,8,10,.45) 100%),
-    linear-gradient(to top, var(--c-bg) 0%, rgba(8,8,10,.55) 36%, rgba(8,8,10,.15) 100%);
+    linear-gradient(96deg, rgba(10,10,10,.95) 0%, rgba(10,10,10,.78) 44%, rgba(10,10,10,.28) 76%, rgba(10,10,10,.45) 100%),
+    linear-gradient(to top, var(--c-bg) 0%, rgba(10,10,10,.55) 36%, rgba(10,10,10,.15) 100%);
 }
 .dsh-hero__inner {
   position: relative; z-index: 2;
@@ -68,7 +68,7 @@ const DASH_CSS = `
   border-top: 1px solid rgba(255,255,255,.12);
   border-left: 1px solid rgba(255,255,255,.08);
   border-right: 1px solid rgba(255,255,255,.08);
-  background: rgba(12,12,15,.82);
+  background: rgba(18,17,16,.84);
   backdrop-filter: blur(12px);
 }
 .dsh-ribbon__cell {
@@ -151,9 +151,9 @@ button.dsh-ribbon__cell:hover { background: rgba(var(--accent-rgb),.07); }
 .dsh-surface-card:hover { border-color: var(--c-amber); background: var(--c-panel-2); }
 @media (max-width: 1040px) { .dsh-overview-grid { grid-template-columns: 100%; } }
 
-/* ════ Zone headers — unified module chrome (replaces editorial bands) ════ */
-.dsh-zone { display: flex; align-items: center; gap: 13px; margin: clamp(30px,3.4vw,46px) 0 18px; }
-.dsh-zone__bar { width: 3px; height: 26px; border-radius: 2px; background: var(--c-amber); flex-shrink: 0; }
+/* ════ Zone headers — warm hairline section dividers ════ */
+.dsh-zone { display: flex; align-items: baseline; gap: 12px; margin: clamp(28px,3.2vw,42px) 0 18px; padding-bottom: 10px; border-bottom: 1px solid var(--c-line); }
+.dsh-zone__bar { display: none; }
 .dsh-zone__n { font-family: var(--f-mono); font-size:var(--fs-label); color: var(--c-amber); letter-spacing: .24em; font-weight: 600; flex-shrink: 0; }
 .dsh-zone__t { font-family: var(--f-display); font-style: italic; font-weight: 400; font-size: clamp(22px,2.5vw,30px); letter-spacing: -0.018em; color: var(--c-ink); line-height: 1; white-space: nowrap; }
 .dsh-zone__s { font-family: var(--f-mono); font-size:var(--fs-label); color: var(--c-ink-4); letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
@@ -206,7 +206,7 @@ button.dsh-ribbon__cell:hover { background: rgba(var(--accent-rgb),.07); }
 .dsh-hub-rail__list { display: flex; flex-direction: column; gap: 8px; }
 .dsh-hub-rail__row {
   display: grid; grid-template-columns: 30px minmax(0,1fr) auto; align-items: center; gap: 12px;
-  padding: 11px 13px; border: 1px solid var(--c-line); border-radius: 9px;
+  padding: 11px 13px; border: 1px solid var(--c-line); border-radius: 2px;
   background: var(--c-panel); cursor: pointer; color: inherit; text-decoration: none;
   appearance: none; font: inherit; text-align: left; width: 100%;
   transition: border-color .16s ease, transform .16s ease;
@@ -251,7 +251,7 @@ button.dsh-crew__row:hover .dsh-crew__go { opacity: 1; transform: none; }
 
 /* The studio — site band on top, crew + wide vault below, equal heights */
 .dsh-studio2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.7fr); gap: clamp(16px,1.8vw,24px); align-items: stretch; margin: clamp(16px,1.8vw,24px) 0 8px; }
-.dsh-studio2__card { border: 1px solid var(--c-line); border-radius: 12px; background: var(--c-panel); padding: clamp(18px,1.8vw,24px); min-width: 0; display: flex; flex-direction: column; }
+.dsh-studio2__card { border: 1px solid var(--c-line); border-radius: 2px; background: var(--c-panel); padding: clamp(18px,1.8vw,24px); min-width: 0; display: flex; flex-direction: column; }
 @media (max-width: 940px) { .dsh-studio2 { grid-template-columns: 1fr; } }
 
 /* Sidebar extras */
@@ -262,11 +262,11 @@ button.dsh-crew__row:hover .dsh-crew__go { opacity: 1; transform: none; }
 .dsh-studio2__card .dsh-vault-grid { flex: 1; }
 .dsh-studio2__card .dsh-vault-card { aspect-ratio: auto; height: 100%; min-height: 240px; }
 .dsh-side__count { margin-left: auto; font-family: var(--f-mono); font-size:var(--fs-label); letter-spacing: .08em; color: var(--c-ink-4); flex-shrink: 0; }
-.dsh-side__livedot { margin-left: auto; width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.dsh-side__livedot { margin-left: auto; width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
 .dsh-side__room {
   display: block; width: 100%; text-align: left; cursor: pointer;
   margin-top: 8px; padding: 12px 13px 11px; border: 1px solid var(--c-line);
-  border-radius: 10px; background: var(--c-panel-2); color: inherit;
+  border-radius: 2px; background: var(--c-panel-2); color: inherit;
   transition: border-color .15s ease;
 }
 .dsh-side__room:hover { border-color: rgba(var(--accent-rgb),.55); }
@@ -274,7 +274,7 @@ button.dsh-crew__row:hover .dsh-crew__go { opacity: 1; transform: none; }
 /* Vault performer cards */
 .dsh-vault-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 @media (max-width: 1240px) { .dsh-vault-grid { grid-template-columns: repeat(2, 1fr); } }
-.dsh-vault-card { position: relative; aspect-ratio: 3/4; border-radius: 10px; overflow: hidden; border: 1px solid var(--c-line); cursor: pointer; background: var(--c-panel-2); transition: border-color .16s ease, transform .16s ease; display: block; padding: 0; text-align: left; }
+.dsh-vault-card { position: relative; aspect-ratio: 3/4; border-radius: 2px; overflow: hidden; border: 1px solid var(--c-line); cursor: pointer; background: var(--c-panel-2); transition: border-color .16s ease, transform .16s ease; display: block; padding: 0; text-align: left; }
 .dsh-vault-card:hover { border-color: var(--c-line-3); transform: translateY(-3px); }
 `;
 
@@ -464,7 +464,7 @@ function SlateSideNav({ zones, scrollRef, inProduction, onNewFilm, onOpenFilm, o
       <div className="dsh-side__label">Surfaces</div>
       {surfaces.map(s => {
         const trail = s.live
-          ? <span className="dsh-side__livedot" style={{ background: "var(--c-good)", boxShadow: "0 0 6px var(--c-good)" }}></span>
+          ? <span className="dsh-side__livedot" style={{ background: "var(--c-good)" }}></span>
           : s.count != null ? <span className="dsh-side__count">{s.count}</span> : null;
         return s.href
           ? <a key={s.label} href={s.href} className="dsh-side__item">{glyph(s.g, s.accent)}{s.label}{trail}</a>
@@ -481,7 +481,6 @@ function SlateSideNav({ zones, scrollRef, inProduction, onNewFilm, onOpenFilm, o
       {inProduction && (
         <button className="dsh-side__room" onClick={() => onOpenFilm(inProduction, "chat")} title={"Resume " + inProduction.title}>
           <span className="t-mono" style={{ display: "flex", alignItems: "center", gap: 7, fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "var(--c-amber)", textTransform: "uppercase", marginBottom: 7 }}>
-            <span style={{ width: 5, height: 5, borderRadius: "50%", background: "var(--c-amber)", boxShadow: "0 0 6px var(--c-amber)" }}></span>
             In the room
           </span>
           <span className="t-display" style={{ display: "block", fontStyle: "italic", fontSize: "var(--fs-lead)", color: "var(--c-ink)", letterSpacing: "-0.01em", lineHeight: 1.05, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{inProduction.title}</span>
@@ -514,7 +513,6 @@ function Dashboard({ activeFilmId, onOpenFilm, onNewFilm, onOpenVault, onOpenSit
 
   const Head = ({ title, sub, action }) => (
     <div className="dsh-zone" style={{ marginTop: 18, marginBottom: 14 }}>
-      <span className="dsh-zone__bar"></span>
       <span className="dsh-zone__t">{title}</span>
       {sub && <span className="dsh-zone__s">· {sub}</span>}
       <span className="dsh-zone__sp"></span>
@@ -754,12 +752,11 @@ function SiteStatusCard({ onOpenSite }) {
   const inMenu = (page && page.sections || []).filter(s => s.inMenu).length;
   return (
     <div style={{
-      border: "1px solid var(--c-line)", borderRadius: "var(--r-3)", background: "var(--c-panel)",
+      border: "1px solid var(--c-line)", borderRadius: "2px", background: "var(--c-panel)",
       padding: "20px 24px", display: "flex", alignItems: "center", gap: 20, flexWrap: "wrap",
     }}>
       <div style={{ flex: "1 1 380px", minWidth: 0 }}>
         <div className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".16em", color: published ? "var(--c-good)" : "var(--c-amber)", display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-          <span style={{ width: 7, height: 7, borderRadius: "50%", background: published ? "var(--c-good)" : "var(--c-amber)", boxShadow: published ? "0 0 7px var(--c-good)" : "none" }}></span>
           {published ? "SITE LIVE · VOSS.CINA" : "SITE DRAFT · VOSS.CINA"}
         </div>
         <div style={{ display: "flex", alignItems: "baseline", gap: 14, flexWrap: "wrap" }}>
