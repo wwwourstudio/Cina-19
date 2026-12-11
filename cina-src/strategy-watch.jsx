@@ -237,8 +237,7 @@ function FestivalPage() {
       }}>
         <div style={{ ...wrap, padding: `clamp(40px,6vw,88px) ${PADX} 0` }}>
           <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap", marginBottom: "clamp(28px,4vw,44px)" }}>
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 9, padding: "5px 13px 5px 11px", border: "1px solid rgba(var(--accent-rgb),.4)", borderRadius: 999, background: "rgba(var(--accent-rgb),.06)" }}>
-              <span className="fest-livedot" style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--c-amber)", boxShadow: "0 0 10px var(--c-amber)" }} />
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 9, padding: "5px 13px", border: "1px solid rgba(var(--accent-rgb),.4)", borderRadius: "var(--r-2)", background: "rgba(var(--accent-rgb),.06)" }}>
               <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-amber)", letterSpacing: ".16em", fontWeight: 700 }}>EDITION {String(FESTIVAL_EDITION.number).padStart(2, "0")}</span>
             </span>
             <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-2)", letterSpacing: ".16em" }}>{dateLabel} · {timeLabel} PT</span>
@@ -347,7 +346,7 @@ function FestivalPage() {
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                   <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: p.color, letterSpacing: ".16em", fontWeight: 700 }}>{p.name.toUpperCase()}</span>
                   {p.primary &&
-                <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: p.highlight ? tkc("on-amber") : "var(--c-amber)", background: p.highlight ? "var(--c-amber)" : "rgba(var(--accent-rgb),.12)", padding: "3px 8px", borderRadius: 999, letterSpacing: ".16em", fontWeight: 700 }}>{p.highlight ? "YOU\u2019RE IN" : "MOST PICK THIS"}</span>
+                <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: p.highlight ? tkc("on-amber") : "var(--c-amber)", background: p.highlight ? "var(--c-amber)" : "rgba(var(--accent-rgb),.12)", padding: "3px 8px", borderRadius: "var(--r-1)", letterSpacing: ".16em", fontWeight: 700 }}>{p.highlight ? "YOU\u2019RE IN" : "MOST PICK THIS"}</span>
                 }
                 </div>
                 <div>

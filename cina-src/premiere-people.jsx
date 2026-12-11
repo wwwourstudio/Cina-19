@@ -45,10 +45,10 @@ function PmCastProfile({ id }) {
 
       {prod && (
         <section className="pm-wrap" style={{ marginTop: 8 }}>
-          <button className="pm-card pm-panel" onClick={() => toStudio("vault", { title: "OPENING STUDIO", text: `${actor.name} · ${prod.role}`, kind: "good" })}
+          <button className="pm-card pm-panel" onClick={() => toStudio("vault", { title: "OPENING STUDIO", text: `${actor.name} · ${window.cinaFormatRole ? window.cinaFormatRole(prod.role, actor) : String(prod.role || "")}`, kind: "good" })}
             style={{ display: "grid", gridTemplateColumns: "auto minmax(0,1fr) auto", gap: 20, alignItems: "center", width: "100%" }}>
             <span className="pm-k"><b>● Now in production</b></span>
-            <span style={{ fontSize: "var(--fs-body)" }}>Playing <b>{prod.role}</b> in <i style={{ fontFamily: "var(--f-display)" }}>{prod.film}</i></span>
+            <span style={{ fontSize: "var(--fs-body)" }}>Playing <b>{window.cinaFormatRole ? window.cinaFormatRole(prod.role, actor) : String(prod.role || "Role")}</b> in <i style={{ fontFamily: "var(--f-display)" }}>{prod.film}</i></span>
             <span className="pm-link">Open in Studio ↗</span>
           </button>
         </section>
@@ -59,7 +59,7 @@ function PmCastProfile({ id }) {
           <div className="pm-grid" style={{ "--pm-min": "280px" }}>
             {films.map(({ film, role }) => (
               <PmStill key={film.id} film={film} badge={role.lead ? { t: "Lead", red: true } : null}
-                meta={`As ${role.as || "ensemble"} · ${film.year}${film.kind === "series" ? ` · Season ${film.season}` : ""}`}
+                meta={`As ${window.cinaFormatRole ? window.cinaFormatRole(role, actor) : (role.as || "ensemble")} · ${film.year}${film.kind === "series" ? ` · Season ${film.season}` : ""}`}
                 onClick={() => pmGo(film.branched ? `/branches/${film.id}` : pmDest(film))}/>
             ))}
           </div>

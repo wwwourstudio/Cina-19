@@ -240,7 +240,7 @@ function ActorAgentPage({ actor, onClose }) {
             {minted ? (
               <span style={{
                 display: "inline-flex", alignItems: "center", gap: 6,
-                padding: "6px 12px", borderRadius: 999,
+                padding: "6px 12px", borderRadius: "var(--r-1)",
                 background: "rgba(124,197,133,0.14)", color: "var(--c-good)",
                 fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", letterSpacing: ".16em",
               }}>
@@ -286,7 +286,7 @@ function ActorAgentPage({ actor, onClose }) {
               {t.label}
               {t.count != null && (
                 <span style={{
-                  fontSize: "var(--fs-label)", padding: "1px 6px", borderRadius: 999,
+                  fontSize: "var(--fs-label)", padding: "1px 6px", borderRadius: "var(--r-1)",
                   background: tab === t.id ? "var(--c-amber)" : "var(--c-panel-3)",
                   color: tab === t.id ? tkc("on-amber") : "var(--c-ink-3)",
                   fontFamily: "var(--f-mono)", letterSpacing: ".08em",
@@ -364,7 +364,7 @@ function StatusPill({ status }) {
   const c = colors[status] || colors.review;
   return (
     <span style={{
-      padding: "3px 9px", borderRadius: 999, background: c.bg, color: c.fg,
+      padding: "3px 9px", borderRadius: "var(--r-1)", background: c.bg, color: c.fg,
       fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", letterSpacing: ".16em",
       textTransform: "uppercase",
     }}>{c.label}</span>
@@ -656,7 +656,7 @@ function DnaTab({ actor, dna, minted, onMint }) {
           {minted ? (
             <span style={{
               display: "inline-flex", alignItems: "center", gap: 6,
-              padding: "6px 12px", borderRadius: 999,
+              padding: "6px 12px", borderRadius: "var(--r-1)",
               background: "rgba(124,197,133,0.14)", color: "var(--c-good)",
               fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", letterSpacing: ".16em",
             }}>
@@ -715,9 +715,9 @@ function DnaTab({ actor, dna, minted, onMint }) {
           )}
           <div style={{
             position: "absolute", left: 10, top: 10, padding: "3px 8px",
-            background: "rgba(0,0,0,0.6)", borderRadius: 999,
+            background: "rgba(0,0,0,0.6)", borderRadius: "var(--r-1)",
             fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", color: "var(--c-amber)", letterSpacing: ".16em",
-          }}>● LIVE</div>
+          }}>LIVE</div>
         </div>
         <div style={{
           background: "var(--c-panel)", border: "1px solid var(--c-line)", borderRadius: "var(--r-2)",

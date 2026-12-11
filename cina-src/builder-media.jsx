@@ -200,7 +200,7 @@ function MediaEditor({ item, onCancel, onSave }) {
           <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
             {Object.keys(ML_PRESETS).map(p => (
               <button key={p} onClick={() => setFilter({ ...ML_PRESETS[p] })} style={{
-                padding: "5px 10px", borderRadius: 999, cursor: "pointer",
+                padding: "5px 10px", borderRadius: "var(--r-2)", cursor: "pointer",
                 background: "transparent", border: "1px solid var(--c-line-2)",
                 color: "var(--c-ink-2)", fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", letterSpacing: ".16em", textTransform: "uppercase",
               }}>{p}</button>

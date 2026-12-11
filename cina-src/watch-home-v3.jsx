@@ -285,8 +285,8 @@ function ForYouRail() {
                   {(film.genre || []).slice(0, 2).join(" · ").toUpperCase()} · {film.year}
                 </span>
                 <span style={{ flex: 1 }}></span>
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 7, marginTop: 6, padding: "5px 10px", borderRadius: 999, alignSelf: "flex-start", maxWidth: "100%", background: "color-mix(in oklab, currentColor 0%, transparent)", border: `1px solid color-mix(in oklab, ${reasonColor(reason.k)} 40%, transparent)` }}>
-                  <span style={{ width: 5, height: 5, borderRadius: "50%", background: reasonColor(reason.k), flexShrink: 0 }} />
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 7, marginTop: 6, padding: "4px 9px", borderRadius: "var(--r-1)", alignSelf: "flex-start", maxWidth: "100%", background: "color-mix(in oklab, currentColor 0%, transparent)", border: `1px solid color-mix(in oklab, ${reasonColor(reason.k)} 40%, transparent)` }}>
+                  <span style={{ width: 2, height: 10, borderRadius: 1, background: reasonColor(reason.k), flexShrink: 0 }} />
                   <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: reasonColor(reason.k), letterSpacing: ".08em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{reason.t}</span>
                 </span>
               </span>
@@ -425,7 +425,7 @@ function HeroRotator() {
 
           {/* kicker */}
           <div style={{ display: "flex", alignItems: "center", gap: 12, rowGap: 8, marginBottom: 14, flexWrap: "wrap", minWidth: 0 }}>
-            <span style={{ width: 7, height: 7, borderRadius: "50%", background: "var(--c-amber)", boxShadow: "0 0 8px var(--c-amber)" }}></span>
+            <span style={{ width: 3, height: 12, borderRadius: 1, background: "var(--c-amber)" }}></span>
             <span style={{
               fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)",
               color: "var(--c-amber)", fontWeight: 700, textTransform: "uppercase", whiteSpace: "nowrap", letterSpacing: "0.5px"
@@ -595,7 +595,7 @@ function GenreBrowse() {
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           {tabs.map((t) =>
           <button key={t.id} onClick={() => setTab(t.id)} style={{
-            appearance: "none", cursor: "pointer", borderRadius: 999, padding: "5px 13px",
+            appearance: "none", cursor: "pointer", borderRadius: "var(--r-2)", padding: "5px 13px",
             border: `1px solid ${tab === t.id ? "rgba(var(--accent-rgb),.4)" : "var(--c-line-2)"}`,
             background: tab === t.id ? "rgba(var(--accent-rgb),.1)" : "transparent",
             color: tab === t.id ? "var(--c-amber)" : "var(--c-ink-3)",

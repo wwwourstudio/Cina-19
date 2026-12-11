@@ -191,7 +191,7 @@ function TrendChip({ actor }) {
   const tint = TREND_TINT[state];
   return (
     <span style={{
-      display: "inline-flex", alignItems: "center", gap: 6, height: 22, padding: "0 9px", borderRadius: 999,
+      display: "inline-flex", alignItems: "center", gap: 6, height: 22, padding: "0 9px", borderRadius: "var(--r-1)",
       background: `${tint}1c`, border: `1px solid ${tint}55`,
       fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", fontWeight: 700, letterSpacing: ".16em", color: tint,
     }}>

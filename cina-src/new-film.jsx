@@ -391,7 +391,7 @@ function PitchPhase({ pitch, setPitch, kind, onForge, onBack }) {
         <span style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 3, background: focused || ready ? "var(--c-amber)" : "var(--c-line-2)", transition: "background .18s ease" }}></span>
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
           <label className="t-label">The pitch</label>
-          <span className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".16em", color: kindTint, border: `1px solid color-mix(in oklch, ${kindTint} 45%, transparent)`, borderRadius: 999, padding: "2px 9px", textTransform: "uppercase" }}>
+          <span className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".16em", color: kindTint, border: `1px solid color-mix(in oklch, ${kindTint} 45%, transparent)`, borderRadius: "var(--r-1)", padding: "2px 9px", textTransform: "uppercase" }}>
             {kind === "series" ? "Series" : kind === "branched" ? "Branched" : "Film"}
           </span>
         </div>

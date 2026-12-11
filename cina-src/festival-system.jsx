@@ -160,7 +160,7 @@ function WinnerTrophy({ award = "GRAND JURY", edition = 7, date, size = 120, var
     return (
       <span title={title || `${award} · ${editionLabel}`} style={{
         display: "inline-flex", alignItems: "center", gap: 5,
-        padding: "3px 8px 3px 6px", borderRadius: 999,
+        padding: "3px 8px 3px 6px", borderRadius: "var(--r-1)",
         background: "rgba(10,7,5,0.82)", backdropFilter: "blur(6px)",
         border: `1px solid ${color}88`, boxShadow: `0 2px 10px rgba(0,0,0,.4)`
       }}>
@@ -643,7 +643,7 @@ function FestivalWinnersSection() {
           height: 34, padding: "0 16px", fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", letterSpacing: ".16em",
           background: openEd === ed.edition ? "rgba(var(--accent-rgb),.12)" : "var(--c-panel)",
           border: "1px solid " + (openEd === ed.edition ? "var(--c-amber)" : "var(--c-line)"),
-          color: openEd === ed.edition ? "var(--c-amber)" : "var(--c-ink-2)", borderRadius: 999
+          color: openEd === ed.edition ? "var(--c-amber)" : "var(--c-ink-2)", borderRadius: "var(--r-2)"
         }}>VOL {festRoman(ed.edition)} · {festMonthYear(ed.date)}</button>
         )}
       </div>
@@ -727,7 +727,6 @@ function FestivalVotePayout({ lineup }) {
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 18, flexWrap: "wrap", gap: 12 }}>
         <div>
           <div className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".16em", marginBottom: 8, color: open ? "var(--c-blood-l)" : "var(--c-amber)", display: "inline-flex", alignItems: "center", gap: 8 }}>
-            {open && <span className="rec-dot" />}
             {open ? "LIVE · AUDIENCE PRIZE" : settled ? "PRIZE PAYOUT" : "AUDIENCE PRIZE"}
           </div>
           <h2 className="t-display" style={{ fontStyle: "italic", fontSize: "var(--fs-head)", margin: 0, fontWeight: 400, letterSpacing: "-0.01em" }}>{headline}</h2>
@@ -772,7 +771,7 @@ function FestivalVotePayout({ lineup }) {
                 <button className="btn" onClick={() => cast(f.id)} disabled={!!vote} style={{
                   height: 30, padding: "0 14px", fontSize: "var(--fs-label)", fontFamily: "var(--f-mono)", letterSpacing: ".16em",
                   background: mine ? "var(--c-amber)" : "transparent", color: mine ? tkc("void") :  "var(--c-amber)",
-                  border: "1px solid var(--c-amber)", borderRadius: 999, opacity: vote && !mine ? 0.4 : 1
+                  border: "1px solid var(--c-amber)", borderRadius: "var(--r-2)", opacity: vote && !mine ? 0.4 : 1
                 }}>{mine ? "VOTED" : "VOTE"}</button> :
 
                 <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-4)", letterSpacing: ".16em" }}>{i === 0 && settled ? "WINNER" : "—"}</span>

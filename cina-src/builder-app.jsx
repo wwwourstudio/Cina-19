@@ -153,7 +153,29 @@ function StudioBuilder({ creatorId }) {
     prevPageRef.current = page;
   }, [page]);
 
-  // Debounced Draft Autosave
+  // Initial remote hydration for creator site config
+  const remoteLoadedRef = urbAp(false);
+  uebAp(() => {
+    let alive = true;
+    remoteLoadedRef.current = false;
+    (async () => {
+      try {
+        const res = await fetch(`/api/sites/${encodeURIComponent(creator.id)}`);
+        if (!res.ok || !alive) return;
+        const data = await res.json().catch(() => null);
+        const remoteDoc = data && (data.draft || data.published);
+        if (remoteDoc && typeof remoteDoc === "object" && !loadDraft()) {
+          skipHistory.current = true;
+          setPage(wbNormalizeSite(remoteDoc, creator));
+        }
+      } catch {} finally {
+        remoteLoadedRef.current = true;
+      }
+    })();
+    return () => { alive = false; };
+  }, [creator.id]);
+
+  // Debounced Draft Autosave (localStorage + backend /api/sites/:studioId)
   uebAp(() => {
     const h = setTimeout(() => {
       try {
@@ -161,6 +183,16 @@ function StudioBuilder({ creatorId }) {
         d[creator.id] = page;
         localStorage.setItem(draftKey, JSON.stringify(d));
         window.__wbDraftFail = false;
+      } catch {}
+      if (!remoteLoadedRef.current) return;
+      try {
+        const headers = { "Content-Type": "application/json" };
+        if (window.__cinaAuthToken) headers["x-cina-auth-token"] = window.__cinaAuthToken;
+        const body = JSON.stringify({ draft: page });
+        const req = window.CinaCloudAuth?.authFetch
+          ? window.CinaCloudAuth.authFetch(`/api/sites/${encodeURIComponent(creator.id)}`, { method: "PUT", headers, body })
+          : fetch(`/api/sites/${encodeURIComponent(creator.id)}`, { method: "PUT", headers, body });
+        req.catch(() => {});
       } catch {}
     }, 650);
     return () => clearTimeout(h);
@@ -486,6 +518,18 @@ function StudioBuilder({ creatorId }) {
     setSelectedId(null);
   };
 
+  const syncPublishedRemote = (synced) => {
+    try {
+      const headers = { "Content-Type": "application/json" };
+      if (window.__cinaAuthToken) headers["x-cina-auth-token"] = window.__cinaAuthToken;
+      const body = JSON.stringify({ draft: synced, published: synced });
+      const req = window.CinaCloudAuth?.authFetch
+        ? window.CinaCloudAuth.authFetch(`/api/sites/${encodeURIComponent(creator.id)}`, { method: "PUT", headers, body })
+        : fetch(`/api/sites/${encodeURIComponent(creator.id)}`, { method: "PUT", headers, body });
+      req.catch(() => {});
+    } catch {}
+  };
+
   // ── Publish & Live Navigation ────────────────────────────────────────────
   const publish = () => {
     const synced = wbSyncActiveSections(page, activeSections);
@@ -494,6 +538,7 @@ function StudioBuilder({ creatorId }) {
     savePagesV2(next);
     setDirty(false);
     wbPushSnapshotV2(creator.id, synced);
+    syncPublishedRemote(synced);
     window.dispatchEvent(new Event("cina:site-published"));
     if (window.toast) window.toast({ title: "SITE PUBLISHED", text: `${page.studioName} → ${page.domain} is live`, kind: "good" });
   };
@@ -504,6 +549,7 @@ function StudioBuilder({ creatorId }) {
     setPages(next);
     savePagesV2(next);
     setDirty(false);
+    syncPublishedRemote(synced);
     window.dispatchEvent(new Event("cina:site-published"));
     const dest = activePage && !activePage.isHome && activePage.slug
       ? `/site/${creator.id}/${activePage.slug}`

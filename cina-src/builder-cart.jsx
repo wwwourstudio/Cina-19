@@ -31,10 +31,31 @@
     return typeof window !== "undefined" && /^#\/build(\/|$)/.test(window.location.hash || "");
   }
 
+  function _cartSid() {
+    try {
+      let s = localStorage.getItem("cina:client-session-id");
+      if (!s || !/^[a-zA-Z0-9_-]{8,64}$/.test(s)) {
+        s = "cs_" + Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
+        localStorage.setItem("cina:client-session-id", s);
+      }
+      return s;
+    } catch {
+      return "cs_guest_session";
+    }
+  }
+
+  function _studioFromHash() {
+    const m = (window.location.hash || "").match(/^#\/(?:site|build)\/([^/?#]+)/i);
+    return (m && m[1]) ? decodeURIComponent(m[1]).toLowerCase() : "voss";
+  }
+
   function Drawer() {
     const [open, setOpen] = useState(false);
     const [list, setList] = useState(items);
     const [placed, setPlaced] = useState(false);
+    const [orderRef, setOrderRef] = useState("");
+    const [checkingOut, setCheckingOut] = useState(false);
+    const [checkoutErr, setCheckoutErr] = useState("");
     const [hasStore, setHasStore] = useState(() => storeConnected());
     const [inBuilder, setInBuilder] = useState(isInBuilder);
     const [storeCfg, setStoreCfg] = useState(() => (window.wbLoadStoreSettings ? window.wbLoadStoreSettings() : { symbol: "$", flatShipping: 8, freeShippingOver: 75, taxRatePct: 8.5, promoCode: "SAFELIGHT10", promoPct: 10, fulfillmentNote: "Ships worldwide · 3–5 business days" }));
@@ -112,7 +133,9 @@
           {placed ? (
             <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14, padding: 30, textAlign: "center" }}>
               <div style={{ width: 48, height: 48, borderRadius: "2px", background: "rgba(95,165,106,.15)", color: `var(--c-good, ${tkc("good")})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "var(--fs-title)", border: "1px solid rgba(95,165,106,.35)" }}>✓</div>
-              <div style={{ fontFamily: "var(--f-display, Georgia, serif)", fontStyle: "italic", fontSize: "var(--fs-title)" }}>Order placed.</div>
+              <div style={{ fontFamily: "var(--f-display, Georgia, serif)", fontStyle: "italic", fontSize: "var(--fs-title)" }}>
+                Order placed{orderRef ? ` · #${orderRef}` : "."}
+              </div>
               <div style={{ fontSize: "var(--fs-body)", color: `var(--c-ink-3, ${tkc("ink-3")})`, lineHeight: 1.5, maxWidth: 280 }}>{storeCfg.fulfillmentNote || "A confirmation is on its way. Print-on-demand items ship in 3–5 days."}</div>
               <button onClick={() => setOpen(false)} style={ctaStyle()}>Keep browsing</button>
             </div>
@@ -189,7 +212,53 @@
                   <span style={{ fontFamily: "var(--f-mono, monospace)", fontSize: "var(--fs-label)", color: `var(--c-ink-2, ${tkc("ink-2")})`, letterSpacing: ".14em" }}>TOTAL</span>
                   <span style={{ fontFamily: "var(--f-display, Georgia, serif)", fontStyle: "italic", fontSize: "var(--fs-title)", fontVariantNumeric: "tabular-nums" }}>{sym}{grandTotal.toFixed(2)}</span>
                 </div>
-                <button onClick={() => { items = []; emit(); setPlaced(true); }} style={ctaStyle()}>Checkout · {sym}{grandTotal.toFixed(2)}</button>
+                {checkoutErr && (
+                  <div role="alert" style={{ fontFamily: "var(--f-mono)", fontSize: 10.5, color: "#ffb4ab", textAlign: "center" }}>
+                    {checkoutErr}
+                  </div>
+                )}
+                <button
+                  disabled={checkingOut}
+                  onClick={async () => {
+                    setCheckoutErr("");
+                    setCheckingOut(true);
+                    try {
+                      const headers = {
+                        "Content-Type": "application/json",
+                        "x-cina-session": _cartSid(),
+                      };
+                      if (window.__cinaAuthToken) headers["x-cina-auth-token"] = window.__cinaAuthToken;
+                      const payload = JSON.stringify({
+                        studioId: _studioFromHash(),
+                        items: list,
+                        promoApplied,
+                        promoCode: storeCfg.promoCode || "",
+                        promoPct: Number(storeCfg.promoPct || 0),
+                        flatShipping: Number(storeCfg.flatShipping || 0),
+                        freeShippingOver: Number(storeCfg.freeShippingOver || 0),
+                        taxRatePct: Number(storeCfg.taxRatePct || 0),
+                        currency: storeCfg.currency || "USD",
+                      });
+                      const res = window.CinaCloudAuth?.authFetch
+                        ? await window.CinaCloudAuth.authFetch("/api/orders", { method: "POST", headers, body: payload })
+                        : await fetch("/api/orders", { method: "POST", headers, body: payload });
+                      const data = await res.json().catch(() => ({}));
+                      if (!res.ok) throw new Error(data.error || "Checkout could not be completed.");
+                      setOrderRef(data.orderRef || "");
+                      items = [];
+                      emit();
+                      setPlaced(true);
+                      if (window.toast) window.toast({ title: "ORDER CONFIRMED", text: data.orderRef ? `Reference #${data.orderRef}` : "Order placed.", kind: "good" });
+                    } catch (err) {
+                      setCheckoutErr(err?.message || "Unable to complete checkout.");
+                    } finally {
+                      setCheckingOut(false);
+                    }
+                  }}
+                  style={{ ...ctaStyle(), opacity: checkingOut ? 0.7 : 1 }}
+                >
+                  {checkingOut ? "PROCESSING…" : `Checkout · ${sym}${grandTotal.toFixed(2)}`}
+                </button>
                 <div style={{ fontFamily: "var(--f-mono, monospace)", fontSize: "var(--fs-label)", color: `var(--c-ink-4, ${tkc("ink-3")})`, letterSpacing: ".06em", textAlign: "center" }}>
                   {storeCfg.fulfillmentNote || (inBuilder ? "Live storefront checkout preview" : "Secure checkout · studio direct")}
                 </div>

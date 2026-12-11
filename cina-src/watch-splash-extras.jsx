@@ -8,71 +8,68 @@ const { useState: ussX, useEffect: uesX, useMemo: umsX, useRef: ursX } = React;
 // pulses on its own cadence so the page feels alive without animations
 // dragging the eye away from content.
 function PulseRibbon() {
-  const [tick, setTick] = ussX(0);
-  uesX(() => {
-    const t = setInterval(() => setTick((x) => x + 1), 1700);
-    return () => clearInterval(t);
-  }, []);
-
-  // Find next scheduled drop across the catalog
   const nextDrop = umsX(() => {
     const all = (window.CATALOG || []).flatMap((f) =>
-    (f.series || []).
-    filter((e) => e.status === "scheduled").
-    map((e) => ({ film: f, ep: e, iso: e.drop + "T19:00:00" }))
+      (f.series || []).filter((e) => e.status === "scheduled").map((e) => ({ film: f, ep: e, iso: e.drop + "T19:00:00" }))
     );
     return all.sort((a, b) => new Date(a.iso) - new Date(b.iso))[0];
   }, []);
   const t = nextDrop ? timeUntilFromNow(nextDrop.iso) : null;
-
   const isMobile = useIsMobile();
-  const baseWatching = 12847;
-  const watching = baseWatching + tick * 31 % 117 - 50;
-  const invested = 84320 + tick * 13 % 220;
+
+  const metrics = umsX(() => {
+    const catalog = window.CATALOG || [];
+    const branchRooms = Object.values(window.BRANCH_FILMS || {});
+    const projects = Object.values(window.NFT_PROJECTS || {});
+    const totalRaised = projects.reduce((sum, p) => sum + (p.raised || 0), 0);
+    const branchViewers = branchRooms.reduce((sum, r) => sum + (r.roomSize || 0), 0);
+    return { catalogCount: catalog.length, roomCount: branchRooms.length || 3, branchViewers, totalRaised, projectCount: projects.length };
+  }, []);
 
   const stats = [
-  {
-    kind: "live",
-    label: "WATCHING NOW",
-    value: watching.toLocaleString(),
-    onClick: null
-  },
-  {
-    kind: "rooms",
-    label: "HOLDER ROOMS LIVE",
-    value: "3",
-    sub: "1,284 listening",
-    onClick: () => navigate("/rooms")
-  },
-  {
-    kind: "invest",
-    label: "INVESTED TODAY",
-    value: "$" + (invested / 1000).toFixed(1) + "K",
-    sub: "across 6 projects",
-    onClick: () => navigate("/producers")
-  },
-  {
-    kind: "drop",
-    label: "NEXT PREMIERE",
-    value: t ? t.label : "—",
-    sub: nextDrop ? `${nextDrop.film.title} · ${nextDrop.ep.title || "Ep " + nextDrop.ep.ep}` : "",
-    onClick: nextDrop ? () => navigate(nextDrop.film.kind === "series" ? `/series/${nextDrop.film.id}` : `/film/${nextDrop.film.id}`) : null,
-    urgent: t?.urgent
-  }];
+    {
+      kind: "archive",
+      label: "CURATED ARCHIVE",
+      value: `${metrics.catalogCount} Titles`,
+      sub: "Director-owned releases",
+      onClick: () => navigate("/")
+    },
+    {
+      kind: "rooms",
+      label: "SCREENING ROOMS",
+      value: String(metrics.roomCount),
+      sub: `${metrics.branchViewers.toLocaleString()} in branched cuts`,
+      onClick: () => navigate("/rooms")
+    },
+    {
+      kind: "invest",
+      label: "SLATE CO-FINANCING",
+      value: metrics.totalRaised >= 1000 ? "$" + Math.round(metrics.totalRaised / 1000) + "K" : "$" + metrics.totalRaised,
+      sub: `across ${metrics.projectCount} active projects`,
+      onClick: () => navigate("/producers")
+    },
+    {
+      kind: "drop",
+      label: "NEXT PREMIERE",
+      value: t ? t.label : "Scheduled",
+      sub: nextDrop ? `${nextDrop.film.title} · ${nextDrop.ep.title || "Ep " + nextDrop.ep.ep}` : "Monthly festival programme",
+      onClick: nextDrop ? () => navigate(nextDrop.film.kind === "series" ? `/series/${nextDrop.film.id}` : `/film/${nextDrop.film.id}`) : null,
+      urgent: t?.urgent
+    }
+  ];
 
   return (
     <section style={{ padding: isMobile ? "18px 20px" : "22px var(--gutter)", background: "var(--c-bg)" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
-        <span style={{ width: 7, height: 7, borderRadius: "50%", background: "var(--c-good)", boxShadow: "0 0 8px var(--c-good)", animation: "pulse-dot 1.6s ease-in-out infinite" }} />
-        <span className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "var(--c-ink-2)", fontWeight: 600 }}>LIVE ACROSS CINA RIGHT NOW</span>
+        <span className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "var(--c-ink-2)", fontWeight: 600 }}>CINA ARCHIVE LEDGER</span>
         <span style={{ flex: 1, height: 1, background: "var(--c-line)" }} />
-        <span className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "var(--c-ink-4)" }}>UPDATED LIVE</span>
+        <span className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "var(--c-ink-4)" }}>CATALOG SUMMARY</span>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 12 }}>
         {stats.map((s) => {
           const meta = {
-            live: { icon: "play", accent: "var(--c-good)" },
-            rooms: { icon: "globe", accent: "var(--c-good)" },
+            archive: { icon: "film", accent: "var(--c-amber)" },
+            rooms: { icon: "globe", accent: "var(--c-ink-2)" },
             invest: { icon: "ticket", accent: tkc("amber") },
             drop: { icon: "bell", accent: "var(--c-blood-l)" }
           }[s.kind] || { icon: "play", accent: tkc("amber") };
@@ -84,19 +81,18 @@ function PulseRibbon() {
               disabled={!s.onClick}
               style={{
                 appearance: "none", textAlign: "left", cursor: s.onClick ? "pointer" : "default",
-                borderRadius: "var(--r-3)", border: "1px solid var(--c-line)",
-                background: "linear-gradient(165deg, var(--c-panel) 0%, var(--c-panel-2) 100%)",
+                borderRadius: "2px", border: "1px solid var(--c-line)",
+                background: "var(--c-panel)",
                 padding: "15px 17px", display: "flex", flexDirection: "column", gap: 9,
                 transition: "border-color .15s ease, transform .15s ease"
               }}
-              onMouseEnter={(e) => {if (!s.onClick) return;e.currentTarget.style.borderColor = "var(--c-line-3)";e.currentTarget.style.transform = "translateY(-2px)";}}
-              onMouseLeave={(e) => {e.currentTarget.style.borderColor = "var(--c-line)";e.currentTarget.style.transform = "none";}}>
-              
+              onMouseEnter={(e) => { if (!s.onClick) return; e.currentTarget.style.borderColor = "var(--c-line-3)"; e.currentTarget.style.transform = "translateY(-2px)"; }}
+              onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--c-line)"; e.currentTarget.style.transform = "none"; }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10, width: "100%" }}>
                 <span style={{
-                  width: 28, height: 28, borderRadius: "var(--r-2)", flexShrink: 0,
+                  width: 28, height: 28, borderRadius: "2px", flexShrink: 0,
                   display: "flex", alignItems: "center", justifyContent: "center",
-                  background: `color-mix(in oklch, ${accent} 16%, transparent)`, color: accent
+                  background: "rgba(255,255,255,0.04)", color: accent
                 }}><Icon name={meta.icon} size={13} /></span>
                 <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-3)", letterSpacing: ".16em", lineHeight: 1.3 }}>{s.label}</span>
                 <span style={{ flex: 1 }} />
@@ -108,20 +104,14 @@ function PulseRibbon() {
                 letterSpacing: "-0.01em", fontVariantNumeric: "tabular-nums"
               }}>{s.value}</div>
               {s.sub &&
-              <div style={{ fontSize: "var(--fs-body)", color: "var(--c-ink-3)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%" }}>{s.sub}</div>
+                <div style={{ fontSize: "var(--fs-body)", color: "var(--c-ink-3)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%" }}>{s.sub}</div>
               }
-            </button>);
-
+            </button>
+          );
         })}
       </div>
-      <style dangerouslySetInnerHTML={{ __html: `
-        @keyframes pulse-dot {
-          0%, 100% { opacity: 1; transform: scale(1); }
-          50% { opacity: .4; transform: scale(.8); }
-        }
-      ` }} />
-    </section>);
-
+    </section>
+  );
 }
 
 // ─── Mood chips ──────────────────────────────────────────────────────────
@@ -276,8 +266,8 @@ function LiveRoomsStrip() {
         <h2 className="t-display" style={{ fontStyle: "italic", fontSize: "var(--fs-title)", margin: 0, letterSpacing: "-0.01em" }}>
           Holder rooms in session
         </h2>
-        <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-good)", letterSpacing: ".16em" }}>
-          ● {rooms.length} HOLDER ROOMS IN SESSION
+        <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-amber)", letterSpacing: ".16em" }}>
+          {rooms.length} HOLDER ROOMS IN SESSION
         </span>
         <span style={{ flex: 1 }} />
         <button
@@ -316,13 +306,10 @@ function LiveRoomsStrip() {
 
               {/* Top row: LIVE + listening with live audio bars */}
               <span style={{ position: "absolute", top: 13, left: 13, right: 13, display: "flex", alignItems: "center", gap: 8 }}>
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "4px 9px", background: "rgba(8,8,10,.6)", backdropFilter: "blur(8px)", border: "1px solid rgba(155,201,122,.5)", borderRadius: 999 }}>
-                  <span style={{ display: "inline-flex", alignItems: "flex-end", gap: 1.5, height: 9 }}>
-                    {[0,1,2].map((k) => <span key={k} style={{ width: 2, borderRadius: "var(--r-1)", background: "var(--c-good)", height: "100%", animation: `rmEq 0.9s ${k * 0.18}s ease-in-out infinite alternate` }}/>)}
-                  </span>
-                  <span className="t-mono" style={{ fontSize: "var(--fs-label)", fontWeight: 700, color: "var(--c-good)", letterSpacing: ".16em" }}>LIVE</span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "4px 9px", background: "rgba(8,8,10,.78)", backdropFilter: "blur(8px)", border: "1px solid rgba(217,155,56,.45)", borderRadius: "2px" }}>
+                  <span className="t-mono" style={{ fontSize: "var(--fs-label)", fontWeight: 700, color: "var(--c-amber)", letterSpacing: ".16em" }}>IN SESSION</span>
                 </span>
-                <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: "rgba(255,255,255,.82)", letterSpacing: ".16em", textShadow: "0 1px 4px rgba(0,0,0,.6)" }}>{room.listeners} LISTENING</span>
+                <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: "rgba(255,255,255,.82)", letterSpacing: ".16em", textShadow: "0 1px 4px rgba(0,0,0,.6)" }}>{room.listeners} MEMBERS</span>
                 <span style={{ flex: 1 }}/>
                 {window.RoomMatchBadge && <RoomMatchBadge filmId={room.film.id}/>}
               </span>
@@ -342,7 +329,7 @@ function LiveRoomsStrip() {
                   </span>
                   <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: "rgba(255,255,255,.6)", letterSpacing: ".16em" }}>+{room.listeners - 5} OTHERS</span>
                   <span style={{ flex: 1 }}/>
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "5px 11px", borderRadius: 999, background: "var(--c-good)", color: tkc("panel"), fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", fontWeight: 700, letterSpacing: ".16em" }}>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "5px 11px", borderRadius: "2px", background: "var(--c-amber)", color: "var(--c-on-amber)", fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", fontWeight: 700, letterSpacing: ".16em" }}>
                     <Icon name="play" size={9}/> JOIN
                   </span>
                 </span>

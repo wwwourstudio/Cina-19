@@ -1,5 +1,6 @@
 import './index.css';
 import { initCinaEnhancer, type CinaSurface } from './cina-enhancer';
+import { bootCinaEngines } from './engines';
 
 declare global {
   interface Window {
@@ -79,6 +80,7 @@ export async function bootCinaSurface(surface: CinaSurface): Promise<void> {
   installIframeSafeDialogs();
 
   try {
+    await bootCinaEngines();
     await loadScriptSequential('/cina-tokens.js');
     await loadScriptSequential('/cina-splash.js');
 

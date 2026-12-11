@@ -139,7 +139,7 @@
           <span className="t-mono" style={{ display: "block", fontSize: "var(--fs-label)", color: "rgba(255,255,255,.85)" }}>${item.price}</span>
         </span>
         <button onClick={() => onBuy(item)} className="t-mono" title={"Buy at " + item.retailer} style={{
-          height: 32, padding: "0 14px", borderRadius: 999, border: "none", cursor: "pointer", flexShrink: 0,
+          height: 32, padding: "0 14px", borderRadius: "var(--r-2)", border: "none", cursor: "pointer", flexShrink: 0,
           background: "var(--c-amber)", color: tkc("on-amber"), fontSize: "var(--fs-label)", letterSpacing: ".08em", fontWeight: 700,
         }}>BUY ↗</button>
       </div>

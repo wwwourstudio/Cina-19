@@ -15,7 +15,10 @@ function pdFmtUSD(n) {
   if (n == null || isNaN(n)) return "$0.00";
   return "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
-function pdFmtETH(usd) { return (Number(usd || 0) / 2700).toFixed(4); }
+function pdFmtETH(usd) {
+  const rate = window.CINA_ETH_USD || 3200;
+  return (Number(usd || 0) / rate).toFixed(4);
+}
 function pdShortHash() {
   const hex = "0123456789abcdef";
   let h = "0x";
@@ -139,8 +142,9 @@ function _recordChainedSettlement({ kind, title, grossUSD, ticker, chain = "base
   if (U) {
     // 1. If current user initiated purchase with crypto wallet, debit grossUSD
     if (!isExternalBuyer && (payMethod === "usdc" || payMethod === "eth")) {
+      const rate = window.CINA_ETH_USD || 3200;
       U.walletUSD = Math.max(0, +(Number(U.walletUSD || 0) - grossUSD).toFixed(2));
-      U.walletETH = +(U.walletUSD / 2700).toFixed(4);
+      U.walletETH = +(U.walletUSD / rate).toFixed(4);
       U.txHistory = [
         { d: today, kind: kind === "nft" ? "buy" : kind, project: split.projId, desc: `${title} · Chained Split`, amount: -Number(grossUSD.toFixed(2)), asset: payMethod.toUpperCase(), txHash: hash },
         ...(U.txHistory || []),
@@ -149,9 +153,10 @@ function _recordChainedSettlement({ kind, title, grossUSD, ticker, chain = "base
 
     // 2. If user minted an NFT pass, add/increment their stake so future chained payments pay them even more!
     if (!isExternalBuyer && kind === "nft") {
+      const rate = window.CINA_ETH_USD || 3200;
       const tierGuess = /producer/i.test(title) ? "producer" : /patron/i.test(title) ? "patron" : "collector";
       const existing = (U.holdings || []).find(h => h.projectId === split.projId && h.tier === tierGuess);
-      const ethPrice = +(grossUSD / 2700).toFixed(4);
+      const ethPrice = +(grossUSD / rate).toFixed(4);
       if (existing) {
         existing.qty = (existing.qty || 0) + 1;
         existing.onWatchlist = false;

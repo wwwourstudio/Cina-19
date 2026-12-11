@@ -158,10 +158,10 @@ function StudioTokenPage({ studioId }) {
 
         {/* Trade */}
         <aside style={{ padding: 18, border: "1px solid var(--c-line)", borderRadius: "var(--r-2)", background: "var(--c-panel)", position: "sticky", top: 16 }}>
-          <div style={{ display: "flex", gap: 4, padding: 3, background: "var(--c-panel-2)", border: "1px solid var(--c-line)", borderRadius: 999, marginBottom: 16 }}>
+          <div style={{ display: "flex", gap: 4, padding: 3, background: "var(--c-panel-2)", border: "1px solid var(--c-line)", borderRadius: "var(--r-2)", marginBottom: 16 }}>
             {["BUY", "SELL"].map(k => (
               <button key={k} onClick={() => setSide(k)} style={{
-                flex: 1, appearance: "none", cursor: "pointer", padding: "7px 0", borderRadius: 999, border: "none",
+                flex: 1, appearance: "none", cursor: "pointer", padding: "7px 0", borderRadius: "var(--r-1)", border: "none",
                 background: side === k ? (k === "BUY" ? "var(--c-good)" : tkc("bad")) : "transparent",
                 color: side === k ? tkc("bg") : "var(--c-ink-3)",
                 fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", letterSpacing: ".16em", fontWeight: 700,

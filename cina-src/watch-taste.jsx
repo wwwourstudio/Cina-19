@@ -175,7 +175,7 @@
     if (!tp.archetype) return null;
     return (
       <button onClick={() => navigate("/taste")} className="t-mono" title="Your taste print — computed from your fork choices, buys, and library" style={{
-        display: "inline-flex", alignItems: "center", gap: 8, padding: "5px 12px", borderRadius: 999,
+        display: "inline-flex", alignItems: "center", gap: 8, padding: "5px 12px", borderRadius: "var(--r-2)",
         border: "1px solid var(--c-line-2)", background: "var(--c-panel)", cursor: "pointer",
         fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "var(--c-ink-2)",
       }}>

@@ -12,8 +12,16 @@ const SP_STORE_CFG_LS = "cina:store-settings";
 const SP_NOTEBOOK_LS = "cina:studio-notebook";
 const SP_INBOX_LS = "cina:site-inbox-v1";
 const SP_NL_SENT_LS = "cina:site-newsletters";
-const SP_NL_DRAFT_LS = "cina:site-newsletter-draft";
-const SP_CID = "voss";
+function spCreatorId() {
+  try {
+    const h = window.location.hash || "";
+    const m = h.match(/#\/?(?:build|site)\/([^/?#]+)/i);
+    if (m && m[1]) return decodeURIComponent(m[1]);
+    return (window.CINA && window.CINA.creatorId) || localStorage.getItem("cina:active-studio") || "voss";
+  } catch {
+    return "voss";
+  }
+}
 
 const SP_PALETTES = [
   { id: "darkroom",  name: "Darkroom",        bg: "#0A0A0C", ink: "#F3EFEA", accent: "#E48D3C", mood: "Obsidian & warm amber" },
@@ -99,7 +107,7 @@ const SP_STARTER_PRESETS = [
 const SP_DEFAULT_PRODUCTS = [
   {
     id: "m-poster-ll",
-    creatorId: SP_CID,
+    creatorId: spCreatorId(),
     title: "Last Light · Archival Silkscreen",
     price: 42,
     compareAtPrice: 54,
@@ -114,7 +122,7 @@ const SP_DEFAULT_PRODUCTS = [
   },
   {
     id: "m-ost-vinyl",
-    creatorId: SP_CID,
+    creatorId: spCreatorId(),
     title: "Last Light · Original Score 2LP (180g)",
     price: 48,
     compareAtPrice: null,
@@ -129,7 +137,7 @@ const SP_DEFAULT_PRODUCTS = [
   },
   {
     id: "m-darkroom-tee",
-    creatorId: SP_CID,
+    creatorId: spCreatorId(),
     title: "Safelight Unit Heavyweight Tee",
     price: 36,
     compareAtPrice: null,
@@ -144,7 +152,7 @@ const SP_DEFAULT_PRODUCTS = [
   },
   {
     id: "m-script-book",
-    creatorId: SP_CID,
+    creatorId: spCreatorId(),
     title: "Shooting Script & Annotations Vol. I",
     price: 28,
     compareAtPrice: null,
@@ -268,7 +276,7 @@ function spDefaultSite() {
     { id: "s-marquee", type: "marquee", title: "Ticker", inMenu: false, props: { text: "WORK CURRENTLY ON THE WALL · STILL DEVELOPING · DO NOT EXPOSE TO LIGHT", speed: 22 } },
     { id: "s-stats", type: "stats", title: "Metrics", inMenu: false, props: { stats: [{ k: "Films", v: "6" }, { k: "Years", v: "11" }, { k: "Holders", v: "212" }, { k: "Followers", v: "84k" }] } },
     { id: "s-featured", type: "featured", title: "Featured", inMenu: false, props: { filmId: "ll" } },
-    { id: "s-films", type: "films", title: "Films", inMenu: true, props: { creatorId: SP_CID, layout: "poster", count: 6 } },
+    { id: "s-films", type: "films", title: "Films", inMenu: true, props: { creatorId: spCreatorId(), layout: "poster", count: 6 } },
     { id: "s-store", type: "store", title: "Store", inMenu: true, props: { headline: "Wear the work", layout: "grid", showPrice: true } },
     { id: "s-upcoming", type: "upcoming", title: "Upcoming", inMenu: true, props: { headline: "What's coming", items: [] } },
     { id: "s-news", type: "blog", title: "Notebook", inMenu: true, props: { headline: "Notebook" } },
@@ -326,35 +334,52 @@ function spNormalizeSite(raw) {
 }
 
 function spLoadSite() {
+  const cid = spCreatorId();
   let publishedDoc = null;
   let draftDoc = null;
   try {
     const pubAll = JSON.parse(localStorage.getItem(SP_PAGES_LS) || "{}");
-    if (pubAll && pubAll[SP_CID]) publishedDoc = pubAll[SP_CID];
+    if (pubAll && pubAll[cid]) publishedDoc = pubAll[cid];
   } catch {}
   try {
     const drAll = JSON.parse(localStorage.getItem(SP_DRAFT_LS) || "{}");
-    if (drAll && drAll[SP_CID]) draftDoc = drAll[SP_CID];
+    if (drAll && drAll[cid]) draftDoc = drAll[cid];
   } catch {}
   const page = spNormalizeSite(draftDoc || publishedDoc);
   return { page, published: !!publishedDoc };
 }
 
-function spSaveDraft(page) {
+function _spPushRemoteSite(cid, bodyObj) {
   try {
-    const dr = JSON.parse(localStorage.getItem(SP_DRAFT_LS) || "{}");
-    dr[SP_CID] = page;
-    localStorage.setItem(SP_DRAFT_LS, JSON.stringify(dr));
+    const headers = { "Content-Type": "application/json" };
+    if (window.__cinaAuthToken) headers["x-cina-auth-token"] = window.__cinaAuthToken;
+    const body = JSON.stringify(bodyObj);
+    const req = window.CinaCloudAuth?.authFetch
+      ? window.CinaCloudAuth.authFetch(`/api/sites/${encodeURIComponent(cid)}`, { method: "PUT", headers, body })
+      : fetch(`/api/sites/${encodeURIComponent(cid)}`, { method: "PUT", headers, body });
+    req.catch(() => {});
   } catch {}
 }
 
+function spSaveDraft(page) {
+  const cid = spCreatorId();
+  try {
+    const dr = JSON.parse(localStorage.getItem(SP_DRAFT_LS) || "{}");
+    dr[cid] = page;
+    localStorage.setItem(SP_DRAFT_LS, JSON.stringify(dr));
+  } catch {}
+  _spPushRemoteSite(cid, { draft: page });
+}
+
 function spPublishSite(page) {
+  const cid = spCreatorId();
   try {
     const pub = JSON.parse(localStorage.getItem(SP_PAGES_LS) || "{}");
-    pub[SP_CID] = page;
+    pub[cid] = page;
     localStorage.setItem(SP_PAGES_LS, JSON.stringify(pub));
     spSaveDraft(page);
   } catch {}
+  _spPushRemoteSite(cid, { draft: page, published: page });
 }
 
 function spLoadStore() {
@@ -709,6 +734,21 @@ function StudioSitePanel() {
     window.addEventListener("cina:site-inbox", syncAll);
     window.addEventListener("cina:newsletter-changed", syncAll);
     window.addEventListener("cina:ai-apply-site", onAiSite);
+    (async () => {
+      try {
+        const cid = spCreatorId();
+        const res = await fetch(`/api/sites/${encodeURIComponent(cid)}`);
+        if (!res.ok) return;
+        const data = await res.json().catch(() => null);
+        if (data && (data.draft || data.published)) {
+          const hasLocalDraft = (() => {
+            try { return Boolean(JSON.parse(localStorage.getItem(SP_DRAFT_LS) || "{}")?.[cid]); } catch { return false; }
+          })();
+          if (!hasLocalDraft) setPage(spNormalizeSite(data.draft || data.published));
+          if (data.published) setPublished(true);
+        }
+      } catch {}
+    })();
     return () => {
       window.removeEventListener("cina:store-changed", syncAll);
       window.removeEventListener("cina:notebook-changed", syncAll);
@@ -796,7 +836,7 @@ function StudioSitePanel() {
       if (Array.isArray(data.storeProducts) && data.storeProducts.length) {
         const mappedP = data.storeProducts.map((pr, i) => ({
           id: pr.id || `ai-m-${Date.now()}-${i}`,
-          creatorId: SP_CID,
+          creatorId: spCreatorId(),
           title: pr.title || "Limited Edition",
           price: Number(pr.price) || 40,
           type: (pr.type || "EDITION").toUpperCase(),
@@ -971,7 +1011,7 @@ function StudioSitePanel() {
     const id = "m-" + Math.random().toString(36).slice(2, 7);
     const prod = {
       id,
-      creatorId: SP_CID,
+      creatorId: spCreatorId(),
       title: "Archival Studio Edition",
       price: 45,
       compareAtPrice: null,
@@ -2187,8 +2227,14 @@ function StudioSitePanel() {
                     <select value={page.header?.preset || "wordmark-right"} onChange={e => updateSite(p => { p.header = { ...(p.header || {}), preset: e.target.value }; return p; })} className="sp-inp">
                       <option value="wordmark-right">Wordmark Left · Links Right</option>
                       <option value="wordmark-centered">Centered Signature</option>
+                      <option value="wordmark-center">Centered (Classic)</option>
                       <option value="editorial-split">Editorial Broadsheet</option>
+                      <option value="split-bar">Split Bar with CTA</option>
                       <option value="minimal-sticky">Minimal Sticky Bar</option>
+                      <option value="stacked-serif">Stacked Serif</option>
+                      <option value="sidebar-mark">Sidebar Mark</option>
+                      <option value="hamburger">Compact Drawer</option>
+                      <option value="logo-only">Wordmark Only</option>
                     </select>
                   </SpField>
                   <SpField label="Footer Layout">

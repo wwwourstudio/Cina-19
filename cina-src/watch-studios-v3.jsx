@@ -214,14 +214,14 @@ function CollectiveCard({ s, featured }) {
           <span className="t-mono" style={{
             fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "rgba(255,255,255,.92)",
             background: "rgba(0,0,0,.5)", backdropFilter: "blur(6px)",
-            border: "1px solid rgba(255,255,255,.14)", borderRadius: 999, padding: "3px 9px"
+            border: "1px solid rgba(255,255,255,.14)", borderRadius: "var(--r-1)", padding: "3px 9px"
           }}>◇ COLLECTIVE · {(s.members || []).length}</span>
           <span style={{ flex: 1 }}></span>
           {featured &&
           <span className="t-mono" style={{
             fontSize: "var(--fs-label)", letterSpacing: ".16em", color: tkc("panel"), fontWeight: 700,
             background: s.accent && s.accent !== tkc("line-2") ? s.accent: tkc("amber"),
-            borderRadius: 999, padding: "3px 9px"
+            borderRadius: "var(--r-1)", padding: "3px 9px"
           }}>★ FASTEST-GROWING</span>}
         </div>
 
@@ -327,7 +327,7 @@ function SoloStudioCard({ c }) {
         <span className="t-mono" style={{
           position: "absolute", top: 11, left: 11, fontSize: "var(--fs-label)", letterSpacing: ".16em",
           color: "rgba(255,255,255,.9)", background: "rgba(0,0,0,.5)", backdropFilter: "blur(6px)",
-          border: "1px solid rgba(255,255,255,.14)", borderRadius: 999, padding: "3px 9px"
+          border: "1px solid rgba(255,255,255,.14)", borderRadius: "var(--r-1)", padding: "3px 9px"
         }}>▶ {films.length} {films.length === 1 ? "TITLE" : "TITLES"}</span>
 
         {/* Lead-title caption */}
@@ -425,7 +425,7 @@ function StudiosDirectoryV3() {
         <div className="sv-toolbar__inner">
           {[["all", "ALL"], ["collectives", "COLLECTIVES"], ["solo", "SOLO STUDIOS"]].map(([id, label]) =>
           <button key={id} onClick={() => setTab(id)} style={{
-            appearance: "none", cursor: "pointer", borderRadius: 999, padding: "6px 14px",
+            appearance: "none", cursor: "pointer", borderRadius: "var(--r-2)", padding: "6px 14px",
             border: `1px solid ${tab === id ? "rgba(var(--accent-rgb),.4)" : "var(--c-line-2)"}`,
             background: tab === id ? "rgba(var(--accent-rgb),.1)" : "transparent",
             color: tab === id ? "var(--c-amber)" : "var(--c-ink-3)",

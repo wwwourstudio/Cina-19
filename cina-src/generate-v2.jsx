@@ -346,7 +346,7 @@ function GeneratePanelV2() {
           </div>
           <span style={{ flex: 1 }}/>
           {req && (
-            <span style={{ fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", color: "var(--c-amber)", letterSpacing: ".16em", padding: "3px 9px", border: "1px solid var(--c-amber)", borderRadius: 999 }}>
+            <span style={{ fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", color: "var(--c-amber)", letterSpacing: ".16em", padding: "3px 9px", border: "1px solid var(--c-amber)", borderRadius: "var(--r-1)" }}>
               ↳ FROM STORYBOARD · {req.shotLabel}
             </span>
           )}
@@ -617,7 +617,7 @@ function StepSetup({ req, photo, shot, setShot, aspect, setAspect, duration, set
                 background: on ? "var(--c-amber)" : "var(--c-bg)",
                 color: on ? tkc("void") : "var(--c-ink-2)",
                 border: `1px solid ${on ? "var(--c-amber)" : "var(--c-line-2)"}`,
-                borderRadius: 999, cursor: "pointer",
+                borderRadius: "var(--r-2)", cursor: "pointer",
                 fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", letterSpacing: ".16em", fontWeight: 600,
               }}>{on ? "✓ " : "+ "}{r.label}</button>
             );
@@ -670,7 +670,7 @@ function StepPrompt({ prompt, setPrompt, cinaRewrite, rewriting }) {
             <button key={c} onClick={() => setPrompt(p => p.trim() + ". " + c)} style={{
               padding: "5px 10px",
               background: "var(--c-bg)", color: "var(--c-ink-2)",
-              border: "1px solid var(--c-line-2)", borderRadius: 999,
+              border: "1px solid var(--c-line-2)", borderRadius: "var(--r-1)",
               cursor: "pointer",
               fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", letterSpacing: ".08em",
             }}>+ {c}</button>

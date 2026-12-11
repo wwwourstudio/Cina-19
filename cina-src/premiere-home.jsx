@@ -582,11 +582,12 @@ function PmExpandableTrailerModal({ film, studioLabel, onClose }) {
               <div style={{ display: "flex", flexDirection: "column", gap: "0.55rem" }}>
                 {castList.map(({ actor, role }, idx) => {
                   const credit = role || (actor.roles || []).find(r => r.filmId === film.id) || null;
-                  const roleLabel =
-                    (typeof credit === "string" ? credit : credit?.as)
-                    || (typeof actor.role === "string" ? actor.role : actor.role?.as)
-                    || actor.archetype
-                    || (credit?.lead ? "Lead Performer" : "Featured Performer");
+                  const roleLabel = window.cinaFormatRole
+                    ? window.cinaFormatRole(credit, actor)
+                    : (typeof credit === "string" ? credit : credit?.as)
+                      || (typeof actor.role === "string" ? actor.role : actor.role?.as)
+                      || actor.archetype
+                      || (credit?.lead ? "Lead Performer" : "Featured Performer");
                   return (
                     <button
                       key={actor.id || actor.name || idx}
@@ -735,7 +736,7 @@ function PmFeaturedCinemaIndex({ catalog, studios, creators }) {
 
   const hasFilter = Boolean(trimmedQuery || formatFilter !== "all" || studioFilter !== "all" || selectedGenres.length > 0);
   const visible = hasFilter || expanded ? matched : matched.slice(0, 10);
-  const activeExtraCount = (studioFilter !== "all" ? 1 : 0) + selectedGenres.filter(g => !primaryGenres.includes(g)).length;
+  const activeExtraCount = (studioFilter !== "all" ? 1 : 0) + selectedGenres.length;
 
   return (
     <PmSection
@@ -807,22 +808,6 @@ function PmFeaturedCinemaIndex({ catalog, studios, creators }) {
 
             <span className="pm-sep" aria-hidden="true"/>
 
-            {primaryGenres.map(g => {
-              const on = selectedGenres.includes(g);
-              return (
-                <button
-                  key={g}
-                  type="button"
-                  aria-pressed={on}
-                  className="pm-chip"
-                  data-on={on ? "1" : "0"}
-                  onClick={() => toggleGenre(g)}
-                >
-                  {g}
-                </button>
-              );
-            })}
-
             <button
               type="button"
               className="pm-chip"
@@ -831,7 +816,7 @@ function PmFeaturedCinemaIndex({ catalog, studios, creators }) {
               onClick={() => setFiltersOpen(o => !o)}
               style={{ color: activeExtraCount > 0 ? "var(--c-amber)" : "var(--c-ink-3)" }}
             >
-              <span>Studios &amp; Genres{activeExtraCount > 0 ? ` (${activeExtraCount})` : ""}</span>
+              <span>Filters{activeExtraCount > 0 ? ` (${activeExtraCount})` : ""}</span>
               <Icon name={filtersOpen ? "chev-u" : "chev-d"} size={12}/>
             </button>
           </div>
@@ -1194,6 +1179,29 @@ function PmUpcomingPremieres({ catalog, studios, creators }) {
   );
 }
 
+class PmSectionGuard extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <section className="pm-sec pm-wrap">
+          <div className="pm-panel" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "1rem" }}>
+            <span className="pm-k">Section unavailable — continuing archive render.</span>
+            <button type="button" className="pm-btn pm-btn--sm" onClick={() => this.setState({ hasError: false })}>Retry</button>
+          </div>
+        </section>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 function PmHome() {
   const S = window.SHELVES || [], C = window.CATALOG || [];
 
@@ -1211,83 +1219,91 @@ function PmHome() {
 
   return (
     <div className="pm" data-screen-label="Home">
-      <PmHomeHero/>
+      <PmSectionGuard><PmHomeHero/></PmSectionGuard>
 
       <div className="pm-over">
         {continuing.length > 0 && (
-          <PmRailSection title="Continue watching" note="Pick up right at your frame" col="still" link="My Library" onLink={() => pmGo("/library")}>
-            {continuing.map(f => {
-              const ep = f.kind === "series" ? f.series.find(e => e.watched > 0 && e.watched < 1) : null;
-              return (
-                <PmStill
-                  key={f.id}
-                  film={f}
-                  progress={pmProgress(f)}
-                  thumb={ep?.thumb}
-                  meta={ep ? `S${f.season} · E${ep.ep} · ${ep.title}` : `${f.runtime} · ${pmCreatorName(f)}`}
-                  onClick={() => pmGo(ep ? `/series/${f.id}/ep/${ep.ep}` : `/film/${f.id}`)}
-                />
-              );
-            })}
-          </PmRailSection>
+          <PmSectionGuard>
+            <PmRailSection title="Continue watching" note="Pick up right at your frame" col="still" link="My Library" onLink={() => pmGo("/library")}>
+              {continuing.map(f => {
+                const ep = f.kind === "series" ? f.series.find(e => e.watched > 0 && e.watched < 1) : null;
+                return (
+                  <PmStill
+                    key={f.id}
+                    film={f}
+                    progress={pmProgress(f)}
+                    thumb={ep?.thumb}
+                    meta={ep ? `S${f.season} · E${ep.ep} · ${ep.title}` : `${f.runtime} · ${pmCreatorName(f)}`}
+                    onClick={() => pmGo(ep ? `/series/${f.id}/ep/${ep.ep}` : `/film/${f.id}`)}
+                  />
+                );
+              })}
+            </PmRailSection>
+          </PmSectionGuard>
         )}
 
-        <PmFeaturedCinemaIndex catalog={C} studios={studios} creators={creators}/>
+        <PmSectionGuard><PmFeaturedCinemaIndex catalog={C} studios={studios} creators={creators}/></PmSectionGuard>
 
-        <PmWatchlistSection catalog={C} studios={studios} creators={creators}/>
+        <PmSectionGuard><PmWatchlistSection catalog={C} studios={studios} creators={creators}/></PmSectionGuard>
 
-        <PmRailSection title="Top 10 this week" note="Most watched across independent houses" col="rank">
-          {top.map((f, k) => <PmRankCard key={f.id} film={f} n={k + 1}/>)}
-        </PmRailSection>
+        <PmSectionGuard>
+          <PmRailSection title="Top 10 this week" note="Most watched across independent houses" col="rank">
+            {top.map((f, k) => <PmRankCard key={f.id} film={f} n={k + 1}/>)}
+          </PmRailSection>
+        </PmSectionGuard>
 
-        <PmSection title="Screening Rooms" note="Interactive forks, synced rooms & monthly festival">
-          <div className="pm-home-bento">
-            <button className="pm-bento-card" onClick={() => pmGo(leadRoom ? `/branches/${leadRoom.t.filmId}` : "/branches")}>
-              <div className="pm-bento-card__bg"><FrameThumb kind={leadRoom?.film?.thumb || C[0]?.thumb} usePhoto/></div>
-              <div className="pm-bento-card__scrim"/>
-              <div className="pm-bento-card__body">
-                <span className="pm-k"><b>Branched Cinema</b> · {liveViewers.toLocaleString()} watching</span>
-                <span className="pm-h2">{leadRoom ? leadRoom.t.title : "Audience-Voted Forks"}</span>
-                <span className="pm-card__m" style={{ whiteSpace: "normal" }}>
-                  Vote live when a screening reaches a narrative crossroads.
-                </span>
-              </div>
-            </button>
-
-            <button className="pm-bento-card" onClick={() => pmGo("/rooms")}>
-              <div className="pm-bento-card__bg"><FrameThumb kind={(pmFilm("ll") || C[1] || C[0])?.thumb} usePhoto/></div>
-              <div className="pm-bento-card__scrim"/>
-              <div className="pm-bento-card__body">
-                <span className="pm-k"><b>Watch Parties</b> · Open lobbies</span>
-                <span className="pm-h2">Watch Together, In Sync</span>
-                <span className="pm-card__m" style={{ whiteSpace: "normal" }}>
-                  Host a private screening room or join a live lobby.
-                </span>
-              </div>
-            </button>
-
-            {ed && (
-              <button className="pm-bento-card" onClick={() => pmGo("/festival")}>
-                <div className="pm-bento-card__bg"><FrameThumb kind={(films("new")[0] || C[2] || C[0])?.thumb} usePhoto/></div>
+        <PmSectionGuard>
+          <PmSection title="Screening Rooms" note="Interactive forks, synced rooms & monthly festival">
+            <div className="pm-home-bento">
+              <button className="pm-bento-card" onClick={() => pmGo(leadRoom ? `/branches/${leadRoom.t.filmId}` : "/branches")}>
+                <div className="pm-bento-card__bg"><FrameThumb kind={leadRoom?.film?.thumb || C[0]?.thumb} usePhoto/></div>
                 <div className="pm-bento-card__scrim"/>
                 <div className="pm-bento-card__body">
-                  <span className="pm-k"><b>Edition {String(ed.number).padStart(2, "0")}</b> · {ed.date.toLocaleDateString("en-US", { month: "short", day: "numeric" })}</span>
-                  <span className="pm-h2">Cina Film Festival</span>
+                  <span className="pm-k"><b>Branched Cinema</b> · {liveViewers.toLocaleString()} watching</span>
+                  <span className="pm-h2">{leadRoom ? leadRoom.t.title : "Audience-Voted Forks"}</span>
                   <span className="pm-card__m" style={{ whiteSpace: "normal" }}>
-                    Twelve world premieres screened in sequence with director rooms.
+                    Vote live when a screening reaches a narrative crossroads.
                   </span>
                 </div>
               </button>
-            )}
-          </div>
-        </PmSection>
 
-        <PmUpcomingPremieres catalog={C} studios={studios} creators={creators}/>
+              <button className="pm-bento-card" onClick={() => pmGo("/rooms")}>
+                <div className="pm-bento-card__bg"><FrameThumb kind={(pmFilm("ll") || C[1] || C[0])?.thumb} usePhoto/></div>
+                <div className="pm-bento-card__scrim"/>
+                <div className="pm-bento-card__body">
+                  <span className="pm-k"><b>Watch Parties</b> · Open lobbies</span>
+                  <span className="pm-h2">Watch Together, In Sync</span>
+                  <span className="pm-card__m" style={{ whiteSpace: "normal" }}>
+                    Host a private screening room or join a live lobby.
+                  </span>
+                </div>
+              </button>
+
+              {ed && (
+                <button className="pm-bento-card" onClick={() => pmGo("/festival")}>
+                  <div className="pm-bento-card__bg"><FrameThumb kind={(films("new")[0] || C[2] || C[0])?.thumb} usePhoto/></div>
+                  <div className="pm-bento-card__scrim"/>
+                  <div className="pm-bento-card__body">
+                    <span className="pm-k"><b>Edition {String(ed.number).padStart(2, "0")}</b> · {ed.date.toLocaleDateString("en-US", { month: "short", day: "numeric" })}</span>
+                    <span className="pm-h2">Cina Film Festival</span>
+                    <span className="pm-card__m" style={{ whiteSpace: "normal" }}>
+                      Twelve world premieres screened in sequence with director rooms.
+                    </span>
+                  </div>
+                </button>
+              )}
+            </div>
+          </PmSection>
+        </PmSectionGuard>
+
+        <PmSectionGuard><PmUpcomingPremieres catalog={C} studios={studios} creators={creators}/></PmSectionGuard>
 
         {studios.length > 0 && (
-          <PmRailSection title="Director-Owned Houses" note="Subscribe directly to independent studios" col="studio" link="All Studios" onLink={() => pmGo("/studios")}>
-            {studios.map(s => <PmStudioCard key={s.id} studio={s}/>)}
-          </PmRailSection>
+          <PmSectionGuard>
+            <PmRailSection title="Director-Owned Houses" note="Subscribe directly to independent studios" col="studio" link="All Studios" onLink={() => pmGo("/studios")}>
+              {studios.map(s => <PmStudioCard key={s.id} studio={s}/>)}
+            </PmRailSection>
+          </PmSectionGuard>
         )}
       </div>
     </div>

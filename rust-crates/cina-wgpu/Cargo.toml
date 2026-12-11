@@ -1,0 +1,15 @@
+[package]
+name = "cina-wgpu"
+version = "0.1.0"
+edition = "2021"
+description = "wgpu WebGPU/WGSL pipelines for Cina's 35mm optical orb, 3D performer carousel, and film LUT compositor."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+wgpu = "22.1"
+web-sys = { version = "0.3", features = ["HtmlCanvasElement", "Window", "Document"] }
+bytemuck = { version = "1.18", features = ["derive"] }

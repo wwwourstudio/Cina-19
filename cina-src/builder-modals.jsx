@@ -109,50 +109,73 @@ function LogoStudio({ logo, setLogo, studioName, accent, onClose }) {
     r.onload = () => setLogo({ ...logo, kind: "image", src: r.result, transparentBg: false });
     r.readAsDataURL(f);
   };
-  const runAi = () => {
+  const runAi = async () => {
     setAiGenerating(true);
-    setTimeout(() => {
-      // Local mark engine — 8 art-directed candidates built from the studio
-      // name + prompt hints. Real logo constructions, not just a glyph.
-      const q = (aiPrompt || "").toLowerCase();
+    try {
+      const q = (aiPrompt || "").trim();
       const name = (studioName || "Studio").trim();
       const words = name.split(/\s+/);
       const initials = words.map(w => w[0]).join("").slice(0, 2).toUpperCase();
       const L = initials[0] || "S";
       const ink = tkc("ink");
-      const useSerif = !q.includes("geometric") && !q.includes("sans");
-      const f = useSerif ? "Fraunces, Georgia, serif" : "Geist, Helvetica, sans-serif";
-      const svgs = [
-        // 1 · Ring monogram — thin circle, italic letter
+      const bgHex = tkc("bg");
+      const useSerif = !q.toLowerCase().includes("geometric") && !q.toLowerCase().includes("sans");
+      const f = useSerif ? "Fraunces, Georgia, serif" : "Plus Jakarta Sans, Helvetica, sans-serif";
+
+      const localSvgs = [
         `<circle cx='100' cy='100' r='78' fill='none' stroke='${accent}' stroke-width='3'/><text x='100' y='138' font-family='${f}' font-size='104' font-style='italic' fill='${ink}' text-anchor='middle' font-weight='500'>${L}</text>`,
-        // 2 · Frame + baseline — editorial plate
         `<rect x='28' y='28' width='144' height='144' fill='none' stroke='${ink}' stroke-width='2.5'/><text x='100' y='128' font-family='${f}' font-size='84' font-style='italic' fill='${ink}' text-anchor='middle' font-weight='500'>${initials}</text><rect x='52' y='146' width='96' height='4' fill='${accent}'/>`,
-        // 3 · Cut slash — letter sliced by an accent diagonal
         `<text x='100' y='148' font-family='${f}' font-size='150' fill='${ink}' text-anchor='middle' font-weight='600'>${L}</text><rect x='-30' y='94' width='260' height='9' fill='${accent}' transform='rotate(-18 100 100)'/>`,
-        // 4 · Solid coin — filled disc, knockout letter
-        `<circle cx='100' cy='100' r='84' fill='${accent}'/><text x='100' y='140' font-family='${f}' font-size='110' font-style='italic' fill={tkc("bg")} text-anchor='middle' font-weight='600'>${L}</text>`,
-        // 5 · Stacked initials — offset overlap
+        `<circle cx='100' cy='100' r='84' fill='${accent}'/><text x='100' y='140' font-family='${f}' font-size='110' font-style='italic' fill='${bgHex}' text-anchor='middle' font-weight='600'>${L}</text>`,
         `<text x='78' y='124' font-family='${f}' font-size='118' fill='${ink}' text-anchor='middle' font-weight='500' opacity='.92'>${initials[0] || L}</text><text x='126' y='160' font-family='${f}' font-size='118' font-style='italic' fill='${accent}' text-anchor='middle' font-weight='500'>${initials[1] || L}</text>`,
-        // 6 · Marquee dot — letter + orbiting premiere dot
-        `<text x='94' y='142' font-family='${f}' font-size='128' font-style='italic' fill='${ink}' text-anchor='middle' font-weight='500'>${L}</text><circle cx='156' cy='62' r='12' fill='${accent}'/>`,
-        // 7 · Negative bar — black plate, letter punched over accent column
-        `<rect x='30' y='30' width='140' height='140' fill='${ink}'/><rect x='30' y='30' width='34' height='140' fill='${accent}'/><text x='112' y='138' font-family='${f}' font-size='96' font-style='italic' fill={tkc("bg")} text-anchor='middle' font-weight='600'>${L}</text>`,
-        // 8 · Underscored wordmark chip — full name, tiny
-        `<text x='100' y='106' font-family='${f}' font-size='${Math.max(18, Math.min(34, 300 / name.length))}' font-style='italic' fill='${ink}' text-anchor='middle' font-weight='500'>${name}</text><rect x='40' y='122' width='120' height='3.5' fill='${accent}'/>`,
+        `<rect x='30' y='30' width='140' height='140' fill='${ink}'/><rect x='30' y='30' width='34' height='140' fill='${accent}'/><text x='112' y='138' font-family='${f}' font-size='96' font-style='italic' fill='${bgHex}' text-anchor='middle' font-weight='600'>${L}</text>`,
       ].map(inner => "data:image/svg+xml;utf8," + encodeURIComponent(
         `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'>${inner}</svg>`
       ));
-      setAiResults(svgs);
+
+      const genPrompts = [
+        `${q || `Minimal film studio emblem monogram for "${name}"`}. Flat crisp editorial emblem on solid dark charcoal #0d0c0b background, centered, high contrast, no clutter.`,
+        `Abstract geometric cinema production house mark for "${name}", ${q}. Minimal gold-amber and bone-ivory emblem on solid #0d0c0b, clean vector style.`,
+      ];
+      const aiCalls = await Promise.allSettled(
+        genPrompts.map(p =>
+          fetch("/api/ai/image", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ prompt: p, aspectRatio: "1:1" }),
+          }).then(r => r.json())
+        )
+      );
+      const aiImages = aiCalls
+        .filter(r => r.status === "fulfilled" && r.value && r.value.imageDataUrl)
+        .map(r => r.value.imageDataUrl);
+
+      setAiResults([...aiImages, ...localSvgs].slice(0, 8));
+      if (!aiImages.length && window.toast) {
+        window.toast({ title: "VECTOR MARKS READY", text: "AI raster image unavailable — showing 6 bespoke SVG constructions.", kind: "info" });
+      }
+    } catch (e) {
+      if (window.toast) window.toast({ title: "MARK GENERATION ERROR", text: String(e?.message || e), kind: "warn" });
+    } finally {
       setAiGenerating(false);
-    }, 1400);
+    }
   };
-  const removeBg = () => {
+  const removeBg = async () => {
+    if (!logo?.src) return;
     setRemovingBg(true);
-    setTimeout(() => {
-      setLogo({ ...logo, transparentBg: true });
+    try {
+      const matte = window.CinaEngines?.removeBackgroundAlphaMatting;
+      if (typeof matte !== "function") {
+        throw new Error("Alpha matting engine is still loading — try again in a moment.");
+      }
+      const outUrl = await matte(logo.src, 36);
+      setLogo({ ...logo, kind: "image", src: outUrl, transparentBg: true });
+      if (window.toast) window.toast({ title: "BG REMOVED", text: "Exported real transparent PNG via corner-keyed alpha matte.", kind: "good" });
+    } catch (e) {
+      if (window.toast) window.toast({ title: "ALPHA MATTE FAILED", text: String(e?.message || e), kind: "warn" });
+    } finally {
       setRemovingBg(false);
-      if (window.toast) window.toast({ title: "BG REMOVED", text: "Logo is now transparent PNG · 1024×1024", kind: "good" });
-    }, 2200);
+    }
   };
 
   return (
@@ -309,7 +332,7 @@ function LogoStudio({ logo, setLogo, studioName, accent, onClose }) {
           {tab === "bgremove" && (
             <div>
               <h2 className="t-display" style={{ fontStyle: "italic", fontSize: "var(--fs-title)", fontWeight: 500, margin: "0 0 6px" }}>Remove background</h2>
-              <p style={{ fontSize: "var(--fs-body)", color: "var(--c-ink-3)", marginBottom: 18 }}>Convert your uploaded logo to transparent PNG. Uses BiRefNet. ~3s.</p>
+              <p style={{ fontSize: "var(--fs-body)", color: "var(--c-ink-3)", marginBottom: 18 }}>Convert your uploaded logo to a real transparent PNG using local edge alpha matting.</p>
               {logo?.src ? (
                 <>
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 24px 1fr", gap: 14, alignItems: "center" }}>
@@ -384,6 +407,7 @@ function CinaAssistV2({ page, onClose, onApply }) {
           prompt: clean,
           studioName: page?.studioName || "Voss Studio",
           currentTheme: page?.theme || {},
+          currentSite: page || null,
         }),
       });
       const data = await res.json();

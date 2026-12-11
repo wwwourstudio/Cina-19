@@ -490,7 +490,7 @@ function BranchTreePanel() {
                     position: "absolute", left: (x1 + x2) / 2 - 44, top: (y1 + y2) / 2 - 13,
                     pointerEvents: "auto", zIndex: 5, height: 26, padding: "0 10px",
                     display: "inline-flex", alignItems: "center", gap: 6,
-                    background: "rgba(8,7,6,.92)", border: `1px solid ${opt.color}`, borderRadius: 999,
+                    background: "rgba(8,7,6,.92)", border: `1px solid ${opt.color}`, borderRadius: "var(--r-2)",
                     color: opt.color, cursor: "pointer", fontFamily: "var(--f-mono)",
                     fontSize: "var(--fs-label)", letterSpacing: ".16em", fontWeight: 700,
                     boxShadow: `0 8px 22px rgba(0,0,0,.55)`,

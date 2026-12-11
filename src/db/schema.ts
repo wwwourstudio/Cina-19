@@ -145,3 +145,65 @@ export const scoutReportsRelations = relations(scoutReports, ({ one }) => ({
     references: [studioProjects.id],
   }),
 }));
+
+export const siteConfigs = pgTable('site_configs', {
+  id: serial('id').primaryKey(),
+  studioId: text('studio_id').notNull().unique(),
+  ownerUid: text('owner_uid').notNull().default(''),
+  draftJson: text('draft_json').notNull().default('{}'),
+  publishedJson: text('published_json').notNull().default(''),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+});
+
+export const siteOrders = pgTable('site_orders', {
+  id: serial('id').primaryKey(),
+  orderRef: text('order_ref').notNull().unique(),
+  studioId: text('studio_id').notNull().default('voss'),
+  sessionKey: text('session_key').notNull(),
+  itemsJson: text('items_json').notNull().default('[]'),
+  subtotalCents: integer('subtotal_cents').notNull().default(0),
+  discountCents: integer('discount_cents').notNull().default(0),
+  shippingCents: integer('shipping_cents').notNull().default(0),
+  taxCents: integer('tax_cents').notNull().default(0),
+  totalCents: integer('total_cents').notNull().default(0),
+  promoCode: text('promo_code').notNull().default(''),
+  currency: text('currency').notNull().default('USD'),
+  status: text('status').notNull().default('confirmed'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
+export const formSubmissions = pgTable('form_submissions', {
+  id: serial('id').primaryKey(),
+  studioId: text('studio_id').notNull().default('cina'),
+  kind: text('kind').notNull().default('contact'), // 'contact' | 'newsletter'
+  topic: text('topic').notNull().default('support'),
+  name: text('name').notNull().default(''),
+  email: text('email').notNull(),
+  subject: text('subject').notNull().default(''),
+  message: text('message').notNull().default(''),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
+export const watchUserState = pgTable('watch_user_state', {
+  id: serial('id').primaryKey(),
+  sessionKey: text('session_key').notNull().unique(),
+  stateJson: text('state_json').notNull().default('{}'),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+});
+
+export const producerHoldings = pgTable('producer_holdings', {
+  id: serial('id').primaryKey(),
+  sessionKey: text('session_key').notNull().unique(),
+  stateJson: text('state_json').notNull().default('{}'),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+});
+
+export const authOtps = pgTable('auth_otps', {
+  id: serial('id').primaryKey(),
+  email: text('email').notNull().unique(),
+  codeHash: text('code_hash').notNull(),
+  attempts: integer('attempts').notNull().default(0),
+  expiresAt: timestamp('expires_at').notNull(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+

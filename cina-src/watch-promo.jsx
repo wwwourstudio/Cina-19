@@ -170,8 +170,8 @@ function PromoVisual({ s }) {
                 <span className="t-display" style={{ display: "block", fontStyle: "italic", fontSize: "var(--fs-lead)", color: "var(--c-ink)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{(f && f.title) || r.title}</span>
                 <span className="t-mono t-num" style={{ fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "var(--c-ink-3)" }}>{r.host ? r.host.toUpperCase() + " · " : ""}{Math.max(12, (r.viewers || 0) + drift).toLocaleString()} WATCHING</span>
               </span>
-              <span style={{ display: "flex", alignItems: "center", gap: 5, padding: "3px 8px", borderRadius: 999, background: "rgba(194,80,80,.14)", border: "1px solid rgba(194,80,80,.4)", flexShrink: 0 }}>
-                <span style={{ width: 5, height: 5, borderRadius: "50%", background: "var(--c-blood-l)", boxShadow: "0 0 5px var(--c-blood-l)", animation: "pulse-dot 1.4s ease-in-out infinite" }}></span>
+              <span style={{ display: "flex", alignItems: "center", gap: 5, padding: "3px 8px", borderRadius: "var(--r-1)", background: "rgba(194,80,80,.14)", border: "1px solid rgba(194,80,80,.4)", flexShrink: 0 }}>
+                <span style={{ width: 2, height: 9, borderRadius: 1, background: "var(--c-blood-l)" }}></span>
                 <span className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "var(--c-blood-l)", fontWeight: 700 }}>LIVE</span>
               </span>
             </button>
@@ -219,11 +219,11 @@ function SponsorAd({ s, isMobile }) {
         <div style={{ minWidth: 0, position: "relative", zIndex: 2 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 18, flexWrap: "wrap" }}>
             <span style={{
-              display: "inline-flex", alignItems: "center", gap: 7, padding: "4px 11px", borderRadius: 999,
+              display: "inline-flex", alignItems: "center", gap: 7, padding: "4px 11px", borderRadius: "var(--r-2)",
               background: `color-mix(in oklab, ${acc} 9%, transparent)`,
               border: `1px solid color-mix(in oklab, ${acc} 35%, transparent)`,
             }}>
-              <span style={{ width: 6, height: 6, borderRadius: "50%", background: acc, boxShadow: `0 0 8px ${acc}` }}></span>
+              <span style={{ width: 6, height: 6, borderRadius: "50%", background: acc }}></span>
               <span className="t-mono" style={{ fontSize: "var(--fs-label)", fontWeight: 700, letterSpacing: ".16em", color: acc }}>SPONSORED</span>
             </span>
           </div>
@@ -401,11 +401,11 @@ function PromoSlideshow() {
                 <div style={{ minWidth: 0, maxWidth: fullBleed ? 620 : isSponsor ? 640 : undefined }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 18, flexWrap: "wrap", justifyContent: isSponsor ? "center" : "flex-start" }}>
                     <span style={{
-                      display: "inline-flex", alignItems: "center", gap: 7, padding: "4px 11px", borderRadius: 999,
+                      display: "inline-flex", alignItems: "center", gap: 7, padding: "4px 11px", borderRadius: "var(--r-2)",
                       background: `color-mix(in oklab, ${s.accent} 9%, transparent)`,
                       border: `1px solid color-mix(in oklab, ${s.accent} 35%, transparent)`,
                     }}>
-                      <span style={{ width: 6, height: 6, borderRadius: "50%", background: s.accent, boxShadow: `0 0 8px ${s.accent}`, animation: isBranched ? "pulse-dot 1.4s ease-in-out infinite" : "none" }}></span>
+                      <span style={{ width: 6, height: 6, borderRadius: "50%", background: s.accent }}></span>
                       <span className="t-mono" style={{ fontSize: "var(--fs-label)", fontWeight: 700, letterSpacing: ".16em", color: s.accent }}>{s.kicker}</span>
                     </span>
                     {s.meta && <span className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "var(--c-ink-3)" }}>{s.meta}</span>}
@@ -438,8 +438,8 @@ function PromoSlideshow() {
                         <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-3)", letterSpacing: ".16em" }}>IN THE ROOM NOW</span>
                       </span>
                       {s.stats.live && (
-                        <span className="t-mono" style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: "var(--fs-label)", fontWeight: 700, letterSpacing: ".16em", color: tkc("white"), background: "rgba(194,80,80,.95)", padding: "4px 10px", borderRadius: 999 }}>
-                          <span style={{ width: 5, height: 5, borderRadius: "50%", background: tkc("white") }}></span> VOTE OPEN
+                        <span className="t-mono" style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: "var(--fs-label)", fontWeight: 700, letterSpacing: ".16em", color: tkc("white"), background: "rgba(194,80,80,.95)", padding: "4px 10px", borderRadius: "var(--r-2)" }}>
+                          VOTE OPEN
                         </span>
                       )}
                     </div>

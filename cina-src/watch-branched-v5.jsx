@@ -80,7 +80,7 @@ function ForksSectionV5({ tree, accent }) {
                           fontFamily: "var(--f-display)", fontStyle: "italic", fontSize: "var(--fs-lead)",
                         }}>{o.glyph}</div>
                         {lead && (
-                          <div className="t-mono" style={{ position: "absolute", top: 13, right: 10, fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "var(--c-void)", background: oc, padding: "3px 7px", borderRadius: 999, fontWeight: 700 }}>LEADING</div>
+                          <div className="t-mono" style={{ position: "absolute", top: 13, right: 10, fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "var(--c-void)", background: oc, padding: "3px 7px", borderRadius: "var(--r-1)", fontWeight: 700 }}>LEADING</div>
                         )}
                         {/* title + beat over gradient */}
                         <div style={{ position: "absolute", left: 12, right: 12, bottom: 11 }}>
@@ -275,7 +275,7 @@ function BranchCutWatchV5({ tree, cut, film, accent, onClose, onEnter }) {
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 16, flexWrap: "wrap" }}>
             {cut.opts.map((o, k) => (
               <React.Fragment key={k}>
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 7, padding: "5px 11px", borderRadius: 999, background: "rgba(8,8,10,.5)", border: `1px solid ${(o.color || accent)}`, color: o.color || accent }}>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 7, padding: "5px 11px", borderRadius: "var(--r-2)", background: "rgba(8,8,10,.5)", border: `1px solid ${(o.color || accent)}`, color: o.color || accent }}>
                   <span style={{ fontFamily: "var(--f-display)", fontStyle: "italic", fontSize: "var(--fs-body)" }}>{o.glyph}</span>
                   <span style={{ fontSize: "var(--fs-body)" }}>{o.title}</span>
                 </span>
@@ -382,7 +382,11 @@ function CastSectionV5({ filmId, tree, accent }) {
     const seen = new Set();
     // real role-holders first
     (typeof getCastForFilm === "function" ? getCastForFilm(filmId) : []).forEach(({ actor, role }) => {
-      if (actor && !seen.has(actor.id)) { seen.add(actor.id); out.push({ actor, sub: role.as + (role.lead ? " · lead" : "") }); }
+      if (actor && !seen.has(actor.id)) {
+        seen.add(actor.id);
+        const rName = window.cinaFormatRole ? window.cinaFormatRole(role, actor) : (role?.as || actor.archetype || "Ensemble");
+        out.push({ actor, sub: rName + (role?.lead ? " · lead" : "") });
+      }
     });
     // top up the ensemble from the cast pool (real performers; sub = their range)
     for (const a of CAST) {

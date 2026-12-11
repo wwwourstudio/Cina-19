@@ -93,7 +93,7 @@ function CutRentalsPage({ filmId }) {
       <div style={{ padding: `18px ${PADX} 0`, display: "flex", gap: 7, flexWrap: "wrap" }}>
         {[["rented", "MOST RENTED"], ["rare", "RAREST"], ["tree", "TREE ORDER"]].map(([k, l]) => (
           <button key={k} onClick={() => setSort(k)} style={{
-            appearance: "none", cursor: "pointer", borderRadius: 999, padding: "6px 13px",
+            appearance: "none", cursor: "pointer", borderRadius: "var(--r-2)", padding: "6px 13px",
             border: `1px solid ${sort === k ? "rgba(201,85,72,.5)" : "var(--c-line-2)"}`,
             background: sort === k ? "rgba(201,85,72,.12)" : "transparent",
             color: sort === k ? tkc("amber-x") : "var(--c-ink-3)",

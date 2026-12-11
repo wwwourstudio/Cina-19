@@ -74,7 +74,7 @@ function ShotStatus({ status, size = 9.5 }) {
   const s = SHOT_STATUS[status] || SHOT_STATUS.draft;
   return (
     <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontFamily: "var(--f-mono)", fontSize: size, letterSpacing: ".16em", textTransform: "uppercase", color: s.color, fontWeight: 600, whiteSpace: "nowrap" }}>
-      <span style={{ width: 5, height: 5, borderRadius: "50%", background: s.color, boxShadow: `0 0 6px ${s.color}` }}/>
+      <span style={{ width: 5, height: 5, borderRadius: "1px", background: s.color }}/>
       {s.label}
     </span>
   );
@@ -83,8 +83,8 @@ function ShotStatus({ status, size = 9.5 }) {
 // ─── Header count chip ──────────────────────────────────────────────
 function BoardChip({ label, value, color }) {
   return (
-    <span style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 22, padding: "0 9px 0 8px", borderRadius: 999, background: "var(--c-panel-2)", border: "1px solid var(--c-line)" }}>
-      <span style={{ width: 5, height: 5, borderRadius: "50%", background: color || "var(--c-ink-4)", boxShadow: color ? `0 0 6px ${color}` : "none" }}/>
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 22, padding: "0 9px 0 8px", borderRadius: "2px", background: "var(--c-panel-2)", border: "1px solid var(--c-line)" }}>
+      <span style={{ width: 5, height: 5, borderRadius: "1px", background: color || "var(--c-ink-4)" }}/>
       <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-ink)", fontWeight: 700 }}>{value}</span>
       <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-4)", letterSpacing: ".08em", textTransform: "uppercase" }}>{label}</span>
     </span>
@@ -286,47 +286,80 @@ function StoryboardPanel() {
     openGenerator({ mode: "series", prompt: "" });
   }
 
-  // ─── Generation simulation ──────────────────────────────────────
+  // ─── Real Gemini image generation for storyboard shots & beats ──────
   async function runGeneration() {
     if (!generator) return;
-    const { mode, prompt } = generator;
+    const { mode, prompt, style, shotType, lens, refId } = generator;
     if (mode !== "series" && !prompt.trim()) return;
     setGenerator(g => ({ ...g, busy: true, variants: [] }));
 
-    if (mode === "series") {
-      // Generate a 3-shot beat: WS → MS → CU
-      const beats = [
-        { type: "WS",  lens: "35mm", duration: "0:05", thumb: "wide-rain" },
-        { type: "MS",  lens: "50mm", duration: "0:04", thumb: "medium-bench" },
-        { type: "CU",  lens: "85mm", duration: "0:03", thumb: "close-hands" },
-      ];
-      const out = [];
-      for (let i = 0; i < beats.length; i++) {
-        await new Promise(r => setTimeout(r, 450));
-        out.push({
-          id: `s${Date.now()}_${i}`,
-          ...beats[i],
-          seed: 8800 + Math.floor(Math.random() * 999),
-          prompt: generator.prompt,
+    const refFrame = frames.find(f => f.id === refId);
+    const sourceImageDataUrl = refFrame?.img && String(refFrame.img).startsWith("data:") ? refFrame.img : undefined;
+    const styleNote = STYLE_PRESETS.find(p => p.id === style)?.hint || "35mm cinema still";
+
+    try {
+      if (mode === "series") {
+        const beats = [
+          { type: "WS",  lens: "35mm", duration: "0:05", thumb: "wide-rain", descPrefix: "Wide establishing shot" },
+          { type: "MS",  lens: "50mm", duration: "0:04", thumb: "medium-bench", descPrefix: "Medium shot, character beat" },
+          { type: "CU",  lens: "85mm", duration: "0:03", thumb: "close-hands", descPrefix: "Intimate close-up" },
+        ];
+        const calls = await Promise.allSettled(
+          beats.map(b =>
+            fetch("/api/ai/image", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                prompt: `${b.descPrefix}, ${b.lens} lens, ${prompt || scene?.title || "rainy street night scene"}, ${styleNote}, 35mm film photography`,
+                aspectRatio: "16:9",
+              }),
+            }).then(r => r.json())
+          )
+        );
+        const out = beats.map((b, i) => {
+          const r = calls[i];
+          const img = r?.status === "fulfilled" ? r.value?.imageDataUrl || null : null;
+          return {
+            id: `s${Date.now()}_${i}`,
+            type: b.type, lens: b.lens, duration: b.duration, thumb: b.thumb, img,
+            seed: 8800 + i * 17,
+            prompt: prompt || scene?.title || b.descPrefix,
+          };
         });
-        setGenerator(g => g && ({ ...g, variants: [...out] }));
-      }
-    } else {
-      // 4 variants of a single shot
-      const out = [];
-      for (let i = 0; i < 4; i++) {
-        await new Promise(r => setTimeout(r, 380));
-        out.push({
-          id: `v${Date.now()}_${i}`,
-          thumb: THUMB_POOL[(i + Math.floor(Math.random() * 4)) % 4],
-          seed: 8800 + Math.floor(Math.random() * 999),
-          prompt: generator.prompt,
-          style: generator.style,
+        setGenerator(g => g && ({ ...g, variants: out, busy: false }));
+      } else {
+        const framings = ["left-of-frame composition", "low-angle atmospheric lighting"];
+        const calls = await Promise.allSettled(
+          framings.map(framing =>
+            fetch("/api/ai/image", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                prompt: `${shotType} shot on ${lens}, ${prompt}, ${framing}, ${styleNote}, 35mm cinema frame`,
+                sourceImageDataUrl,
+                aspectRatio: "16:9",
+              }),
+            }).then(r => r.json())
+          )
+        );
+        const out = framings.map((_, i) => {
+          const r = calls[i];
+          const img = r?.status === "fulfilled" ? r.value?.imageDataUrl || null : null;
+          return {
+            id: `v${Date.now()}_${i}`,
+            thumb: THUMB_POOL[i % THUMB_POOL.length],
+            img,
+            seed: 8800 + i * 29,
+            prompt,
+            style,
+          };
         });
-        setGenerator(g => g && ({ ...g, variants: [...out] }));
+        setGenerator(g => g && ({ ...g, variants: out, busy: false }));
       }
+    } catch (e) {
+      setGenerator(g => g && ({ ...g, busy: false }));
+      toast.push({ kind: "warn", agent: "visual", title: "Generation error", message: String(e?.message || e) });
     }
-    setGenerator(g => g && ({ ...g, busy: false }));
   }
 
   // ─── Variant acceptance (mode-aware) ────────────────────────────
@@ -336,10 +369,10 @@ function StoryboardPanel() {
     if (g.mode === "replace") {
       patchFrame(g.targetId, prev => ({
         history: [...(prev.history || []), {
-          thumb: prev.thumb, desc: prev.desc, seed: prev.seed,
+          thumb: prev.thumb, img: prev.img || null, desc: prev.desc, seed: prev.seed,
           style: prev.style, ts: Date.now(),
         }],
-        thumb: v.thumb, desc: v.prompt + ".", seed: v.seed, style: v.style,
+        thumb: v.thumb, img: v.img || null, desc: v.prompt + ".", seed: v.seed, style: v.style,
       }));
       toast.push({ kind: "good", agent: "visual", title: "Shot replaced", message: "Prior version saved to history." });
       setGenerator(null);
@@ -350,7 +383,7 @@ function StoryboardPanel() {
         id: v.id, sceneId: activeSceneId, scene: scene.number,
         shot: String.fromCharCode(65 + idx),
         type: v.type || g.shotType, lens: v.lens || g.lens, duration: v.duration || g.duration,
-        status: "draft", thumb: v.thumb, desc: (v.prompt || g.prompt) + ".",
+        status: "draft", thumb: v.thumb, img: v.img || null, desc: (v.prompt || g.prompt) + ".",
         seed: v.seed, style: v.style, history: [],
       };
       patchFrames(activeSceneId, l => [...l, newFrame]);
@@ -363,7 +396,7 @@ function StoryboardPanel() {
         id: v.id, sceneId: activeSceneId, scene: scene.number,
         shot: String.fromCharCode(65 + list.length),
         type: g.shotType, lens: g.lens, duration: g.duration,
-        status: "draft", thumb: v.thumb, desc: (v.prompt || g.prompt) + ".",
+        status: "draft", thumb: v.thumb, img: v.img || null, desc: (v.prompt || g.prompt) + ".",
         seed: v.seed, style: v.style, history: [],
       };
       patchFrames(activeSceneId, l => {
@@ -384,7 +417,7 @@ function StoryboardPanel() {
       id: v.id, sceneId: activeSceneId, scene: scene.number,
       shot: String.fromCharCode(65 + list.length + i),
       type: v.type, lens: v.lens, duration: v.duration,
-      status: "draft", thumb: v.thumb, desc: g.prompt + ".",
+      status: "draft", thumb: v.thumb, img: v.img || null, desc: (g.prompt || v.prompt) + ".",
       seed: v.seed, history: [],
     }));
     patchFrames(activeSceneId, l => [...l, ...newFrames]);
@@ -483,10 +516,10 @@ function StoryboardPanel() {
       const target = h[histIdx];
       const newHist = [
         ...h.slice(0, histIdx),
-        { thumb: prev.thumb, desc: prev.desc, seed: prev.seed, style: prev.style, ts: Date.now() },
+        { thumb: prev.thumb, img: prev.img || null, desc: prev.desc, seed: prev.seed, style: prev.style, ts: Date.now() },
         ...h.slice(histIdx + 1),
       ];
-      return { thumb: target.thumb, desc: target.desc, seed: target.seed, style: target.style, history: newHist };
+      return { thumb: target.thumb, img: target.img || null, desc: target.desc, seed: target.seed, style: target.style, history: newHist };
     });
     toast.push({ kind: "info", agent: "visual", title: "Reverted", message: "Swapped to a prior version." });
   }
@@ -967,8 +1000,8 @@ function GeneratorOverlay({ gen, setGen, frames, sceneTitle, onRun, onAccept, on
   const copy = MODE_COPY[gen.mode] || MODE_COPY.new;
   const refFrame = frames.find(f => f.id === gen.refId);
   const isSeries = gen.mode === "series";
-  const variantCount = isSeries ? 3 : 4;
-  const credits = isSeries ? 18 : 12;
+  const variantCount = isSeries ? 3 : 2;
+  const credits = isSeries ? 18 : 6;
 
   return (
     <div onClick={onClose} style={{
@@ -1642,7 +1675,7 @@ function HoverIcon({ children, title, onClick }) {
 function CardAction({ label, accent, onClick }) {
   return (
     <button onClick={onClick} onMouseDown={(e) => e.stopPropagation()} draggable={false} title={label} style={{
-      height: 24, padding: "0 9px", borderRadius: 999,
+      height: 24, padding: "0 9px", borderRadius: "2px",
       background: accent ? "rgba(96,140,105,.92)" : "rgba(8,8,10,.92)",
       border: `1px solid ${accent ? "var(--c-good)" : "var(--c-line-2)"}`,
       color: accent ? tkc("ink") : "var(--c-ink)", cursor: "pointer",
@@ -1958,7 +1991,7 @@ function CinaCopilot({ open, onToggle, scene, frames, coverage, selected, onAsk,
   return (
     <aside data-tour="copilot" style={{ width: 268, flexShrink: 0, borderRight: "1px solid var(--c-line)", background: "var(--c-panel)", display: "flex", flexDirection: "column", minHeight: 0 }}>
       <div style={{ padding: "13px 16px", borderBottom: "1px solid var(--c-line)", display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
-        <span style={{ width: 7, height: 7, borderRadius: "50%", background: "var(--c-amber)", boxShadow: "0 0 8px var(--c-amber)" }}/>
+        <span style={{ width: 6, height: 6, borderRadius: "1px", background: "var(--c-amber)" }}/>
         <span style={{ fontFamily: "var(--f-display)", fontStyle: "italic", fontSize: "var(--fs-lead)", color: "var(--c-ink)" }}>Cina</span>
         <span className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "var(--c-ink-4)" }}>COPILOT</span>
         <span style={{ flex: 1 }}/>
@@ -2015,7 +2048,7 @@ function CinaCopilot({ open, onToggle, scene, frames, coverage, selected, onAsk,
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
           {STYLE_PRESETS.map(p => (
             <button key={p.id} onClick={() => onApplyLook(p.id)} title={p.hint} style={{
-              padding: "6px 10px", borderRadius: 999, cursor: "pointer",
+              padding: "6px 10px", borderRadius: "2px", cursor: "pointer",
               background: "var(--c-bg)", border: "1px solid var(--c-line)", color: "var(--c-ink-2)", fontSize: "var(--fs-label)",
             }}>{p.label}</button>
           ))}

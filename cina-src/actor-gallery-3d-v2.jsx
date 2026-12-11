@@ -275,21 +275,37 @@ function ActorGallerySphere({ images = [], accent = tkc("amber"), height = 640 }
 
       {/* no loading overlay — cards fade in individually as each still decodes */}
 
-      {!hasThree && (
-        <div style={{ position: "absolute", inset: 0, display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", justifyContent: "center", padding: 24, overflow: "hidden" }}>
-          {images.slice(0, 12).map((img, i) => (
-            <button key={i} onClick={() => setOpenIdx(i)} style={{
-              flex: "0 0 auto", width: 150 + (i % 3) * 40, height: 180, borderRadius: "var(--r-3)", overflow: "hidden",
-              border: "1px solid var(--c-line-2)", padding: 0, cursor: "pointer", background: tkc("panel"),
-              transform: `translateY(${(i % 4) * 10 - 15}px) rotate(${(i % 5 - 2) * 1.4}deg)`,
-            }}>
-              <img src={img.src} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-            </button>
-          ))}
-        </div>
-      )}
+      {!hasThree && <GalleryFallback3D images={images} height={height} onOpen={setOpenIdx} />}
 
       {openIdx >= 0 && <S3Lightbox images={images} idx={openIdx} accent={ac} onIdx={setOpenIdx} onClose={() => setOpenIdx(-1)} />}
+    </div>
+  );
+}
+
+function GalleryFallback3D({ images, height, onOpen }) {
+  const canvasRef = s3Ref(null);
+  s3Eff(() => {
+    const canvas = canvasRef.current;
+    const mountFn = window.CinaEngines && window.CinaEngines.mountGallery3dEngine;
+    if (!canvas || typeof mountFn !== "function" || !images.length) return;
+    const items = images.map((img, i) => ({
+      id: img.id || `still-${i}`,
+      name: img.title || `Frame ${String(i + 1).padStart(2, "0")}`,
+      archetype: img.subtitle || "35mm Still",
+      color: tkc("panel"),
+      photo: img.src,
+    }));
+    const handle = mountFn(canvas, items, (idx) => {
+      if (typeof onOpen === "function") onOpen(idx);
+    });
+    return () => {
+      try { handle && handle.destroy && handle.destroy(); } catch {}
+    };
+  }, [images, onOpen]);
+
+  return (
+    <div style={{ position: "absolute", inset: 0, width: "100%", height }}>
+      <canvas ref={canvasRef} style={{ width: "100%", height: "100%", display: "block", cursor: "grab" }} />
     </div>
   );
 }

@@ -144,7 +144,7 @@ function PmFestival() {
             {E.curators.map(c => (
               <div key={c.initials} className="pm-panel" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
                 <span className="pm-bignum" style={{ color: "var(--c-ink-3)" }}>{c.initials}</span>
-                <div style={{ display: "flex", flexDirection: "column", gap: 4 }}><span style={{ fontSize: "var(--fs-lead)" }}>{c.name}</span><span className="pm-k">{c.role}</span></div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 4 }}><span style={{ fontSize: "var(--fs-lead)" }}>{c.name}</span><span className="pm-k">{typeof c.role === "string" ? c.role : (window.cinaFormatRole ? window.cinaFormatRole(c.role, c) : "Curator")}</span></div>
                 <blockquote style={{ margin: 0, fontFamily: "var(--f-display)", fontStyle: "italic", fontSize: "var(--fs-lead)", lineHeight: 1.35, color: "var(--c-ink)" }}>“{c.pick}”</blockquote>
               </div>
             ))}

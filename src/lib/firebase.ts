@@ -1,9 +1,13 @@
 import { initializeApp, getApps } from 'firebase/app';
 import {
+  browserLocalPersistence,
   getAuth,
+  getRedirectResult,
   GoogleAuthProvider,
   onAuthStateChanged,
+  setPersistence,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   type User,
 } from 'firebase/auth';
@@ -14,12 +18,59 @@ export const auth = getAuth(app);
 export const googleAuthProvider = new GoogleAuthProvider();
 googleAuthProvider.setCustomParameters({ prompt: 'select_account' });
 
-// Keep latest ID token strictly in memory (never in localStorage)
+const CINA_SESSION_TOKEN_KEY = 'cina:auth-token';
+
+// Keep Firebase ID token strictly in memory; signed Cina session tokens (for OTP/Passkey/Wallet) persist cleanly across MPA HTML transitions
 let inMemoryIdToken: string | null = null;
 let currentAuthUser: User | null = null;
 
 type AuthSubscriber = (user: User | null) => void;
 const subscribers = new Set<AuthSubscriber>();
+
+export function getCinaSessionToken(): string {
+  if (typeof window === 'undefined') return '';
+  const mem = (window as unknown as { __cinaAuthToken?: string }).__cinaAuthToken;
+  if (mem && typeof mem === 'string') return mem;
+  try {
+    return localStorage.getItem(CINA_SESSION_TOKEN_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function setCinaSessionToken(token: string): void {
+  if (typeof window === 'undefined') return;
+  const clean = String(token || '').trim();
+  (window as unknown as { __cinaAuthToken?: string }).__cinaAuthToken = clean;
+  try {
+    if (clean) localStorage.setItem(CINA_SESSION_TOKEN_KEY, clean);
+    else localStorage.removeItem(CINA_SESSION_TOKEN_KEY);
+  } catch {
+    // ignore
+  }
+  window.dispatchEvent(new CustomEvent('cina:cloud-auth', { detail: currentAuthUser }));
+}
+
+export function hasAnyCloudSession(): boolean {
+  return Boolean(auth.currentUser || currentAuthUser || getCinaSessionToken());
+}
+
+// Configure persistence and check redirect result cleanly on load
+if (typeof window !== 'undefined') {
+  setPersistence(auth, browserLocalPersistence).catch(() => {});
+  getRedirectResult(auth)
+    .then(async (cred) => {
+      if (cred?.user) {
+        inMemoryIdToken = await cred.user.getIdToken();
+        const w = window as unknown as {
+          cinaSync?: (patch: Record<string, unknown>) => void;
+        };
+        const handle = cred.user.displayName?.trim() || cred.user.email?.split('@')[0] || 'Director';
+        w.cinaSync?.({ signedIn: true, handle, email: cred.user.email || '' });
+      }
+    })
+    .catch(() => {});
+}
 
 onAuthStateChanged(auth, async (user: User | null) => {
   currentAuthUser = user;
@@ -63,32 +114,71 @@ export function subscribeAuthUser(cb: AuthSubscriber): () => void {
 }
 
 export async function signInWithGooglePopup(): Promise<User> {
-  const credential = await signInWithPopup(auth, googleAuthProvider);
-  inMemoryIdToken = await credential.user.getIdToken();
-  return credential.user;
+  try {
+    await setPersistence(auth, browserLocalPersistence).catch(() => {});
+    const credential = await signInWithPopup(auth, googleAuthProvider);
+    inMemoryIdToken = await credential.user.getIdToken();
+    const w = window as unknown as {
+      cinaSync?: (patch: Record<string, unknown>) => void;
+    };
+    const handle = credential.user.displayName?.trim() || credential.user.email?.split('@')[0] || 'Director';
+    w.cinaSync?.({ signedIn: true, handle, email: credential.user.email || '' });
+    return credential.user;
+  } catch (err: unknown) {
+    const code = (err as { code?: string })?.code || '';
+    if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+      await signInWithRedirect(auth, googleAuthProvider);
+      throw new Error('Opening Google sign-in redirect…');
+    }
+    throw err;
+  }
 }
 
 export async function signOutFirebaseUser(): Promise<void> {
   inMemoryIdToken = null;
-  await signOut(auth);
+  setCinaSessionToken('');
+  try {
+    await signOut(auth);
+  } catch {
+    // ignore if user was signed in via OTP/Passkey/Wallet only
+  }
 }
 
 export async function getFreshIdToken(): Promise<string | null> {
   const user = auth.currentUser;
-  if (!user) return inMemoryIdToken;
-  try {
-    inMemoryIdToken = await user.getIdToken();
-    return inMemoryIdToken;
-  } catch {
-    return inMemoryIdToken;
+  if (user) {
+    try {
+      inMemoryIdToken = await user.getIdToken();
+      return inMemoryIdToken;
+    } catch {
+      if (inMemoryIdToken) return inMemoryIdToken;
+    }
   }
+  const cinaToken = getCinaSessionToken();
+  return cinaToken || null;
 }
 
 export async function authFetch(input: string, init: RequestInit = {}): Promise<Response> {
-  const token = await getFreshIdToken();
   const headers = new Headers(init.headers || {});
-  if (token) {
-    headers.set('Authorization', `Bearer ${token}`);
+  const firebaseUser = auth.currentUser;
+  let bearerToken: string | null = null;
+  if (firebaseUser) {
+    try {
+      inMemoryIdToken = await firebaseUser.getIdToken();
+      bearerToken = inMemoryIdToken;
+    } catch {
+      bearerToken = inMemoryIdToken;
+    }
+  }
+  const cinaToken = getCinaSessionToken();
+  if (!bearerToken && cinaToken) {
+    bearerToken = cinaToken;
+  }
+  if (bearerToken) {
+    headers.set('Authorization', `Bearer ${bearerToken}`);
+  }
+  if (cinaToken) {
+    headers.set('x-cina-auth-token', cinaToken);
   }
   if (init.body && typeof init.body === 'string' && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
@@ -99,21 +189,36 @@ export async function authFetch(input: string, init: RequestInit = {}): Promise<
 declare global {
   interface Window {
     CinaCloudAuth?: {
+      readonly currentUser: User | null;
       signInWithGoogle: () => Promise<User>;
       signOut: () => Promise<void>;
       authFetch: (input: string, init?: RequestInit) => Promise<Response>;
       subscribeAuthUser: (cb: AuthSubscriber) => () => void;
+      onAuthStateChanged: (cb: AuthSubscriber) => () => void;
       getCurrentUser: () => User | null;
+      getIdToken: () => Promise<string | null>;
+      setSessionToken: (token: string) => void;
+      getSessionToken: () => string;
+      hasSession: () => boolean;
     };
   }
 }
 
 if (typeof window !== 'undefined') {
   window.CinaCloudAuth = {
+    get currentUser() {
+      return auth.currentUser || currentAuthUser;
+    },
     signInWithGoogle: signInWithGooglePopup,
     signOut: signOutFirebaseUser,
     authFetch,
     subscribeAuthUser,
+    onAuthStateChanged: subscribeAuthUser,
     getCurrentUser: () => auth.currentUser || currentAuthUser,
+    getIdToken: getFreshIdToken,
+    setSessionToken: setCinaSessionToken,
+    getSessionToken: getCinaSessionToken,
+    hasSession: hasAnyCloudSession,
   };
 }
+

@@ -244,7 +244,22 @@ function MarketSkeleton() {
 function ProducerMarket({ projects, query, onOpen }) {
   const [sort, setSort] = prUseState("trending");
   const [kindFilter, setKindFilter] = prUseState("all"); // all | series | film
-  const booting = false;
+  const [syncing, setSyncing] = prUseState(false);
+
+  prUseEffect(() => {
+    let active = true;
+    if (!projects || projects.length === 0) setSyncing(true);
+    fetch("/api/producers/holdings")
+      .then(r => (r.ok ? r.json() : null))
+      .then(data => {
+        if (active && data && Array.isArray(data.holdings) && window.dispatchEvent) {
+          window.dispatchEvent(new CustomEvent("cina:producers-synced", { detail: data.holdings }));
+        }
+      })
+      .catch(() => {})
+      .finally(() => { if (active) setSyncing(false); });
+    return () => { active = false; };
+  }, []);
 
   const filtered = prUseMemo(() => {
     let list = projects;
@@ -268,7 +283,7 @@ function ProducerMarket({ projects, query, onOpen }) {
       .sort((a, b) => (b.raised / b.goal) - (a.raised / a.goal))[0];
   }, [projects]);
 
-  if (booting) {
+  if (syncing && (!projects || projects.length === 0)) {
     return (
       <div style={{ maxWidth: "var(--w-page)", margin: "0 auto", padding: "28px 32px 96px" }}>
         <div style={{ paddingBottom: 16, borderBottom: "1px solid var(--c-line)", marginBottom: 22 }}>
@@ -629,9 +644,13 @@ function PortfolioPage({ projects, onOpen }) {
   const rows = allHoldings.map(h => {
     const proj = projects.find(p => p.id === h.projectId);
     if (!proj) return null;
-    const tier = proj.tiers.find(t => t.id === h.tier) || proj.tiers[0];
-    const cost = (h.costBasis || tier.priceUSD * 0.85) * h.qty;
-    const value = tier.priceUSD * h.qty;
+    const tierKey = String(h.tierId || h.tier || "").toLowerCase();
+    const tier = proj.tiers.find(t =>
+      String(t.id || "").toLowerCase() === tierKey ||
+      String(t.name || "").toLowerCase() === tierKey
+    ) || proj.tiers[0];
+    const cost = (h.costBasis || h.costUSD || (tier.priceUSD * 0.85)) * (h.qty || 1);
+    const value = tier.priceUSD * (h.qty || 1);
     return { h, holding: h, proj, project: proj, tier, cost, value };
   }).filter(Boolean);
 
@@ -1233,10 +1252,10 @@ function ActivityPage({ projects }) {
 
       {/* Scope + kind filters */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14, flexWrap: "wrap", gap: 12 }}>
-        <div style={{ display: "flex", gap: 4, padding: 3, background: "var(--c-panel-2)", border: "1px solid var(--c-line)", borderRadius: 999 }}>
+        <div style={{ display: "flex", gap: 4, padding: 3, background: "var(--c-panel-2)", border: "1px solid var(--c-line)", borderRadius: "var(--r-2)" }}>
           {[{ id: "market", label: "Market" }, { id: "mine", label: "My activity" }].map(s => (
             <button key={s.id} onClick={() => setScope(s.id)} style={{
-              appearance: "none", padding: "6px 14px", borderRadius: 999,
+              appearance: "none", padding: "6px 14px", borderRadius: "var(--r-1)",
               background: scope === s.id ? "var(--c-amber)" : "transparent",
               color: scope === s.id ? tkc("on-amber") : "var(--c-ink-2)", border: 0,
               fontSize: "var(--fs-body)", fontWeight: scope === s.id ? 600 : 450, cursor: "pointer",
@@ -1246,7 +1265,7 @@ function ActivityPage({ projects }) {
         <div style={{ display: "flex", gap: 6 }}>
           {["all","mint","sale","claim","bid","list"].map(k => (
             <button key={k} onClick={() => setKind(k)} style={{
-              appearance: "none", padding: "5px 10px", borderRadius: 999,
+              appearance: "none", padding: "5px 10px", borderRadius: "var(--r-2)",
               background: kind === k ? "var(--c-amber)" : "transparent",
               color: kind === k ? tkc("on-amber") : "var(--c-ink-3)",
               border: `1px solid ${kind === k ? "var(--c-amber)" : "var(--c-line)"}`,

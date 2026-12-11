@@ -10,7 +10,7 @@ const { useState: usPm, useEffect: uePm, useRef: urPm, useMemo: umPm } = React;
   const s = document.createElement("style");
   s.id = "pm-css";
   s.textContent = `
-.pm{width:100%;--pm-edge:clamp(1.25rem,4.5vw,4.25rem);--pm-poster:18%;--pm-still:30.8%;--pm-person:16%;--pm-studio:30.8%;--pm-r:2px;padding-bottom:calc(var(--sec-gap) + 2rem)}
+.pm{width:100%;--pm-edge:clamp(1.25rem,4.5vw,4.25rem);--pm-poster:19.2%;--pm-still:31.2%;--pm-person:16.5%;--pm-studio:31.2%;--pm-r:2px;padding-bottom:calc(var(--sec-gap) + 2.5rem)}
 .pm-wrap{margin:0 auto;padding:0 var(--pm-edge);width:100%;max-width:96rem;box-sizing:border-box}
 .pm-k{font-family:var(--f-mono);font-size:var(--fs-label);letter-spacing:.14em;text-transform:uppercase;color:var(--c-ink-3)}
 .pm-k b{color:var(--c-amber);font-weight:600}
@@ -54,7 +54,7 @@ const { useState: usPm, useEffect: uePm, useRef: urPm, useMemo: umPm } = React;
 .pm-note cite{display:block;margin-top:0.55rem;font-style:normal;font-family:var(--f-mono);font-size:var(--fs-label);letter-spacing:.14em;text-transform:uppercase;color:var(--c-ink-3)}
 .pm-actions{display:flex;flex-wrap:wrap;gap:0.6rem;align-items:center;margin-top:0.35rem}
 .pm-over{position:relative;z-index:3;margin-top:0}
-.pm-over>.pm-sec:first-child{margin-top:clamp(2rem,3.5vw,3.25rem)}
+.pm-over>.pm-sec:first-child{margin-top:clamp(2.5rem,4.2vw,4rem)}
 /* Home Hero Programme Strip */
 .pm-prog-strip{display:flex;flex-direction:column;gap:0;width:100%;background:rgba(12,11,10,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.1);border-top:2px solid rgba(var(--accent-rgb),.55);border-radius:0}
 .pm-prog-strip__head{display:flex;justify-content:space-between;align-items:center;padding:0.55rem 0.85rem;border-bottom:1px solid rgba(255,255,255,.08);font-family:var(--f-mono);font-size:0.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--c-ink-3)}
@@ -118,7 +118,7 @@ const { useState: usPm, useEffect: uePm, useRef: urPm, useMemo: umPm } = React;
 .pm-tab[data-on="1"]{color:var(--c-ink);border-bottom-color:var(--c-amber);font-weight:600}
 .pm-tab:focus-visible{outline:2px solid var(--c-ink);outline-offset:2px}
 /* Sections */
-.pm-sec{margin-top:clamp(2.6rem,4.6vw,4.25rem);width:100%}
+.pm-sec{margin-top:clamp(3rem,5vw,4.75rem);width:100%}
 .pm-sec__head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0.55rem 1.25rem;margin-bottom:1.25rem}
 .pm-sec__titles{display:flex;align-items:baseline;flex-wrap:wrap;gap:0.45rem 1rem;min-width:0}
 .pm-sec__note{font-size:var(--fs-label);color:var(--c-ink-4);font-family:var(--f-mono);letter-spacing:.1em;text-transform:uppercase}
@@ -129,11 +129,11 @@ const { useState: usPm, useEffect: uePm, useRef: urPm, useMemo: umPm } = React;
 .pm-arrow:hover{border-color:var(--c-line-3);color:var(--c-ink);background:rgba(255,255,255,.04);opacity:1}
 @media (hover:none){.pm-arrow{display:none}}
 /* Balanced Editorial Rails & Grids */
-.pm-rail{display:grid;grid-auto-flow:column;grid-auto-columns:var(--pm-col,var(--pm-poster));gap:1.65%;overflow-x:auto;overflow-y:visible;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0.25rem 0 0.75rem;margin:0}
+.pm-rail{display:grid;grid-auto-flow:column;grid-auto-columns:var(--pm-col,var(--pm-poster));gap:1.85%;overflow-x:auto;overflow-y:visible;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0.25rem 0 0.75rem;margin:0}
 .pm-rail::-webkit-scrollbar{display:none}
 .pm-rail>*{scroll-snap-align:start}
-.pm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--pm-min,17.5%),1fr));gap:2.2rem 1.65%;width:100%}
-.pm-grid--wide{grid-template-columns:repeat(auto-fill,minmax(30.5%,1fr));gap:2.2rem 1.8%}
+.pm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--pm-min,18.8%),1fr));gap:2.6rem 1.85%;width:100%}
+.pm-grid--wide{grid-template-columns:repeat(auto-fill,minmax(31%,1fr));gap:2.5rem 2%}
 /* Refined Warm 35mm Cinema Cards */
 .pm-card{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:0.55rem;cursor:pointer;min-width:0;width:100%;color:var(--c-ink)}
 .pm-card:focus-visible .pm-card__img{outline:2px solid var(--c-amber);outline-offset:3px}
@@ -161,16 +161,18 @@ const { useState: usPm, useEffect: uePm, useRef: urPm, useMemo: umPm } = React;
 .pm-card:hover .pm-card__t{color:var(--c-amber-x)}
 .pm-card__m{font-size:var(--fs-label);line-height:1.35;min-height:1.35em;color:var(--c-ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .pm-card__s{font-size:var(--fs-body);line-height:1.48;color:var(--c-ink-3);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-/* Understated Dark-Glass Format Badge */
-.pm-badge{position:absolute;top:0.5rem;left:0.5rem;z-index:3;font-family:var(--f-mono);font-size:0.6rem;letter-spacing:.12em;text-transform:uppercase;padding:0.2rem 0.45rem;background:rgba(12,11,10,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--c-ink-2);border:1px solid rgba(255,255,255,.14);border-radius:2px;line-height:1.2}
+/* Understated Dark-Glass Format Badge — hidden at rest on posters, reveals cleanly on hover */
+.pm-badge{position:absolute;top:0.5rem;left:0.5rem;z-index:3;font-family:var(--f-mono);font-size:0.6rem;letter-spacing:.12em;text-transform:uppercase;padding:0.2rem 0.45rem;background:rgba(12,11,10,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--c-ink-2);border:1px solid rgba(255,255,255,.14);border-radius:2px;line-height:1.2;transition:opacity .18s ease,transform .18s ease}
+.pm-card--poster .pm-badge{opacity:0;transform:translateY(-2px);pointer-events:none}
+.pm-card--poster:hover .pm-badge,.pm-card--poster:focus-within .pm-badge{opacity:1;transform:none}
 .pm-badge--red{background:rgba(14,12,10,.84);border-color:rgba(var(--accent-rgb),.45);color:var(--c-amber);font-weight:600}
-/* Clean Unboxed Heart Toggle — invisible at rest, subtle reveal on hover/focus */
-.pm-quick{position:absolute;top:0.55rem;right:0.55rem;z-index:6;width:2rem;height:2rem;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(10,10,10,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:rgba(243,239,232,.86);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(-2px);transition:opacity .18s ease,transform .18s ease,background .15s,color .15s,border-color .15s}
+/* Clean Architectural Heart Toggle — completely hidden at rest on hover devices, smooth reveal on hover/focus */
+.pm-quick{position:absolute;top:0.55rem;right:0.55rem;z-index:6;width:2rem;height:2rem;border-radius:2px;border:1px solid rgba(255,255,255,.18);background:rgba(10,10,10,.74);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:rgba(243,239,232,.86);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(-2px);transition:opacity .18s ease,transform .18s ease,background .15s,color .15s,border-color .15s}
 .pm-card:hover .pm-quick,.pm-card:focus-within .pm-quick,.pm-branch-card:hover .pm-quick,.pm-branch-card:focus-within .pm-quick{opacity:1;pointer-events:auto;transform:none}
-.pm-quick:hover{background:rgba(18,16,14,.92);color:var(--c-ink);border-color:rgba(var(--accent-rgb),.6);transform:scale(1.06)}
-.pm-quick.is-on{opacity:1;pointer-events:auto;transform:none;background:transparent;border-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--c-amber);filter:drop-shadow(0 2px 6px rgba(0,0,0,.9))}
-.pm-card:hover .pm-quick.is-on,.pm-card:focus-within .pm-quick.is-on,.pm-quick.is-on:hover{background:rgba(12,11,10,.82);border-color:rgba(var(--accent-rgb),.55)}
-@media (hover:none){.pm-quick{opacity:.9;pointer-events:auto;transform:none}}
+.pm-quick:hover{background:rgba(18,16,14,.94);color:var(--c-ink);border-color:rgba(var(--accent-rgb),.65);transform:scale(1.04)}
+.pm-quick.is-on{color:var(--c-amber);border-color:rgba(var(--accent-rgb),.5);background:rgba(14,12,10,.86)}
+.pm-card:hover .pm-quick.is-on,.pm-card:focus-within .pm-quick.is-on,.pm-quick.is-on:hover{opacity:1;pointer-events:auto;transform:none}
+@media (hover:none){.pm-quick{opacity:.85;pointer-events:auto;transform:none}.pm-card--poster .pm-badge{opacity:1;transform:none}}
 /* Quick-star hover rating selection overlay on cinema cards */
 .pm-quick-rate{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:0.4rem;width:100%;box-sizing:border-box;padding:0.34rem 0.5rem;margin-bottom:0.45rem;background:rgba(10,10,12,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.15);border-radius:1px;pointer-events:auto;opacity:0;transform:translateY(4px);transition:opacity .18s cubic-bezier(.16,1,.3,1),transform .18s cubic-bezier(.16,1,.3,1),border-color .15s ease}
 .pm-card:hover .pm-quick-rate,.pm-card:focus-within .pm-quick-rate,.pm-branch-card:hover .pm-quick-rate,.pm-branch-card:focus-within .pm-quick-rate{opacity:1;transform:none}

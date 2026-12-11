@@ -347,6 +347,24 @@ function CastPortrait({ actor, size = 220, shot = "headshot", style = {}, cover 
 
 // ─── Cast row (for film page) ──────────────────────────────────────────
 
+function cinaFormatRole(r, actor) {
+  if (typeof window.CinaEngines?.formatRoleLabel === "function") {
+    return window.CinaEngines.formatRoleLabel(r, actor);
+  }
+  if (typeof r === "string" && r.trim()) return r.trim();
+  if (r && typeof r === "object") {
+    if (typeof r.as === "string" && r.as.trim()) return r.as.trim();
+    if (typeof r.title === "string" && r.title.trim()) return r.title.trim();
+    if (r.lead) return actor?.archetype || "Lead Performer";
+  }
+  if (actor) {
+    if (typeof actor.role === "string" && actor.role.trim()) return actor.role.trim();
+    if (actor.role && typeof actor.role === "object" && typeof actor.role.as === "string") return actor.role.as;
+    if (typeof actor.archetype === "string" && actor.archetype.trim()) return actor.archetype.trim();
+  }
+  return "Featured Performer";
+}
+
 function FilmCastRow({ filmId, max = 6, hideHeader = false }) {
   const cast = umc(() => getCastForFilm(filmId).slice(0, max), [filmId]);
   if (!cast.length) return null;
@@ -364,7 +382,10 @@ function FilmCastRow({ filmId, max = 6, hideHeader = false }) {
         gap: "14px",
         width: "100%",
       }}>
-        {cast.map(({ actor, role }) => (
+        {cast.map(({ actor, role }) => {
+          const roleText = cinaFormatRole(role, actor);
+          const isLead = !!(role && typeof role === "object" && role.lead);
+          return (
           <button
             key={actor.id}
             onClick={() => navigate(`/cast/${actor.id}`)}
@@ -384,10 +405,10 @@ function FilmCastRow({ filmId, max = 6, hideHeader = false }) {
             <div style={{ display: "flex", flexDirection: "column", gap: 3, minWidth: 0 }}>
               <div style={{ display: "flex", alignItems: "baseline", gap: 8, minWidth: 0 }}>
                 <span className="t-display" style={{ fontStyle: "italic", fontSize: "1.08rem", fontWeight: 400, lineHeight: 1.15, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{actor.name}</span>
-                {role.lead && <span className="t-mono" style={{ fontSize: "0.62rem", letterSpacing: ".14em", textTransform: "uppercase", color: "var(--c-amber)", flexShrink: 0 }}>Lead</span>}
+                {isLead && <span className="t-mono" style={{ fontSize: "0.62rem", letterSpacing: ".14em", textTransform: "uppercase", color: "var(--c-amber)", flexShrink: 0 }}>Lead</span>}
               </div>
               <span style={{ fontSize: "var(--fs-body)", color: "var(--c-ink-2)", lineHeight: 1.3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                as {role.as}
+                as {roleText}
               </span>
               <span className="t-mono" style={{ fontSize: "0.64rem", letterSpacing: ".08em", color: "var(--c-ink-4)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                 {(actor.range || "Ensemble").split("·")[0].trim()} · {actor.appearances || 1} {(actor.appearances || 1) === 1 ? "film" : "films"}
@@ -397,7 +418,8 @@ function FilmCastRow({ filmId, max = 6, hideHeader = false }) {
               <Icon name="chev-r" size={14}/>
             </span>
           </button>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
@@ -405,4 +427,4 @@ function FilmCastRow({ filmId, max = 6, hideHeader = false }) {
 
 // ─── Actor profile page ─────────────────────────────────────────────────
 
-Object.assign(window, { CAST, getCast, getCastForFilm, CastPortrait, FilmCastRow });
+Object.assign(window, { CAST, getCast, getCastForFilm, CastPortrait, FilmCastRow, cinaFormatRole });

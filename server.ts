@@ -1,25 +1,48 @@
 import 'dotenv/config';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import express, { type Request, type Response } from 'express';
+import express, { type NextFunction, type Request, type Response } from 'express';
 import { WebSocketServer, WebSocket } from 'ws';
 import { GoogleGenAI, Modality, ThinkingLevel, Type, type FunctionDeclaration, type FunctionResponse, type LiveServerMessage } from '@google/genai';
 import { optionalAuth, requireAuth, type AuthRequest } from './src/middleware/auth.ts';
 import {
+  hashOtpCode,
+  isValidEmail,
+  issueSignedEmailSession,
+  issueSignedSession,
+  normalizeEmail,
+  verifySignedSession,
+} from './src/lib/session-token.ts';
+import {
+  createFormSubmission,
   createOrAppendChatTurn,
+  createSiteOrder,
   createUserProject,
+  deleteAuthOtp,
   deleteUserAsset,
   deleteUserProject,
+  getAuthOtp,
+  getProducerHoldingsState,
+  getSiteConfig,
   getThreadMessages,
+  getWatchUserState,
+  incrementAuthOtpAttempts,
+  listFormSubmissions,
+  listOrdersBySession,
   listUserAssets,
   listUserProjects,
   listUserScoutReports,
   listUserThreads,
+  saveAuthOtp,
   saveScoutReport,
   saveUserAsset,
   syncOrFetchUser,
+  upsertProducerHoldingsState,
+  upsertSiteConfig,
+  upsertWatchUserState,
 } from './src/db/queries.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -67,22 +90,72 @@ function formatGeminiError(error: unknown): { status: number; message: string } 
   const raw = error instanceof Error ? error.message : String(error || 'Unknown Gemini API error');
   const upper = raw.toUpperCase();
 
+  if (upper.includes('GEMINI_API_KEY IS MISSING')) {
+    return { status: 503, message: 'AI generation is awaiting a Gemini API key in Settings > Secrets.' };
+  }
   if (upper.includes('PERMISSION_DENIED') || upper.includes('API_KEY_INVALID') || upper.includes('403')) {
     return {
       status: 403,
-      message: `${raw} — Check or select a valid API key in the Settings > Secrets panel.`,
+      message: 'API key permission rejected. Check or select a valid key in Settings > Secrets.',
     };
   }
   if (upper.includes('RESOURCE_EXHAUSTED') || upper.includes('429')) {
     return {
       status: 429,
-      message: `${raw} — Quota reached. Upgrading to a billing-enabled API key in Settings > Secrets increases quota for paid models.`,
+      message: 'AI quota temporarily reached. Try again shortly or upgrade your key in Settings > Secrets.',
     };
   }
+  console.error('Gemini route failure:', raw);
   return {
     status: 500,
-    message: raw,
+    message: 'Unable to complete the AI request right now. Please try again shortly.',
   };
+}
+
+function createRateLimiter(opts: { windowMs: number; max: number; message: string }) {
+  const buckets = new Map<string, number[]>();
+  return (req: Request, res: Response, next: NextFunction): void => {
+    const ipRaw = (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim()
+      || req.ip
+      || req.socket.remoteAddress
+      || 'unknown';
+    const ip = String(ipRaw).slice(0, 64);
+    const now = Date.now();
+    const cutoff = now - opts.windowMs;
+    const prev = buckets.get(ip) || [];
+    const active = prev.filter((ts) => ts > cutoff);
+    if (active.length >= opts.max) {
+      res.status(429).json({ error: opts.message });
+      return;
+    }
+    active.push(now);
+    buckets.set(ip, active);
+    if (buckets.size > 4000) {
+      for (const [k, stamps] of buckets.entries()) {
+        if (!stamps.some((ts) => ts > cutoff)) buckets.delete(k);
+      }
+    }
+    next();
+  };
+}
+
+function normalizeStudioId(raw: unknown): string {
+  const cleaned = String(raw || '').trim().toLowerCase();
+  return /^[a-z0-9_-]{1,48}$/.test(cleaned) ? cleaned : '';
+}
+
+function resolveSessionKey(req: AuthRequest): string | null {
+  if (req.user?.uid) return `uid:${req.user.uid}`;
+  const otpToken = String(req.headers['x-cina-auth-token'] || '').trim();
+  if (otpToken) {
+    const verified = verifySignedSession(otpToken);
+    if (verified) return verified.uid.includes(':') ? verified.uid : `email:${verified.email}`;
+  }
+  const sidRaw = String(req.headers['x-cina-session'] || '').trim();
+  if (/^[a-zA-Z0-9_-]{8,64}$/.test(sidRaw)) {
+    return `anon:${sidRaw}`;
+  }
+  return null;
 }
 
 const PERSONA_PROMPTS: Record<string, string> = {
@@ -112,10 +185,35 @@ async function startServer() {
   app.use(express.json({ limit: '50mb' }));
   app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 
-  // ─── Health Check ──────────────────────────────────────────────────────────
+  // ─── Health Check, Favicon & Sliding-Window Rate Limiters ─────────────────
+  app.get('/favicon.ico', (_req: Request, res: Response) => {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#0A0A0A"/><rect x="6" y="6" width="52" height="52" fill="none" stroke="#D99B38" stroke-width="2.5"/><text x="32" y="42" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="30" fill="#F3EFE8">C</text></svg>`;
+    res.setHeader('Content-Type', 'image/svg+xml');
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.status(200).send(svg);
+  });
+
   app.get('/api/health', (_req: Request, res: Response) => {
     res.json({ ok: true });
   });
+
+  app.use(
+    '/api/ai',
+    createRateLimiter({
+      windowMs: 60_000,
+      max: 60,
+      message: 'Too many AI studio requests right now. Please wait a moment and try again.',
+    })
+  );
+
+  app.use(
+    '/api/auth/otp',
+    createRateLimiter({
+      windowMs: 15 * 60_000,
+      max: 12,
+      message: 'Too many verification code attempts. Please wait a few minutes before retrying.',
+    })
+  );
 
   // ─── Real-Time Screening Chat & Reaction Rooms ─────────────────────────────
   type ScreeningReactionKey = 'applause' | 'fire' | 'shock' | 'heartbreak' | 'cinema';
@@ -365,7 +463,11 @@ async function startServer() {
   app.get('/api/vault/assets', requireAuth, async (req: AuthRequest, res: Response) => {
     try {
       const projectId = req.query.projectId ? Number(req.query.projectId) : null;
-      const assets = await listUserAssets(req.user!.uid, Number.isFinite(projectId) ? projectId : null);
+      const rawAssets = await listUserAssets(req.user!.uid, Number.isFinite(projectId) ? projectId : null);
+      const assets = rawAssets.map((a) => ({
+        ...a,
+        dataUrl: a.mediaDataUrl || '',
+      }));
       res.json({ assets });
     } catch (error: unknown) {
       const msg = error instanceof Error ? error.message : 'Unable to load vault assets.';
@@ -380,8 +482,10 @@ async function startServer() {
         kind,
         title,
         prompt = '',
-        modelUsed = 'gemini-4-hydrogen',
-        mediaDataUrl = '',
+        modelUsed,
+        model,
+        mediaDataUrl,
+        dataUrl,
         textBody = '',
         interactionId = '',
         aspectRatio = '16:9',
@@ -399,19 +503,22 @@ async function startServer() {
         photoUrl: req.user!.picture || '',
       });
 
+      const resolvedMedia = String(mediaDataUrl || dataUrl || '');
+      const resolvedModel = String(modelUsed || model || 'gemini-4-hydrogen');
+
       const asset = await saveUserAsset({
         uid: req.user!.uid,
         projectId: typeof projectId === 'number' ? projectId : null,
         kind,
         title: String(title || 'Studio Take'),
         prompt: String(prompt),
-        modelUsed: String(modelUsed),
-        mediaDataUrl: String(mediaDataUrl),
+        modelUsed: resolvedModel,
+        mediaDataUrl: resolvedMedia,
         textBody: String(textBody),
         interactionId: String(interactionId),
         aspectRatio: String(aspectRatio),
       });
-      res.json({ asset });
+      res.json({ asset: { ...asset, dataUrl: asset.mediaDataUrl || '' } });
     } catch (error: unknown) {
       const msg = error instanceof Error ? error.message : 'Unable to save asset.';
       res.status(500).json({ error: msg });
@@ -1524,6 +1631,503 @@ async function startServer() {
     } catch (error: unknown) {
       const formatted = formatGeminiError(error);
       res.status(formatted.status).json({ error: formatted.message });
+    }
+  });
+
+  // ─── 7E. Auth Session & Email OTP Verification Routes (/api/auth/*) ──────
+  app.get('/api/auth/session', optionalAuth, (req: AuthRequest, res: Response) => {
+    if (!req.user) {
+      res.json({ authenticated: false, user: null });
+      return;
+    }
+    res.json({
+      authenticated: true,
+      user: {
+        uid: req.user.uid,
+        email: req.user.email || '',
+        name: req.user.name || '',
+        method: req.user.authMethod || 'session',
+      },
+    });
+  });
+
+  app.post('/api/auth/session', async (req: Request, res: Response) => {
+    try {
+      const methodRaw = String(req.body?.method || '').trim().toLowerCase();
+      if (methodRaw !== 'passkey' && methodRaw !== 'wallet') {
+        res.status(400).json({ error: 'Specify a valid authentication method (passkey or wallet).' });
+        return;
+      }
+
+      const rawHandle = String(req.body?.handle || '').trim().slice(0, 60);
+      const rawAddr = String(req.body?.address || '').trim().slice(0, 120);
+      const credId = String(req.body?.credentialId || '').trim().slice(0, 80);
+
+      let uid = '';
+      let handle = rawHandle || 'director';
+      let email = '';
+
+      if (methodRaw === 'wallet') {
+        const cleanAddr = rawAddr.toLowerCase().replace(/[^a-z0-9._-]/g, '');
+        if (!cleanAddr || cleanAddr.length < 4) {
+          res.status(400).json({ error: 'Enter a valid wallet address or ENS handle.' });
+          return;
+        }
+        uid = `wallet:${cleanAddr}`;
+        handle = rawHandle || (cleanAddr.startsWith('0x') ? `${cleanAddr.slice(0, 6)}…${cleanAddr.slice(-4)}` : cleanAddr);
+        email = `${cleanAddr}@wallet.cina.studio`;
+      } else {
+        const safeCred = (credId || crypto.randomBytes(6).toString('hex')).replace(/[^a-zA-Z0-9_-]/g, '');
+        const cleanHandle = handle.toLowerCase().replace(/[^a-z0-9._-]/g, '') || 'director';
+        uid = `passkey:${safeCred}`;
+        handle = rawHandle || cleanHandle;
+        email = `${cleanHandle}@passkey.cina.studio`;
+      }
+
+      await syncOrFetchUser({
+        uid,
+        email,
+        displayName: handle,
+      });
+
+      const sessionToken = issueSignedSession({
+        uid,
+        email,
+        name: handle,
+        method: methodRaw,
+      });
+
+      res.json({
+        ok: true,
+        authenticated: true,
+        uid,
+        handle,
+        email,
+        method: methodRaw,
+        sessionToken,
+      });
+    } catch {
+      res.status(500).json({ error: 'Unable to establish authenticated session.' });
+    }
+  });
+
+  app.post('/api/auth/otp/send', async (req: Request, res: Response) => {
+    try {
+      const email = normalizeEmail(req.body?.email);
+      if (!isValidEmail(email)) {
+        res.status(400).json({ error: 'Enter a valid email address.' });
+        return;
+      }
+      const code = String(crypto.randomInt(100000, 1000000));
+      const codeHash = hashOtpCode(email, code);
+      const expiresAt = new Date(Date.now() + 10 * 60_000);
+      await saveAuthOtp(email, codeHash, expiresAt);
+
+      const hasMailTransport = Boolean(process.env.SMTP_HOST || process.env.RESEND_API_KEY);
+      res.json({
+        ok: true,
+        sent: true,
+        expiresInSeconds: 600,
+        deliveryMode: hasMailTransport ? 'email' : 'preview',
+        ...(!hasMailTransport || !isProduction ? { previewCode: code } : {}),
+      });
+    } catch {
+      res.status(500).json({ error: 'Unable to dispatch verification code.' });
+    }
+  });
+
+  app.post('/api/auth/otp/verify', async (req: Request, res: Response) => {
+    try {
+      const email = normalizeEmail(req.body?.email);
+      const code = String(req.body?.code || '').replace(/\D/g, '').slice(0, 8);
+      if (!isValidEmail(email) || code.length < 4) {
+        res.status(400).json({ error: 'Enter your email and 6-digit verification code.' });
+        return;
+      }
+      const record = await getAuthOtp(email);
+      if (!record || record.expiresAt.getTime() < Date.now()) {
+        await deleteAuthOtp(email);
+        res.status(400).json({ error: 'Code expired or not requested. Send a new code.' });
+        return;
+      }
+      if (record.attempts >= 5) {
+        await deleteAuthOtp(email);
+        res.status(429).json({ error: 'Maximum verification attempts exceeded. Request a new code.' });
+        return;
+      }
+
+      const expectedHex = record.codeHash;
+      const actualHex = hashOtpCode(email, code);
+      const expectedBuf = Buffer.from(expectedHex, 'hex');
+      const actualBuf = Buffer.from(actualHex, 'hex');
+      const matched =
+        expectedBuf.length === actualBuf.length && crypto.timingSafeEqual(expectedBuf, actualBuf);
+
+      if (!matched) {
+        await incrementAuthOtpAttempts(email);
+        res.status(400).json({ error: 'Incorrect verification code. Please check and try again.' });
+        return;
+      }
+
+      await deleteAuthOtp(email);
+      const handle = email.split('@')[0] || 'director';
+      await syncOrFetchUser({
+        uid: `email:${email}`,
+        email,
+        displayName: handle,
+      });
+      const sessionToken = issueSignedEmailSession(email);
+      res.json({ verified: true, uid: `email:${email}`, handle, email, sessionToken });
+    } catch {
+      res.status(500).json({ error: 'Verification failed. Please try again.' });
+    }
+  });
+
+  // ─── 7F. Site Builder & Public Site Persistence (/api/sites/:studioId) ────
+  app.get('/api/sites/:studioId', async (req: Request, res: Response) => {
+    try {
+      const studioId = normalizeStudioId(req.params.studioId);
+      if (!studioId) {
+        res.status(400).json({ error: 'Invalid studio identifier.' });
+        return;
+      }
+      const record = await getSiteConfig(studioId);
+      if (!record) {
+        res.json({ studioId, draft: null, published: null, updatedAt: null });
+        return;
+      }
+      let draft: unknown = null;
+      let published: unknown = null;
+      try {
+        draft = record.draftJson ? JSON.parse(record.draftJson) : null;
+      } catch {
+        draft = null;
+      }
+      try {
+        published = record.publishedJson ? JSON.parse(record.publishedJson) : null;
+      } catch {
+        published = null;
+      }
+      res.json({
+        studioId: record.studioId,
+        draft,
+        published,
+        updatedAt: record.updatedAt,
+      });
+    } catch {
+      res.status(500).json({ error: 'Failed to load studio site configuration.' });
+    }
+  });
+
+  app.put('/api/sites/:studioId', optionalAuth, async (req: AuthRequest, res: Response) => {
+    try {
+      const studioId = normalizeStudioId(req.params.studioId);
+      if (!studioId) {
+        res.status(400).json({ error: 'Invalid studio identifier.' });
+        return;
+      }
+      const { draft, published } = req.body || {};
+      if ((draft !== undefined && typeof draft !== 'object') || (published !== undefined && typeof published !== 'object')) {
+        res.status(400).json({ error: 'Site payload must be a valid JSON object.' });
+        return;
+      }
+      if (draft === undefined && published === undefined) {
+        res.status(400).json({ error: 'Provide draft or published site data.' });
+        return;
+      }
+
+      const existing = await getSiteConfig(studioId);
+      if (existing?.ownerUid && req.user?.uid && existing.ownerUid !== req.user.uid) {
+        res.status(403).json({ error: 'You do not have permission to modify this studio site.' });
+        return;
+      }
+
+      const draftJson = draft !== undefined ? JSON.stringify(draft) : undefined;
+      const publishedJson = published !== undefined ? JSON.stringify(published) : undefined;
+      if ((draftJson && draftJson.length > 2_000_000) || (publishedJson && publishedJson.length > 2_000_000)) {
+        res.status(413).json({ error: 'Site configuration exceeds size limit.' });
+        return;
+      }
+
+      const saved = await upsertSiteConfig({
+        studioId,
+        ownerUid: req.user?.uid || '',
+        draftJson,
+        publishedJson,
+      });
+      res.json({ ok: true, studioId: saved.studioId, updatedAt: saved.updatedAt });
+    } catch {
+      res.status(500).json({ error: 'Failed to save studio site configuration.' });
+    }
+  });
+
+  // ─── 7G. Merch Storefront Orders (/api/orders) ────────────────────────────
+  app.post('/api/orders', optionalAuth, async (req: AuthRequest, res: Response) => {
+    try {
+      const sessionKey = resolveSessionKey(req);
+      if (!sessionKey) {
+        res.status(400).json({ error: 'Missing valid session identifier for checkout.' });
+        return;
+      }
+      const rawItems = Array.isArray(req.body?.items) ? req.body.items : [];
+      if (rawItems.length === 0 || rawItems.length > 50) {
+        res.status(400).json({ error: 'Your bag must contain between 1 and 50 items.' });
+        return;
+      }
+
+      const sanitizedItems = rawItems.map((it: Record<string, unknown>) => {
+        const qty = Math.max(1, Math.min(99, Math.floor(Number(it?.qty) || 1)));
+        const price = Number(it?.price);
+        if (!Number.isFinite(price) || price < 0 || price > 100_000) {
+          throw new Error('INVALID_PRICE');
+        }
+        return {
+          name: String(it?.name || 'Studio Edition').trim().slice(0, 140),
+          kind: String(it?.kind || 'ITEM').trim().slice(0, 32),
+          variant: String(it?.variant || '').trim().slice(0, 64),
+          priceCents: Math.round(price * 100),
+          qty,
+        };
+      });
+
+      const subtotalCents = sanitizedItems.reduce(
+        (sum: number, item: { priceCents: number; qty: number }) => sum + item.priceCents * item.qty,
+        0,
+      );
+      const promoApplied = Boolean(req.body?.promoApplied);
+      const promoCode = String(req.body?.promoCode || '').trim().slice(0, 32).toUpperCase();
+      const promoPct = promoApplied
+        ? Math.max(0, Math.min(50, Number(req.body?.promoPct) || 0))
+        : 0;
+      const discountCents = Math.round(subtotalCents * (promoPct / 100));
+      const discountedSubCents = Math.max(0, subtotalCents - discountCents);
+
+      const freeThresholdCents = Math.max(0, Math.round((Number(req.body?.freeShippingOver) || 0) * 100));
+      const flatShippingCents = Math.max(0, Math.min(25_000, Math.round((Number(req.body?.flatShipping) || 0) * 100)));
+      const shippingCents =
+        discountedSubCents === 0 || (freeThresholdCents > 0 && discountedSubCents >= freeThresholdCents)
+          ? 0
+          : flatShippingCents;
+
+      const taxRatePct = Math.max(0, Math.min(25, Number(req.body?.taxRatePct) || 0));
+      const taxCents = Math.round(discountedSubCents * (taxRatePct / 100));
+      const totalCents = discountedSubCents + shippingCents + taxCents;
+
+      const studioId = normalizeStudioId(req.body?.studioId) || 'voss';
+      const currency = String(req.body?.currency || 'USD').trim().toUpperCase().slice(0, 6) || 'USD';
+      const orderRef = `CN-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+
+      const order = await createSiteOrder({
+        orderRef,
+        studioId,
+        sessionKey,
+        itemsJson: JSON.stringify(sanitizedItems),
+        subtotalCents,
+        discountCents,
+        shippingCents,
+        taxCents,
+        totalCents,
+        promoCode: promoApplied ? promoCode : '',
+        currency,
+      });
+
+      res.json({
+        ok: true,
+        orderRef: order.orderRef,
+        subtotalCents: order.subtotalCents,
+        discountCents: order.discountCents,
+        shippingCents: order.shippingCents,
+        taxCents: order.taxCents,
+        totalCents: order.totalCents,
+        total: Math.round(order.totalCents) / 100,
+        currency: order.currency,
+        status: order.status,
+        createdAt: order.createdAt,
+      });
+    } catch (err: unknown) {
+      if (err instanceof Error && err.message === 'INVALID_PRICE') {
+        res.status(400).json({ error: 'Order contains an invalid item price.' });
+        return;
+      }
+      res.status(500).json({ error: 'Unable to complete checkout order.' });
+    }
+  });
+
+  app.get('/api/orders', optionalAuth, async (req: AuthRequest, res: Response) => {
+    try {
+      const sessionKey = resolveSessionKey(req);
+      if (!sessionKey) {
+        res.status(401).json({ error: 'Sign in or provide a valid session to view orders.' });
+        return;
+      }
+      const orders = await listOrdersBySession(sessionKey);
+      res.json({ orders });
+    } catch {
+      res.status(500).json({ error: 'Failed to load orders.' });
+    }
+  });
+
+  // ─── 7H. Contact & Newsletter Submissions (/api/submissions) ──────────────
+  app.post('/api/submissions', async (req: Request, res: Response) => {
+    try {
+      const kindRaw = String(req.body?.kind || 'contact').trim().toLowerCase();
+      const kind: 'contact' | 'newsletter' = kindRaw === 'newsletter' ? 'newsletter' : 'contact';
+      const email = normalizeEmail(req.body?.email);
+      if (!isValidEmail(email)) {
+        res.status(400).json({ error: 'Please provide a valid email address.' });
+        return;
+      }
+      const topic = String(req.body?.topic || (kind === 'newsletter' ? 'newsletter' : 'support'))
+        .trim()
+        .slice(0, 64);
+      const name = String(req.body?.name || '').trim().slice(0, 120);
+      const subject = String(req.body?.subject || '').trim().slice(0, 200);
+      const message = String(req.body?.message || '').trim().slice(0, 4000);
+      const studioId = normalizeStudioId(req.body?.studioId) || 'cina';
+
+      if (kind === 'contact' && message.length < 3) {
+        res.status(400).json({ error: 'Please enter a brief message before sending.' });
+        return;
+      }
+
+      const saved = await createFormSubmission({
+        studioId,
+        kind,
+        topic,
+        name,
+        email,
+        subject,
+        message,
+      });
+
+      res.json({ ok: true, id: saved.id, kind: saved.kind, createdAt: saved.createdAt });
+    } catch {
+      res.status(500).json({ error: 'Unable to submit your request right now.' });
+    }
+  });
+
+  app.get('/api/submissions', requireAuth, async (_req: AuthRequest, res: Response) => {
+    try {
+      const submissions = await listFormSubmissions();
+      res.json({ submissions });
+    } catch {
+      res.status(500).json({ error: 'Failed to fetch submissions.' });
+    }
+  });
+
+  // ─── 7I. Watch State Sync (/api/watch/state) ──────────────────────────────
+  app.get('/api/watch/state', optionalAuth, async (req: AuthRequest, res: Response) => {
+    try {
+      const sessionKey = resolveSessionKey(req);
+      if (!sessionKey) {
+        res.status(401).json({ error: 'Provide a valid session or sign in to sync watch state.' });
+        return;
+      }
+      const record = await getWatchUserState(sessionKey);
+      if (!record) {
+        res.json({ state: null, updatedAt: null });
+        return;
+      }
+      let state: unknown = null;
+      try {
+        state = JSON.parse(record.stateJson);
+      } catch {
+        state = null;
+      }
+      res.json({ state, updatedAt: record.updatedAt });
+    } catch {
+      res.status(500).json({ error: 'Failed to read watch state.' });
+    }
+  });
+
+  app.put('/api/watch/state', optionalAuth, async (req: AuthRequest, res: Response) => {
+    try {
+      const sessionKey = resolveSessionKey(req);
+      if (!sessionKey) {
+        res.status(401).json({ error: 'Provide a valid session or sign in to save watch state.' });
+        return;
+      }
+      const payload = req.body?.state ?? req.body;
+      if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+        res.status(400).json({ error: 'Watch state payload must be a JSON object.' });
+        return;
+      }
+      const sanitized = {
+        watchlist: Array.isArray(payload.watchlist) ? payload.watchlist.slice(0, 200) : [],
+        continued: Array.isArray(payload.continued) ? payload.continued.slice(0, 200) : [],
+        ratings: payload.ratings && typeof payload.ratings === 'object' ? payload.ratings : {},
+        rsvps: Array.isArray(payload.rsvps) ? payload.rsvps.slice(0, 200) : [],
+        followed: Array.isArray(payload.followed) ? payload.followed.slice(0, 200) : [],
+        comments: payload.comments && typeof payload.comments === 'object' ? payload.comments : {},
+        bids: payload.bids && typeof payload.bids === 'object' ? payload.bids : {},
+        payouts: Array.isArray(payload.payouts) ? payload.payouts.slice(0, 200) : [],
+      };
+      const serialized = JSON.stringify(sanitized);
+      if (serialized.length > 500_000) {
+        res.status(413).json({ error: 'Watch state payload exceeds limit.' });
+        return;
+      }
+      const saved = await upsertWatchUserState(sessionKey, serialized);
+      res.json({ ok: true, updatedAt: saved.updatedAt });
+    } catch {
+      res.status(500).json({ error: 'Failed to save watch state.' });
+    }
+  });
+
+  // ─── 7J. Producers Market Holdings Sync (/api/producers/holdings) ─────────
+  app.get('/api/producers/holdings', optionalAuth, async (req: AuthRequest, res: Response) => {
+    try {
+      const sessionKey = resolveSessionKey(req);
+      if (!sessionKey) {
+        res.status(401).json({ error: 'Provide a valid session or sign in to load holdings.' });
+        return;
+      }
+      const record = await getProducerHoldingsState(sessionKey);
+      if (!record) {
+        res.json({ state: null, updatedAt: null });
+        return;
+      }
+      let state: unknown = null;
+      try {
+        state = JSON.parse(record.stateJson);
+      } catch {
+        state = null;
+      }
+      res.json({ state, updatedAt: record.updatedAt });
+    } catch {
+      res.status(500).json({ error: 'Failed to load producer holdings.' });
+    }
+  });
+
+  app.post('/api/producers/holdings', optionalAuth, async (req: AuthRequest, res: Response) => {
+    try {
+      const sessionKey = resolveSessionKey(req);
+      if (!sessionKey) {
+        res.status(401).json({ error: 'Provide a valid session or sign in to save holdings.' });
+        return;
+      }
+      const payload = req.body?.state ?? req.body;
+      if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+        res.status(400).json({ error: 'Producer holdings payload must be a JSON object.' });
+        return;
+      }
+      const sanitized = {
+        holdings: Array.isArray(payload.holdings) ? payload.holdings.slice(0, 200) : [],
+        watchlist: Array.isArray(payload.watchlist) ? payload.watchlist.slice(0, 200) : [],
+        claims: Array.isArray(payload.claims) ? payload.claims.slice(0, 200) : [],
+        listings: Array.isArray(payload.listings) ? payload.listings.slice(0, 200) : [],
+        bids: Array.isArray(payload.bids) ? payload.bids.slice(0, 200) : [],
+        notifications: Array.isArray(payload.notifications) ? payload.notifications.slice(0, 100) : [],
+      };
+      const serialized = JSON.stringify(sanitized);
+      if (serialized.length > 500_000) {
+        res.status(413).json({ error: 'Producer holdings payload exceeds limit.' });
+        return;
+      }
+      const saved = await upsertProducerHoldingsState(sessionKey, serialized);
+      res.json({ ok: true, updatedAt: saved.updatedAt });
+    } catch {
+      res.status(500).json({ error: 'Failed to save producer holdings.' });
     }
   });
 

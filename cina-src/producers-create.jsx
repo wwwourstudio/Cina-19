@@ -151,7 +151,7 @@ function ProjectCreatorInstance({ onClose }) {
                 background: i === step ? "rgba(var(--accent-rgb),.08)" : "transparent",
               }}>
                 <span style={{
-                  width: 20, height: 20, borderRadius: "50%", flexShrink: 0,
+                  width: 20, height: 20, borderRadius: "2px", flexShrink: 0,
                   background: i < step ? "var(--c-good)" : i === step ? "var(--c-amber)" : "var(--c-panel-2)",
                   border: i === step ? "none" : "1px solid var(--c-line-2)",
                   color: i < step ? tkc("void") : i === step ? tkc("on-amber") : "var(--c-ink-3)",
@@ -278,7 +278,7 @@ function PcPreviewCard({ data, goal, projectedRaise }) {
           </div>
         </div>
         <div>
-          <div style={{ height: 3, background: "var(--c-line)", borderRadius: 999, overflow: "hidden" }}>
+          <div style={{ height: 3, background: "var(--c-line)", borderRadius: "2px", overflow: "hidden" }}>
             <div style={{ width: `${pct * 100}%`, height: "100%", background: "var(--c-amber)" }}/>
           </div>
           <div style={{ display: "flex", justifyContent: "space-between", marginTop: 5, fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", color: "var(--c-ink-3)", letterSpacing: ".08em" }}>
@@ -341,17 +341,59 @@ function PcCoverArt({ data, upd }) {
   uePC(() => { setPrompt(`${data.genre}${data.title ? " · " + data.title : ""} — cinematic key art, moody light`); }, []);
 
   const pickKind = (k) => upd({ thumb: k, coverUrl: "" });
-  const isSel = (k) => !data.coverUrl && data.thumb === k;
+  const pickItem = (item) => {
+    if (item && typeof item === "object" && item.url) {
+      upd({ coverUrl: item.url });
+    } else {
+      pickKind(typeof item === "string" ? item : item?.kind || data.thumb);
+    }
+  };
+  const isSel = (item) => {
+    if (item && typeof item === "object" && item.url) return data.coverUrl === item.url;
+    const k = typeof item === "string" ? item : item?.kind;
+    return !data.coverUrl && data.thumb === k;
+  };
 
-  const generate = () => {
+  const generate = async () => {
+    if (busy) return;
     setBusy(true);
-    const seed = (prompt || data.genre) + "#" + nonce;
-    let h = 0; for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) | 0;
-    setTimeout(() => {
-      const pool = [...PC_LIBRARY]; const out = []; let x = Math.abs(h) || 7;
-      while (out.length < 4 && pool.length) { x = (x * 1103515245 + 12345) & 0x7fffffff; out.push(pool.splice(x % pool.length, 1)[0]); }
-      setGen(out); setBusy(false); setNonce(n => n + 1);
-    }, 850);
+    const basePrompt = (prompt || `${data.genre} cinema key art`).trim();
+    const lenses = [
+      "wide anamorphic atmospheric 35mm theatrical still",
+      "moody rim-lit close-up character study on 35mm film",
+    ];
+    try {
+      const results = await Promise.allSettled(
+        lenses.map(lens =>
+          fetch("/api/ai/image", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              prompt: `${basePrompt}, ${lens}, no text overlays, warm theatrical cinema lighting`,
+              aspectRatio: "16:9",
+            }),
+          }).then(r => r.json())
+        )
+      );
+      const urls = results
+        .filter(r => r.status === "fulfilled" && r.value?.imageDataUrl)
+        .map((r, idx) => ({ id: `ai-${nonce}-${idx}`, url: r.value.imageDataUrl }));
+
+      if (urls.length > 0) {
+        setGen(urls);
+        setNonce(n => n + 1);
+      } else {
+        throw new Error("Image service returned no renders");
+      }
+    } catch (err) {
+      const pool = [...PC_LIBRARY];
+      const out = pool.slice(0, 4).map((k, idx) => ({ id: `lib-${nonce}-${idx}`, kind: k }));
+      setGen(out);
+      setNonce(n => n + 1);
+      if (window.toast) window.toast({ title: "USING ARCHIVE STILLS", text: String(err?.message || "Image API offline"), kind: "warn" });
+    } finally {
+      setBusy(false);
+    }
   };
 
   const onFile = (e) => {
@@ -367,7 +409,6 @@ function PcCoverArt({ data, upd }) {
 
   return (
     <PcField label="Cover art">
-      <style>{"@keyframes pcPulse{0%,100%{opacity:.45}50%{opacity:.9}}"}</style>
       <div style={{ display: "flex", gap: 4, marginBottom: 12, flexWrap: "wrap" }}>
         {TABS.map(([id, lab]) => (
           <button key={id} onClick={() => setMode(id)} style={pcChip(mode === id)}>{lab}</button>
@@ -385,14 +426,22 @@ function PcCoverArt({ data, upd }) {
               fontWeight: 700, whiteSpace: "nowrap", opacity: busy ? .7 : 1,
             }}>{busy ? "GENERATING…" : "GENERATE"}</button>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8 }}>
-            {busy && Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} style={{ aspectRatio: "16 / 10", borderRadius: "var(--r-2)", background: "var(--c-panel-2)", animation: "pcPulse 1s ease-in-out infinite", animationDelay: `${i * 0.12}s` }}/>
+          <div style={{ display: "grid", gridTemplateColumns: `repeat(${Math.max(2, gen.length || 2)}, 1fr)`, gap: 8 }}>
+            {busy && Array.from({ length: 2 }).map((_, i) => (
+              <div key={i} style={{ aspectRatio: "16 / 10", borderRadius: "var(--r-2)", background: "var(--c-panel-2)", border: "1px solid var(--c-line)", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", color: "var(--c-ink-4)" }}>RENDERING…</div>
             ))}
-            {!busy && gen.map(k => <PcCoverThumb key={k} kind={k} selected={isSel(k)} onClick={() => pickKind(k)}/>)}
+            {!busy && gen.map(item => (
+              <PcCoverThumb
+                key={item.id || item}
+                kind={item.kind}
+                url={item.url}
+                selected={isSel(item)}
+                onClick={() => pickItem(item)}
+              />
+            ))}
             {!busy && gen.length === 0 && (
               <div style={{ gridColumn: "1 / -1", padding: "22px 16px", textAlign: "center", border: "1px dashed var(--c-line-2)", borderRadius: "var(--r-2)", color: "var(--c-ink-4)", fontSize: "var(--fs-body)" }}>
-                Write a prompt and hit Generate to render four cover options.
+                Write a prompt and hit Generate to render real 16:9 key art options.
               </div>
             )}
           </div>

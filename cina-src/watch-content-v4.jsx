@@ -103,16 +103,16 @@ function BranchedRoomCard({ id, film, br, w }) {
           {stats.live && (
             <span className="t-mono" style={{
               display: "inline-flex", alignItems: "center", gap: 5, fontSize: "var(--fs-label)", fontWeight: 700,
-              letterSpacing: ".16em", color: tkc("white"), background: "rgba(194,80,80,.95)", padding: "3px 8px", borderRadius: 999
-            }}><span style={{ width: 5, height: 5, borderRadius: "50%", background: tkc("white"), animation: "pulse-dot 1.4s ease-in-out infinite" }} /> VOTE OPEN</span>
+              letterSpacing: ".16em", color: tkc("white"), background: "rgba(194,80,80,.92)", padding: "3px 8px", borderRadius: "2px"
+            }}>VOTE OPEN</span>
           )}
           {typeof CertBadge === "function" && <CertBadge cert={film.cert} />}
           <span style={{ flex: 1 }} />
           <span className="t-mono" style={{
             fontSize: "var(--fs-label)", letterSpacing: ".08em", color: "rgba(255,255,255,.92)",
-            background: "rgba(0,0,0,.5)", backdropFilter: "blur(6px)", border: "1px solid rgba(255,255,255,.16)",
-            borderRadius: 999, padding: "3px 8px", display: "inline-flex", alignItems: "center", gap: 5
-          }}><span style={{ width: 4, height: 4, borderRadius: "50%", background: "var(--c-good)" }} /> {stats.watching.toLocaleString()}</span>
+            background: "rgba(0,0,0,.58)", backdropFilter: "blur(6px)", border: "1px solid rgba(255,255,255,.16)",
+            borderRadius: "2px", padding: "3px 8px", display: "inline-flex", alignItems: "center", gap: 5
+          }}>{stats.watching.toLocaleString()}</span>
         </span>
 
         {/* fork diagram + stats, bottom-left over the image */}
@@ -134,7 +134,7 @@ function BranchedRoomCard({ id, film, br, w }) {
           </span>
         </span>
         <span aria-hidden="true" className="brc-cta" style={{
-          flexShrink: 0, height: 32, padding: "0 14px", borderRadius: 999,
+          flexShrink: 0, height: 32, padding: "0 14px", borderRadius: "2px",
           display: "inline-flex", alignItems: "center", gap: 6,
           border: "1px solid rgba(194,80,80,.5)", color: "var(--c-blood-l)",
           fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", fontWeight: 700, letterSpacing: ".16em",
@@ -160,10 +160,7 @@ function BranchedHomeShelf() {
       <style>{`.branched-room-card:hover .brc-cta{background:var(--c-blood-l);color:${tkc("white")};border-color:var(--c-blood-l)}`}</style>
       <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 16, marginBottom: 16, flexWrap: "wrap" }}>
         <div style={{ minWidth: 0 }}>
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 7, marginBottom: 7 }}>
-            <span style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--c-blood-l)", boxShadow: "0 0 8px var(--c-blood-l)" }}></span>
-            <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-blood-l)", letterSpacing: ".16em", fontWeight: 700 }}>BRANCHED CINEMA</span>
-          </span>
+          <span className="t-mono" style={{ display: "block", marginBottom: 7, fontSize: "var(--fs-label)", color: "var(--c-blood-l)", letterSpacing: ".16em", fontWeight: 700 }}>BRANCHED CINEMA</span>
           <h2 className="t-display" style={{ fontStyle: "italic", fontWeight: 400, fontSize: isMobile ? 23 : 30, margin: 0, letterSpacing: "-0.02em", lineHeight: 0.98 }}>
             Films that fork. <span style={{ color: "var(--c-blood-l)" }}>You</span> decide.
           </h2>
@@ -201,7 +198,7 @@ function StudioHomeCard({ entry }) {
           ? <FrameThumb kind={e.coverFilm.thumb} usePhoto/>
           : <span style={{ position: "absolute", inset: 0, background: `linear-gradient(135deg, ${e.color}, ${tkc("void")})` }}/>}
         <span style={{ position: "absolute", inset: 0, background: "linear-gradient(to top, rgba(8,8,10,.97) 2%, rgba(8,8,10,.16) 52%, transparent 100%)" }}/>
-        <span className="t-mono" style={{ position: "absolute", top: 10, left: 10, fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "rgba(255,255,255,.9)", background: "rgba(0,0,0,.5)", backdropFilter: "blur(6px)", border: "1px solid rgba(255,255,255,.14)", borderRadius: 999, padding: "3px 9px" }}>{e.kindLabel}</span>
+        <span className="t-mono" style={{ position: "absolute", top: 10, left: 10, fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "rgba(255,255,255,.9)", background: "rgba(0,0,0,.62)", backdropFilter: "blur(6px)", border: "1px solid rgba(255,255,255,.14)", borderRadius: "2px", padding: "3px 9px" }}>{e.kindLabel}</span>
         {e.coverFilm && <span className="t-mono" style={{ position: "absolute", left: 13, bottom: 11, fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "rgba(255,255,255,.72)" }}>FROM “{e.coverFilm.title.toUpperCase()}”</span>}
       </span>
       {/* Body */}
@@ -211,7 +208,7 @@ function StudioHomeCard({ entry }) {
           <span style={{ minWidth: 0, flex: 1 }}>
             <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
               <span className="t-display" style={{ fontStyle: "italic", fontSize: "var(--fs-lead)", color: "var(--c-ink)", lineHeight: 1.1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{e.name}</span>
-              {e.verified && <span title="Verified" style={{ width: 14, height: 14, borderRadius: "50%", flexShrink: 0, background: tkc("cat-1"), color: tkc("panel"), fontSize: "var(--fs-label)", fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center" }}>✓</span>}
+              {e.verified && <span title="Verified" style={{ width: 14, height: 14, borderRadius: "2px", flexShrink: 0, background: tkc("cat-1"), color: tkc("panel"), fontSize: "var(--fs-label)", fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center" }}>✓</span>}
             </span>
             <span className="t-mono" style={{ display: "block", fontSize: "var(--fs-label)", color: "var(--c-ink-4)", letterSpacing: ".16em", marginTop: 3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{e.metaLine}</span>
           </span>
@@ -219,7 +216,6 @@ function StudioHomeCard({ entry }) {
         <span style={{ fontSize: "var(--fs-body)", color: "var(--c-ink-2)", lineHeight: 1.45, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", minHeight: 36 }}>{e.tagline}</span>
         <span style={{ display: "flex", alignItems: "center", gap: 8, marginTop: "auto", paddingTop: 11, borderTop: "1px solid var(--c-line)" }}>
           <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-4)", letterSpacing: ".08em", display: "inline-flex", alignItems: "center", gap: 5, minWidth: 0, overflow: "hidden" }}>
-            <span style={{ width: 5, height: 5, borderRadius: "50%", background: "var(--c-good)", flexShrink: 0 }}/>
             <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{e.domain}</span>
           </span>
           <span style={{ flex: 1 }}/>
@@ -332,12 +328,13 @@ function StudiosDirectoryV2() {
         <h1 className="t-display" style={{ fontStyle: "italic", fontWeight: 400, fontSize: "var(--fs-head)", margin: 0, letterSpacing: "-0.02em" }}>
           Studios & creators.
         </h1>
-        <div style={{ display: "flex", gap: 8 }}>
+        <div style={{ display: "flex", gap: 4, borderBottom: "1px solid var(--c-line)" }}>
           {[["all", "ALL"], ["collectives", "COLLECTIVES"], ["solo", "SOLO STUDIOS"]].map(([id, label]) =>
           <button key={id} onClick={() => setTab(id)} style={{
-            appearance: "none", cursor: "pointer", borderRadius: 999, padding: "6px 14px",
-            border: `1px solid ${tab === id ? "rgba(var(--accent-rgb),.4)" : "var(--c-line-2)"}`,
-            background: tab === id ? "rgba(var(--accent-rgb),.1)" : "transparent",
+            appearance: "none", cursor: "pointer", borderRadius: 0, padding: "8px 14px",
+            border: "none",
+            borderBottom: `2px solid ${tab === id ? "var(--c-amber)" : "transparent"}`,
+            background: "transparent",
             color: tab === id ? "var(--c-amber)" : "var(--c-ink-3)",
             fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", letterSpacing: ".08em", fontWeight: 600
           }}>{label}</button>
@@ -449,8 +446,8 @@ function StudiosDirectoryV2() {
                   <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: "auto" }}>
                     <span className="t-mono" style={{
                     fontSize: "var(--fs-label)", color: "var(--c-ink-3)", letterSpacing: ".08em",
-                    padding: "4px 9px", border: "1px solid var(--c-line-2)", borderRadius: 999
-                  }}>● {c.domain}</span>
+                    padding: "4px 9px", border: "1px solid var(--c-line-2)", borderRadius: "2px"
+                  }}>{c.domain}</span>
                     <span style={{ flex: 1 }}></span>
                     <button className="btn" style={{ height: 30, fontSize: "var(--fs-body)" }} onClick={() => navigate(`/creator/${c.id}`)}>Profile</button>
                     <button className="btn btn-primary" style={{ height: 30, fontSize: "var(--fs-body)" }} onClick={() => navigate(`/site/${c.id}`)}>Visit site →</button>

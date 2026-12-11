@@ -70,7 +70,7 @@ function useP2Actors() {
       const seed = String(id).split("").reduce((s, c) => s + c.charCodeAt(0), 0);
       const roleCount = (a.roles || []).length;
       list.push({
-        id, name: a.name, role: a.role || a.archetype || (a.roles && a.roles[0] && a.roles[0].lead ? "Lead" : "Performer"),
+        id, name: a.name, role: window.cinaFormatRole ? window.cinaFormatRole(a.role || (a.roles && a.roles[0]), a) : (typeof a.role === "string" ? a.role : (a.archetype || "Performer")),
         glyph: a.glyph || (a.name || "?")[0], color: (a.palette && a.palette[2]) || a.color || tkc("cat-3"),
         actorObj: a,
         price: 12 + ((seed * 17) % 240),
@@ -166,7 +166,7 @@ function ProducersMarketPage() {
           ))}
           <div style={{ flex: 1 }} />
           {!isMobile && (
-            <button className="btn btn-primary" style={{ alignSelf: "center", height: 30 }} onClick={() => window.open("Cina.html", "_blank")}>
+            <button className="btn btn-primary" style={{ alignSelf: "center", height: 30 }} onClick={() => { if (window.__cinaNavigateSurface) window.__cinaNavigateSurface("Cina.html"); else window.location.href = "Cina.html"; }}>
               <Icon name="sparkles" size={11} /> Create your project
             </button>
           )}
@@ -243,7 +243,7 @@ function P2Featured({ row, isMobile }) {
         {window.FrameThumb && <div style={{ position: "absolute", inset: 0 }}><FrameThumb kind={row.thumb} usePhoto /></div>}
         <div style={{ position: "absolute", inset: 0, background: "linear-gradient(0deg, rgba(0,0,0,.86) 0%, transparent 55%)" }} />
         <div style={{ position: "absolute", left: 22, bottom: 20, right: 22, textAlign: "left" }}>
-          <div className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "var(--c-amber)", marginBottom: 8 }}>● FEATURED · {row.kind === "series" ? "SERIES" : "FILM"}</div>
+          <div className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "var(--c-amber)", marginBottom: 8 }}>FEATURED · {row.kind === "series" ? "SERIES" : "FILM"}</div>
           <div className="t-display" style={{ fontStyle: "italic", fontSize: isMobile ? 30 : 40, color: tkc("white"), lineHeight: 1, letterSpacing: "-0.02em" }}>{row.title}</div>
           <div className="t-mono" style={{ fontSize: "var(--fs-label)", color: "rgba(255,255,255,.72)", marginTop: 8, letterSpacing: ".16em" }}>{row.creator.toUpperCase()} · {row.genre.toUpperCase()}</div>
         </div>
@@ -257,7 +257,7 @@ function P2Featured({ row, isMobile }) {
           <P2MiniStat label="FROM" value={p2USD(lowest.priceUSD || row.floor)} sub={`${lowest.name} tier`} amber />
         </div>
         <div>
-          <div style={{ height: 6, borderRadius: 999, background: "var(--c-line)", overflow: "hidden" }}>
+          <div style={{ height: 4, borderRadius: "2px", background: "var(--c-line)", overflow: "hidden" }}>
             <div style={{ width: Math.min(100, row.fundedPct) + "%", height: "100%", background: `linear-gradient(90deg, var(--c-amber), ${tkc("amber-d")})` }} />
           </div>
           <div style={{ display: "flex", justifyContent: "space-between", marginTop: 8 }}>
@@ -338,10 +338,10 @@ function P2Card({ row }) {
       <div style={{ position: "relative", aspectRatio: "16/10", background: row.color, overflow: "hidden" }}>
         {window.FrameThumb && <div style={{ position: "absolute", inset: 0, transform: hover ? "scale(1.05)" : "none", transition: "transform .5s cubic-bezier(.2,.7,.2,1)" }}><FrameThumb kind={row.thumb} usePhoto /></div>}
         <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, transparent 45%, rgba(0,0,0,.9))" }} />
-        <div style={{ position: "absolute", top: 9, left: 9, padding: "3px 8px", background: "rgba(0,0,0,.66)", backdropFilter: "blur(4px)", borderRadius: 999, fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", letterSpacing: ".16em", color: row.kind === "series" ? tkc("cat-4") : "var(--c-amber)" }}>
+        <div style={{ position: "absolute", top: 9, left: 9, padding: "3px 8px", background: "rgba(0,0,0,.72)", backdropFilter: "blur(4px)", borderRadius: "2px", fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", letterSpacing: ".16em", color: row.kind === "series" ? tkc("cat-4") : "var(--c-amber)" }}>
           {row.kind === "series" ? "SERIES" : "MOVIE"}
         </div>
-        <div style={{ position: "absolute", top: 9, right: 9, padding: "3px 8px", background: rising ? "rgba(124,197,133,.9)" : "rgba(216,106,106,.9)", borderRadius: 999, fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", color: "var(--c-on-amber)", fontWeight: 600 }}>
+        <div style={{ position: "absolute", top: 9, right: 9, padding: "3px 8px", background: rising ? "rgba(124,197,133,.9)" : "rgba(216,106,106,.9)", borderRadius: "2px", fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", color: "var(--c-on-amber)", fontWeight: 600 }}>
           {rising ? "▲" : "▼"} {Math.abs(row.change24h)}%
         </div>
         <div style={{ position: "absolute", left: 12, right: 12, bottom: 11 }}>
@@ -397,7 +397,7 @@ function P2TopTen({ rows, isMobile }) {
             <span style={{ display: "block" }} className="t-display"><em style={{ fontSize: "var(--fs-lead)", color: "var(--c-amber)" }}>{p2USD(r.floor)}</em></span>
             <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-4)", letterSpacing: ".16em" }}>FLOOR</span>
           </span>
-          <span style={{ padding: "4px 9px", borderRadius: 999, background: r.change24h >= 0 ? "rgba(124,197,133,.16)" : "rgba(216,106,106,.16)", color: r.change24h >= 0 ? "var(--c-good)" : tkc("bad"), fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)" }}>
+          <span style={{ padding: "4px 9px", borderRadius: "2px", background: r.change24h >= 0 ? "rgba(124,197,133,.16)" : "rgba(216,106,106,.16)", color: r.change24h >= 0 ? "var(--c-good)" : tkc("bad"), fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)" }}>
             {r.change24h >= 0 ? "+" : ""}{r.change24h}%
           </span>
         </button>
@@ -428,8 +428,8 @@ function P2ActorCard({ actor }) {
         {hasPortrait
           ? <CastPortrait actor={actor.actorObj} size={300} shot="face" cover style={{ width: "100%", height: "100%", borderRadius: 0 }} />
           : <div className="t-display" style={{ fontStyle: "italic", fontSize: "var(--fs-display)", color: "rgba(255,255,255,0.4)" }}>{actor.glyph}</div>}
-        <div style={{ position: "absolute", top: 10, right: 10, padding: "3px 8px", background: actor.minted ? "rgba(124,197,133,.9)" : "rgba(var(--accent-rgb),.9)", borderRadius: 999, fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", color: "var(--c-on-amber)", letterSpacing: ".16em", fontWeight: 600 }}>
-          {actor.minted ? "● MINTED" : "○ MINT REQ"}
+        <div style={{ position: "absolute", top: 10, right: 10, padding: "3px 8px", background: actor.minted ? "rgba(124,197,133,.9)" : "rgba(var(--accent-rgb),.9)", borderRadius: "2px", fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", color: "var(--c-on-amber)", letterSpacing: ".16em", fontWeight: 600 }}>
+          {actor.minted ? "MINTED" : "MINT REQ"}
         </div>
       </div>
       <div style={{ padding: "13px 15px" }}>

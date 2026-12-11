@@ -1136,13 +1136,12 @@ function WatchPage({ filmId, episodeNum }) {
                 {film.synopsis.split(".").slice(1).join(".").trim() || film.synopsis}
               </p>
               {film.moods && (
-                <div style={{ display: "flex", gap: 8, marginTop: 24, flexWrap: "wrap" }}>
-                  {film.moods.map(m => (
-                    <span key={m} style={{
-                      padding: "5px 12px", border: "1px solid var(--c-line-2)",
-                      borderRadius: 999, fontSize: "var(--fs-label)", color: "var(--c-ink-2)",
-                      fontFamily: "var(--f-mono)", letterSpacing: ".08em",
-                    }}>{m}</span>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 20, flexWrap: "wrap", fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", letterSpacing: ".12em", textTransform: "uppercase", color: "var(--c-ink-3)" }}>
+                  {film.moods.map((m, idx) => (
+                    <React.Fragment key={m}>
+                      {idx > 0 && <span aria-hidden="true" style={{ color: "var(--c-ink-4)" }}>·</span>}
+                      <span>{m}</span>
+                    </React.Fragment>
                   ))}
                 </div>
               )}

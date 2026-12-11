@@ -476,7 +476,7 @@ function RenderedHeader({ page, activePage, mode, onSwitchPage, siteId }) {
       </div>
     );
   }
-  if (preset === "wordmark-center") {
+  if (preset === "wordmark-center" || preset === "wordmark-centered") {
     return wrap(
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12 }}>
         {renderLogo(34)}
@@ -486,7 +486,7 @@ function RenderedHeader({ page, activePage, mode, onSwitchPage, siteId }) {
       </div>
     );
   }
-  if (preset === "split-bar") {
+  if (preset === "split-bar" || preset === "editorial-split") {
     return wrap(
       <div style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", alignItems: "center", gap: 12 }}>
         <div onClick={(e) => { const h = menu.find(m => m.slug === "" || m.pageId === "home"); if (h) handleNavClick(e, h); }}>{renderLogo(28)}</div>
@@ -503,6 +503,17 @@ function RenderedHeader({ page, activePage, mode, onSwitchPage, siteId }) {
       </div>
     );
   }
+  if (preset === "minimal-sticky") {
+    return wrap(
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
+        <div onClick={(e) => { const h = menu.find(m => m.slug === "" || m.pageId === "home"); if (h) handleNavClick(e, h); }}>{renderLogo(24)}</div>
+        <nav style={{ display: "flex", gap: 18, alignItems: "center" }}>
+          {menu.slice(0, 4).map((m, i) => menuLink(m, i))}
+        </nav>
+      </div>,
+      { padding: "11px clamp(18px, 4vw, 48px)", borderBottom: "1px solid var(--c-line)" }
+    );
+  }
   if (preset === "stacked-serif") {
     return wrap(
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12 }}>
@@ -515,7 +526,7 @@ function RenderedHeader({ page, activePage, mode, onSwitchPage, siteId }) {
     return wrap(
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
         {renderLogo(28)}
-        <nav style={{ display: "flex", gap: 16, alignItems: "center", padding: "7px 14px", borderRadius: 2, border: `1px solid ${accent}44`, background: `${accent}0f` }}>
+        <nav style={{ display: "flex", gap: 18, alignItems: "center", padding: "6px 0", borderBottom: `1px solid ${accent}44` }}>
           {menu.map((m, i) => menuLink(m, i))}
         </nav>
       </div>

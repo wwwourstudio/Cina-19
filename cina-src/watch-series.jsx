@@ -544,7 +544,7 @@ function EpisodeRow({ film, ep }) {
             display: "inline-flex", alignItems: "center", gap: 5,
             fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "var(--c-ink-2)",
             background: "rgba(0,0,0,.6)", backdropFilter: "blur(6px)",
-            border: "1px solid rgba(255,255,255,.12)", borderRadius: 999, padding: "3px 8px",
+            border: "1px solid rgba(255,255,255,.12)", borderRadius: "var(--r-1)", padding: "3px 8px",
           }}><Icon name="lock" size={9}/> UPCOMING</span>
         )}
         {/* play overlay */}

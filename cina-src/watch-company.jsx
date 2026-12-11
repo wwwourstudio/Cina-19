@@ -118,6 +118,35 @@ function _coNav(slug) {
 
 function CompanyBlogPage() {
   const [feat, ...rest] = CO_POSTS;
+  const [nlEmail, setNlEmail] = usCo("");
+  const [nlBusy, setNlBusy] = usCo(false);
+  const [nlDone, setNlDone] = usCo(false);
+
+  const subscribeBlog = async (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    const clean = nlEmail.trim();
+    if (!clean.includes("@")) {
+      if (window.toast) window.toast({ title: "EMAIL REQUIRED", text: "Enter a valid email address.", kind: "warn" });
+      return;
+    }
+    setNlBusy(true);
+    try {
+      const res = await fetch("/api/submissions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kind: "newsletter", topic: "dailies", email: clean, studioId: "cina" }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Unable to subscribe.");
+      setNlEmail("");
+      setNlDone(true);
+      if (window.toast) window.toast({ title: "SUBSCRIBED", text: "See you Friday.", kind: "good" });
+    } catch (err) {
+      if (window.toast) window.toast({ title: "UNABLE TO SUBSCRIBE", text: err?.message || "Try again shortly.", kind: "warn" });
+    } finally {
+      setNlBusy(false);
+    }
+  };
   return (
     <CoPage kicker="COMPANY · BLOG" title="Notes from the studio." lede="Filmmaker spotlights, model release notes, distribution data, and the occasional manifesto. New posts most Tuesdays." wide>
       {/* Featured */}
@@ -164,10 +193,19 @@ function CompanyBlogPage() {
           <div className="t-display" style={{ fontStyle: "italic", fontSize: "var(--fs-lead)" }}>The dailies, weekly.</div>
           <div style={{ fontSize: "var(--fs-body)", color: "var(--c-ink-3)", marginTop: 4 }}>One email every Friday — new films, festival calls, and what shipped in Studio.</div>
         </div>
-        <div style={{ display: "flex", gap: 8, flex: "1 1 320px" }}>
-          <input placeholder="you@example.com" style={{ flex: 1, minWidth: 0, background: "var(--c-bg)", border: "1px solid var(--c-line-2)", borderRadius: "var(--r-2)", padding: "11px 14px", color: "var(--c-ink)", fontSize: "var(--fs-body)" }}/>
-          <button className="btn btn-primary" style={{ height: 40, padding: "0 18px", flexShrink: 0 }} onClick={() => window.toast && window.toast({ title: "SUBSCRIBED", text: "See you Friday.", kind: "good" })}>Subscribe</button>
-        </div>
+        <form onSubmit={subscribeBlog} style={{ display: "flex", gap: 8, flex: "1 1 320px" }}>
+          <input
+            type="email"
+            value={nlEmail}
+            onChange={e => { setNlEmail(e.target.value); if (nlDone) setNlDone(false); }}
+            placeholder="you@example.com"
+            aria-label="Newsletter email"
+            style={{ flex: 1, minWidth: 0, background: "var(--c-bg)", border: "1px solid var(--c-line-2)", borderRadius: "var(--r-2)", padding: "11px 14px", color: "var(--c-ink)", fontSize: "var(--fs-body)" }}
+          />
+          <button type="submit" disabled={nlBusy} className="btn btn-primary" style={{ height: 40, padding: "0 18px", flexShrink: 0 }}>
+            {nlBusy ? "Saving…" : nlDone ? "Subscribed ✓" : "Subscribe"}
+          </button>
+        </form>
       </div>
     </CoPage>
   );
@@ -370,6 +408,12 @@ function CompanyCareersPage() {
 function CompanyContactPage() {
   const [sent, setSent] = usCo(false);
   const [topic, setTopic] = usCo("support");
+  const [name, setName] = usCo("");
+  const [email, setEmail] = usCo("");
+  const [subject, setSubject] = usCo("");
+  const [message, setMessage] = usCo("");
+  const [busy, setBusy] = usCo(false);
+  const [err, setErr] = usCo("");
   const inboxes = [
     ["support", "Support", "Account, payments, playback — answered within 24h."],
     ["filmmakers", "Filmmakers", "Studio tools, render credits, publishing."],
@@ -377,6 +421,46 @@ function CompanyContactPage() {
     ["press", "Press", "Interviews, data, assets."],
     ["legal", "Legal", "DMCA, rights, performer policy."],
   ];
+  const submitContact = async (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    setErr("");
+    if (!email.trim().includes("@")) {
+      setErr("Please enter a valid email address so we can reply.");
+      return;
+    }
+    if (message.trim().length < 3) {
+      setErr("Please include a short message before sending.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const res = await fetch("/api/submissions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          kind: "contact",
+          studioId: "cina",
+          topic,
+          name: name.trim(),
+          email: email.trim(),
+          subject: subject.trim(),
+          message: message.trim(),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Unable to send message.");
+      setSent(true);
+      setName("");
+      setEmail("");
+      setSubject("");
+      setMessage("");
+      if (window.toast) window.toast({ title: "MESSAGE SENT", text: `Routed to ${topic}@cina.studio`, kind: "good" });
+    } catch (eObj) {
+      setErr(eObj?.message || "Unable to send your message right now.");
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
     <CoPage kicker="COMPANY · CONTACT" title="Talk to a human." lede="Pick the right inbox and your message lands with the actual team — no ticket purgatory." wide>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 28, alignItems: "start" }}>
@@ -386,14 +470,15 @@ function CompanyContactPage() {
             <div style={{ textAlign: "center", padding: "36px 12px" }}>
               <div style={{ width: 48, height: 48, margin: "0 auto 14px", borderRadius: "50%", background: "var(--c-good)", display: "flex", alignItems: "center", justifyContent: "center", color: tkc("panel"), fontSize: "var(--fs-lead)" }}>✓</div>
               <div className="t-display" style={{ fontStyle: "italic", fontSize: "var(--fs-title)", marginBottom: 8 }}>Sent.</div>
-              <div style={{ fontSize: "var(--fs-body)", color: "var(--c-ink-3)" }}>We'll reply to your email within one business day.</div>
+              <div style={{ fontSize: "var(--fs-body)", color: "var(--c-ink-3)", marginBottom: 18 }}>We'll reply to your email within one business day.</div>
+              <button className="btn btn-ghost" onClick={() => setSent(false)} style={{ height: 34, padding: "0 14px", fontSize: "var(--fs-label)" }}>Send another note</button>
             </div>
           ) : (
-            <>
+            <form onSubmit={submitContact}>
               <div className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "var(--c-ink-4)", marginBottom: 10 }}>TOPIC</div>
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 18 }}>
                 {inboxes.map(([id, label]) => (
-                  <button key={id} onClick={() => setTopic(id)} style={{
+                  <button type="button" key={id} onClick={() => setTopic(id)} style={{
                     padding: "7px 13px", borderRadius: "var(--r-3)", cursor: "pointer", fontSize: "var(--fs-body)",
                     background: topic === id ? "rgba(var(--accent-rgb),.12)" : "var(--c-bg)",
                     border: `1px solid ${topic === id ? "var(--c-amber)" : "var(--c-line-2)"}`,
@@ -402,13 +487,14 @@ function CompanyContactPage() {
                 ))}
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 10 }}>
-                <input placeholder="Name" style={coInp()}/>
-                <input placeholder="Email" style={coInp()}/>
+                <input value={name} onChange={e => setName(e.target.value)} placeholder="Name" style={coInp()}/>
+                <input value={email} onChange={e => setEmail(e.target.value)} type="email" placeholder="Email" style={coInp()}/>
               </div>
-              <input placeholder="Subject" style={{ ...coInp(), width: "100%", marginBottom: 10 }}/>
-              <textarea placeholder="What's going on?" rows={5} style={{ ...coInp(), width: "100%", resize: "vertical", marginBottom: 14 }}/>
-              <button className="btn btn-primary" style={{ height: 40, padding: "0 22px" }} onClick={() => setSent(true)}>Send message</button>
-            </>
+              <input value={subject} onChange={e => setSubject(e.target.value)} placeholder="Subject" style={{ ...coInp(), width: "100%", marginBottom: 10 }}/>
+              <textarea value={message} onChange={e => setMessage(e.target.value)} placeholder="What's going on?" rows={5} style={{ ...coInp(), width: "100%", resize: "vertical", marginBottom: 14 }}/>
+              {err && <div role="alert" style={{ marginBottom: 12, fontSize: "var(--fs-label)", color: "#ffb4ab" }}>{err}</div>}
+              <button type="submit" disabled={busy} className="btn btn-primary" style={{ height: 40, padding: "0 22px" }}>{busy ? "Sending…" : "Send message"}</button>
+            </form>
           )}
         </div>
         {/* Inbox directory */}

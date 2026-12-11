@@ -256,10 +256,10 @@ function ActorProfilePageV3({ id }) {
                 style={{
                   alignSelf: "flex-start", marginTop: 10, display: "inline-flex", alignItems: "center", gap: 10,
                   padding: "8px 14px 8px 10px", background: "rgba(var(--accent-rgb),.08)",
-                  border: "1px solid rgba(var(--accent-rgb),.32)", borderRadius: 999, cursor: "pointer", color: "inherit",
+                  border: "1px solid rgba(var(--accent-rgb),.32)", borderRadius: "var(--r-2)", cursor: "pointer", color: "inherit",
                 }}>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                  <span style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--c-good)", boxShadow: "0 0 6px var(--c-good)" }}></span>
+                  <span style={{ width: 3, height: 10, borderRadius: 1, background: "var(--c-good)" }}></span>
                   <span style={{ fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "var(--c-good)", textTransform: "uppercase" }}>Now in production</span>
                 </span>
                 <span style={{ fontSize: "var(--fs-body)", color: "var(--c-ink-2)" }}>
@@ -384,7 +384,7 @@ function ActorProfilePageV3({ id }) {
                       {typeof FrameThumb === "function" && <FrameThumb kind={entry.film.thumb} usePhoto />}
                       <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(8,8,10,.4) 0%, rgba(8,8,10,0) 50%, rgba(8,8,10,.85) 100%)" }} />
                       <div style={{ position: "absolute", left: 22, bottom: 18, color: tkc("white") }}>
-                        <div style={{ fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", letterSpacing: ".16em", color: accent, marginBottom: 4 }}>AS {entry.role.as?.toUpperCase()}</div>
+                        <div style={{ fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", letterSpacing: ".16em", color: accent, marginBottom: 4 }}>AS {(window.cinaFormatRole ? window.cinaFormatRole(entry.role, actor) : (entry.role?.as || "ENSEMBLE")).toUpperCase()}</div>
                         <div style={{ fontFamily: "var(--f-display)", fontStyle: "italic", fontSize: "var(--fs-head)", fontWeight: 500, letterSpacing: "-0.01em" }}>{entry.film.title}</div>
                         <div style={{ fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "rgba(255,255,255,.6)", marginTop: 4 }}>{entry.film.year} · {entry.film.kind === "series" ? `Season ${entry.film.season}` : entry.film.runtime}</div>
                       </div>
@@ -410,7 +410,7 @@ function ActorProfilePageV3({ id }) {
                     </div>
                     <div>
                       <div style={{ fontFamily: "var(--f-display)", fontStyle: "italic", fontSize: "var(--fs-body)", color: "var(--c-ink)", lineHeight: 1.15 }}>{film.title}</div>
-                      <div style={{ fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", color: "var(--c-ink-3)", marginTop: 4, letterSpacing: ".08em" }}>{role.as?.toUpperCase()} · {film.year}</div>
+                      <div style={{ fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", color: "var(--c-ink-3)", marginTop: 4, letterSpacing: ".08em" }}>{(window.cinaFormatRole ? window.cinaFormatRole(role, actor) : (role?.as || "ENSEMBLE")).toUpperCase()} · {film.year}</div>
                     </div>
                   </button>
               )}

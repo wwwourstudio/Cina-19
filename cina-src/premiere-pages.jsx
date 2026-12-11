@@ -251,8 +251,9 @@ function PmWallet({ embedded } = {}) {
   const P = window.NFT_PROJECTS || {};
   const usd = (n) => "$" + Math.round(n).toLocaleString();
   const held = U.holdings.filter(h => h.qty > 0);
-  const invested = held.reduce((s, h) => s + h.costBasis * h.qty * 2700, 0);
-  const value = held.reduce((s, h) => s + h.currentPrice * h.qty * 2700, 0);
+  const rate = window.CINA_ETH_USD || 3200;
+  const invested = held.reduce((s, h) => s + h.costBasis * h.qty * rate, 0);
+  const value = held.reduce((s, h) => s + h.currentPrice * h.qty * rate, 0);
   const gain = value - invested, pct = invested > 0 ? gain / invested * 100 : 0;
   const pays = (U.txHistory || []).filter(t => t.kind === "royalty");
   const mon = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -302,7 +303,7 @@ function PmWallet({ embedded } = {}) {
         <div className="pm-index">
           {held.map((h, i) => {
             const p = P[h.projectId], f = (window.CATALOG || []).find(x => x.nft === h.projectId);
-            const cost = h.costBasis * h.qty * 2700, val = h.currentPrice * h.qty * 2700, d = cost > 0 ? (val - cost) / cost * 100 : 0;
+            const cost = h.costBasis * h.qty * rate, val = h.currentPrice * h.qty * rate, d = cost > 0 ? (val - cost) / cost * 100 : 0;
             return (
               <button key={i} className="pm-hold" onClick={() => pmGo(`/nft/${h.projectId}`)} style={{ gridTemplateColumns: "10% minmax(0,1fr) auto", alignItems: "center" }}>
                 <span className="pm-card__img" style={{ aspectRatio: "16/9", width: "100%", background: f?.color }}>{f && <PmImg kind={f.thumb}/>}</span>
@@ -472,8 +473,8 @@ function PmNFT({ projectId }) {
                 projectId: project.id,
                 tier: tier.name,
                 qty: 1,
-                costBasis: +((tier.priceUSD || 250) / 2700).toFixed(4),
-                currentPrice: +((tier.priceUSD || 250) / 2700).toFixed(4),
+                costBasis: +((tier.priceUSD || 250) / (window.CINA_ETH_USD || 3200)).toFixed(4),
+                currentPrice: +((tier.priceUSD || 250) / (window.CINA_ETH_USD || 3200)).toFixed(4),
                 earned: 0,
               });
             }

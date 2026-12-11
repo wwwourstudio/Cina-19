@@ -195,18 +195,15 @@ function ForkWarning({ fork, accent, secondsLeft }) {
     }}>
       <div style={{
         display: "flex", alignItems: "center", gap: 18,
-        padding: "12px 22px 12px 18px",
-        background: "rgba(8,8,10,.82)", backdropFilter: "blur(14px)",
+        padding: "10px 18px",
+        background: "rgba(8,8,10,.88)", backdropFilter: "blur(14px)",
         border: `1px solid ${flash ? "var(--c-blood-l)" : accent + "aa"}`,
-        borderRadius: 999,
-        boxShadow: `0 12px 32px rgba(0,0,0,.6), 0 0 0 1px ${flash ? "var(--c-blood-l)" : accent}33`,
-        animation: flash ? "v4WarnPulse 0.9s ease-in-out infinite" : "none",
+        borderRadius: "var(--r-2)",
+        boxShadow: `0 12px 32px rgba(0,0,0,.6)`,
       }}>
         <span style={{
-          width: 8, height: 8, borderRadius: "50%",
+          width: 3, height: 24, borderRadius: 1,
           background: flash ? "var(--c-blood-l)" : accent,
-          boxShadow: `0 0 10px ${flash ? "var(--c-blood-l)" : accent}`,
-          animation: "v4Blink 1s infinite",
         }}/>
         <div>
           <div style={{
@@ -1197,10 +1194,10 @@ function BranchedViewerV4({ filmId }) {
         <div style={{ maxWidth: "var(--w-page)", margin: "0 auto", display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(280px, 360px)", gap: 24, alignItems: "flex-start" }}>
           {/* Left column — tabbed, not stacked: the room stays scannable */}
           <div style={{ display: "flex", flexDirection: "column", gap: 18, minWidth: 0 }}>
-            <div style={{ display: "flex", gap: 2, padding: 3, background: "var(--c-panel)", border: "1px solid var(--c-line)", borderRadius: 999, alignSelf: "flex-start" }}>
+            <div style={{ display: "flex", gap: 2, padding: 3, background: "var(--c-panel)", border: "1px solid var(--c-line)", borderRadius: "var(--r-2)", alignSelf: "flex-start" }}>
               {[["path", "Your path"], ["room", "The room"], ["cuts", "Cuts"]].map(([k, l]) => (
                 <button key={k} onClick={() => setBelowTab(k)} style={{
-                  padding: "7px 16px", borderRadius: 999, border: "none", cursor: "pointer",
+                  padding: "7px 16px", borderRadius: "var(--r-1)", border: "none", cursor: "pointer",
                   background: belowTab === k ? tree.accentColor : "transparent",
                   color: belowTab === k ? tkc("on-amber") : "var(--c-ink-3)",
                   fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", letterSpacing: ".16em", fontWeight: 700, textTransform: "uppercase",
@@ -1585,12 +1582,12 @@ function BranchedMarketV4() {
         <div style={{ maxWidth: "var(--w-page)", margin: "0 auto" }}>
           {/* Section switcher — unifies Films · Series · Branched */}
           <div style={{ display: "flex", marginBottom: 22 }}>
-            <div style={{ display: "flex", gap: 2, padding: 3, background: "rgba(8,8,10,.55)", border: "1px solid var(--c-line-2)", borderRadius: 999 }}>
+            <div style={{ display: "flex", gap: 2, padding: 3, background: "rgba(8,8,10,.55)", border: "1px solid var(--c-line-2)", borderRadius: "var(--r-2)" }}>
               {[["film", "Films"], ["series", "Series"], ["__b", "Branched"]].map(([k, l]) => {
                 const active = k === "__b";
                 return (
                   <button key={k} onClick={() => navigate(k === "__b" ? "/branches" : `/genre/${k}`)} style={{
-                    padding: "7px 16px", borderRadius: 999, border: "none", cursor: "pointer",
+                    padding: "7px 16px", borderRadius: "var(--r-1)", border: "none", cursor: "pointer",
                     background: active ? "var(--c-amber)" : "transparent",
                     color: active ? tkc("on-amber") : "var(--c-ink-3)",
                     fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", letterSpacing: ".16em", fontWeight: 700, textTransform: "uppercase",
@@ -1599,8 +1596,7 @@ function BranchedMarketV4() {
               })}
             </div>
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 18 }}>
-            <span style={{ width: 7, height: 7, borderRadius: "50%", background: "var(--c-blood-l)", boxShadow: "0 0 8px var(--c-blood-l)", animation: "v4Blink 1.4s infinite" }}/>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 18 }}>
             <span style={{
               fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", letterSpacing: ".16em",
               color: "var(--c-blood-l)", fontWeight: 700, textTransform: "uppercase",
@@ -1637,7 +1633,7 @@ function BranchedMarketV4() {
                   background: active ? "var(--c-amber)" : "transparent",
                   color: active ? tkc("on-amber") : "var(--c-ink-2)",
                   border: `1px solid ${active ? "var(--c-amber)" : "var(--c-line-2)"}`,
-                  borderRadius: 999, cursor: "pointer",
+                  borderRadius: "var(--r-2)", cursor: "pointer",
                   fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)",
                   letterSpacing: ".16em", fontWeight: 700, textTransform: "uppercase",
                   display: "flex", alignItems: "center", gap: 8,

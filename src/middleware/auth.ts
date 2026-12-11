@@ -1,9 +1,64 @@
 import type { Request, Response, NextFunction } from 'express';
-import type { DecodedIdToken } from 'firebase-admin/auth';
 import { adminAuth } from '../lib/firebase-admin.ts';
+import { verifySignedSession } from '../lib/session-token.ts';
+
+export interface AuthUser {
+  uid: string;
+  email?: string;
+  name?: string;
+  picture?: string;
+  authMethod?: string;
+}
 
 export interface AuthRequest extends Request {
-  user?: DecodedIdToken;
+  user?: AuthUser;
+}
+
+async function resolveAuthUser(req: Request): Promise<AuthUser | undefined> {
+  const authHeader = req.headers.authorization;
+  const headerSessionToken = String(req.headers['x-cina-auth-token'] || '').trim();
+
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    const token = authHeader.slice('Bearer '.length).trim();
+    if (token.startsWith('cina_sess.') || token.startsWith('cina_otp.')) {
+      const verified = verifySignedSession(token);
+      if (verified) {
+        return {
+          uid: verified.uid,
+          email: verified.email,
+          name: verified.name,
+          authMethod: verified.method,
+        };
+      }
+    } else if (token) {
+      try {
+        const decodedToken = await adminAuth.verifyIdToken(token);
+        return {
+          uid: decodedToken.uid,
+          email: decodedToken.email,
+          name: decodedToken.name,
+          picture: decodedToken.picture,
+          authMethod: 'google',
+        };
+      } catch (error) {
+        console.error('Error verifying Firebase ID token:', error);
+      }
+    }
+  }
+
+  if (headerSessionToken) {
+    const verified = verifySignedSession(headerSessionToken);
+    if (verified) {
+      return {
+        uid: verified.uid,
+        email: verified.email,
+        name: verified.name,
+        authMethod: verified.method,
+      };
+    }
+  }
+
+  return undefined;
 }
 
 export const requireAuth = async (
@@ -11,21 +66,13 @@ export const requireAuth = async (
   res: Response,
   next: NextFunction
 ): Promise<void> => {
-  const authHeader = req.headers.authorization;
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    res.status(401).json({ error: 'Sign in with Google to save or access your Cina studio vault.' });
+  const user = await resolveAuthUser(req);
+  if (!user) {
+    res.status(401).json({ error: 'Sign in with Google, Passkey, Email, or Wallet to access your Cina vault.' });
     return;
   }
-
-  const token = authHeader.slice('Bearer '.length).trim();
-  try {
-    const decodedToken = await adminAuth.verifyIdToken(token);
-    req.user = decodedToken;
-    next();
-  } catch (error) {
-    console.error('Error verifying Firebase ID token:', error);
-    res.status(401).json({ error: 'Session expired or invalid token. Please sign in again.' });
-  }
+  req.user = user;
+  next();
 };
 
 export const optionalAuth = async (
@@ -33,14 +80,7 @@ export const optionalAuth = async (
   _res: Response,
   next: NextFunction
 ): Promise<void> => {
-  const authHeader = req.headers.authorization;
-  if (authHeader && authHeader.startsWith('Bearer ')) {
-    const token = authHeader.slice('Bearer '.length).trim();
-    try {
-      req.user = await adminAuth.verifyIdToken(token);
-    } catch {
-      // Proceed unauthenticated for optional public routes
-    }
-  }
+  req.user = await resolveAuthUser(req);
   next();
 };
+

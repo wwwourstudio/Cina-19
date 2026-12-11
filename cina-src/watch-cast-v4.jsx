@@ -76,7 +76,7 @@ function VaultPipelineBand({ records, stage, onStage, accent }) {
                 <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-4)", letterSpacing: ".16em" }}>{String(i + 1).padStart(2, "0")}</span>
                 <span className="t-mono" style={{
                   fontSize: "var(--fs-label)", fontWeight: 700, letterSpacing: ".08em",
-                  padding: "2px 7px", borderRadius: 999,
+                  padding: "2px 7px", borderRadius: "2px",
                   background: waiting ? `${accent}1c` : isBirth ? "transparent" : "transparent",
                   border: `1px solid ${waiting || isBirth ? `${accent}55` : "var(--c-line-2)"}`,
                   color: waiting || isBirth ? accent : "var(--c-ink-4)"
@@ -95,7 +95,6 @@ function VaultPipelineBand({ records, stage, onStage, accent }) {
       </div>
       {counts.complete > 0 &&
         <div style={{ padding: "9px 18px", borderTop: "1px solid var(--c-line)", display: "flex", alignItems: "center", gap: 8 }}>
-          <span style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--c-good)", boxShadow: "0 0 6px var(--c-good)" }}></span>
           <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-good)", letterSpacing: ".16em" }}>{counts.complete} PERFORMER{counts.complete > 1 ? "S" : ""} · FULL CAREER, BIRTH THROUGH PROMOTE</span>
         </div>}
     </div>
@@ -254,7 +253,7 @@ function CastIndexPageV4() {
                 position: "absolute", top: 14, left: 14, padding: "4px 10px",
                 background: "var(--c-amber)", color: "var(--c-on-amber)",
                 fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", fontWeight: 700,
-                letterSpacing: ".16em", borderRadius: 999, textTransform: "uppercase"
+                letterSpacing: ".16em", borderRadius: "2px", textTransform: "uppercase"
               }}>★ MOST FOLLOWED</div>
             </button>
             <div style={{ padding: "clamp(20px, 4vw, 32px) clamp(18px, 4vw, 36px)", display: "flex", flexDirection: "column", justifyContent: "center", gap: 14 }}>

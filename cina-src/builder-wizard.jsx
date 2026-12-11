@@ -220,22 +220,58 @@ function CinaSiteWizard({ page, creator, onClose, onApply }) {
   const toggleBlock = (id) => setBlocks(bs => bs.includes(id) ? bs.filter(x => x !== id) : [...bs, id]);
   const toggleFilm = (id) => setFilmIds(fs => fs.includes(id) ? fs.filter(x => x !== id) : [...fs, id]);
 
-  // Generate + apply on the final step.
+  // Generate + apply on the final step using real /api/ai/site-builder with wzGenerate fallback.
   uewz(() => {
     if (step !== 5) return;
-    setGenPct(0);
-    let raf, start = Date.now();
-    const run = () => {
-      const p = Math.min(1, (Date.now() - start) / 2200);
-      setGenPct(p);
-      if (p < 1) raf = requestAnimationFrame(run);
-      else {
-        const updates = wzGenerate({ vibe, palette, blocks, filmIds, creator, studioName, tagline });
-        onApply(updates);
+    let cancelled = false;
+    setGenPct(0.18);
+    const base = wzGenerate({ vibe, palette, blocks, filmIds, creator, studioName, tagline });
+    const promptText = [
+      `Build a cinema studio showcase website for "${studioName}".`,
+      vibe ? `Visual vibe: ${vibe.label} (${vibe.sub}).` : "",
+      palette ? `Color palette target: bg ${palette.bg}, ink ${palette.ink}, accent ${palette.accent}.` : "",
+      tagline ? `Director statement: ${tagline}` : "",
+      `Include sections corresponding to: ${blocks.join(", ")}.`,
+    ].filter(Boolean).join(" ");
+
+    const t1 = setTimeout(() => { if (!cancelled) setGenPct(0.55); }, 450);
+
+    (async () => {
+      try {
+        const res = await fetch("/api/ai/site-builder", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            prompt: promptText,
+            currentSite: { studioName, theme: base.theme, sections: base.sections },
+          }),
+        });
+        const data = await res.json();
+        if (cancelled) return;
+        const plan = data?.plan;
+        if (res.ok && plan && Array.isArray(plan.sections) && plan.sections.length) {
+          const merged = {
+            ...base,
+            theme: { ...base.theme, ...(plan.theme || {}), bg: palette?.bg || plan.theme?.bg || base.theme.bg, ink: palette?.ink || plan.theme?.ink || base.theme.ink, accent: palette?.accent || plan.theme?.accent || base.theme.accent },
+            header: plan.header || base.header,
+            footer: plan.footer || base.footer,
+            sections: plan.sections,
+          };
+          setGenPct(1);
+          onApply(merged);
+          return;
+        }
+      } catch (_) {}
+      if (!cancelled) {
+        setGenPct(1);
+        onApply(base);
       }
+    })();
+
+    return () => {
+      cancelled = true;
+      clearTimeout(t1);
     };
-    raf = requestAnimationFrame(run);
-    return () => cancelAnimationFrame(raf);
   }, [step]);
 
   uewz(() => { const el = scrollRef.current; if (el) el.scrollTop = el.scrollHeight; }, [step]);

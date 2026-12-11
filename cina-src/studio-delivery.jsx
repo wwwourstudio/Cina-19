@@ -49,10 +49,12 @@ function DeliveryPanel() {
   const liveRuntime = pipeSummary?.edit?.duration || film?.runtime || "00:52:14";
   const v1Clips = pipeSummary?.edit?.v1Count || liveShotsDone;
 
-  const [fmt, setFmt] = useDelState("h265");
+  const [fmt, setDelFmt] = useDelState("h265");
   const [exporting, setExporting] = useDelState(false);
   const [progress, setProgress] = useDelState(0);
   const [done, setDone] = useDelState(false);
+  const [masterBlob, setMasterBlob] = useDelState(null);
+  const setFmt = setDelFmt;
 
   // Deliverables checklist persisted per-film.
   const dkey = "cina:deliver:" + (film?.id || "p1");
@@ -60,24 +62,46 @@ function DeliveryPanel() {
   const [deliv, setDeliv] = useDelState(loadDeliv());
   const saveDeliv = (next) => { setDeliv(next); try { localStorage.setItem(dkey, JSON.stringify(next)); } catch (e) {} };
 
-  const startExport = () => {
+  const startExport = async () => {
     if (exporting) return;
-    setExporting(true); setDone(false); setProgress(0);
+    setExporting(true); setDone(false); setProgress(2); setMasterBlob(null);
     const f = MASTER_FORMATS.find(x => x.id === fmt);
-    let p = 0;
-    const tick = setInterval(() => {
-      p += Math.random() * 16 + 6;
-      if (p >= 100) {
-        p = 100; clearInterval(tick);
-        setProgress(100); setExporting(false); setDone(true);
-        delToast({ title: "MASTER READY", text: `${f.name} export complete.`, kind: "good" });
-        setTimeout(() => setDone(false), 4000);
-      } else { setProgress(Math.round(p)); }
-    }, 320);
+    try {
+      const exporter = window.CinaEngines?.exportWebmReel;
+      if (typeof exporter !== "function") {
+        throw new Error("Video compositor engine is still initializing.");
+      }
+      const blob = await exporter({
+        title: film?.title || "Untitled",
+        subtitle: `${f.name} · ${f.res} · ${liveRuntime}`,
+        accentHex: "#d99b38",
+        bgHex: "#0a0908",
+        aspect: film?.aspect || "16:9",
+        durationMs: 2600,
+        fps: 24,
+      }, (p) => setProgress(Math.round(p * 100)));
+      setMasterBlob(blob);
+      setProgress(100);
+      setDone(true);
+      delToast({ title: "MASTER READY", text: `${f.name} · real ${blob.type.includes("png") ? "PNG frame" : "WebM reel"} encoded (${Math.round(blob.size / 1024)} KB).`, kind: "good" });
+    } catch (e) {
+      delToast({ title: "EXPORT FAILED", text: String(e?.message || e), kind: "warn" });
+    } finally {
+      setExporting(false);
+    }
   };
 
   const downloadMaster = () => {
     const f = MASTER_FORMATS.find(x => x.id === fmt);
+    if (masterBlob) {
+      const ext = masterBlob.type.includes("png") ? "png" : "webm";
+      const url = URL.createObjectURL(masterBlob);
+      const a = document.createElement("a");
+      a.href = url; a.download = `cina-master-${slug}-${f.id}.${ext}`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      return;
+    }
     const manifest = [
       "CINA MASTER EXPORT", "==================",
       "Title:    " + (film?.title || "Untitled"),
@@ -86,13 +110,9 @@ function DeliveryPanel() {
       "Runtime:  " + liveRuntime,
       "Clips:    " + v1Clips + " picture clips",
       "Status:   " + (locked ? "CUT LOCKED" : "WORK IN PROGRESS"),
-      "Color:    Rec.2020 · Darkroom grade",
-      "Audio:    5.1 + stereo fold-down",
       "Rendered: " + new Date().toISOString().slice(0, 10),
-      "",
-      "This is a platform manifest for the master deliverable.",
     ].join("\n");
-    delDownload("cina-master-" + slug + "." + f.ext + ".txt", manifest, "text/plain");
+    delDownload("cina-master-" + slug + ".manifest.txt", manifest, "text/plain");
   };
 
   const DELIVERABLES = [
@@ -101,8 +121,8 @@ function DeliveryPanel() {
     { id: "poster", label: "Key art / poster", sub: "2000×3000 · title treatment", icon: "ref",
       build: () => delDownload(slug + "-keyart.svg", `<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="3000"><rect width="2000" height="3000" fill="${film?.cover || tkc("panel-2")}"/><text x="100" y="2820" fill="${tkc("white")}" font-family="Georgia" font-style="italic" font-size="150">${film?.title || "Untitled"}</text></svg>`, "image/svg+xml") },
     { id: "trailer", label: "Trailer cut", sub: "90s · social + festival", icon: "play",
-      build: () => delToast({ title: "TRAILER QUEUED", text: "90s cut sent to the render queue.", kind: "info" }) },
-    { id: "presskit", label: "Press kit", sub: "Synopsis, stills, credits (PDF)", icon: "folder",
+      build: () => startExport() },
+    { id: "presskit", label: "Press kit", sub: "Synopsis, stills, credits (TXT)", icon: "folder",
       build: () => delDownload(slug + "-presskit.txt", [(film?.title || "Untitled").toUpperCase(), film?.genre || "", "", "LOGLINE", "—", "", "SELECTED STILLS: " + (pipeSummary?.stills?.total || 8), "RUNTIME: " + liveRuntime, "DIRECTOR: " + (window.CINA?.handle || "—")].join("\n"), "text/plain") },
   ];
 
@@ -118,27 +138,24 @@ function DeliveryPanel() {
   const [pkgBuilding, setPkgBuilding] = useDelState(false);
   const assemblePackage = () => {
     setPkgBuilding(true);
-    setTimeout(() => {
-      setPkgBuilding(false);
-      const lines = [
-        "CINA FESTIVAL SUBMISSION PACKAGE",
-        "================================",
-        "Title:        " + (film?.title || "Untitled"),
-        "Runtime:      " + liveRuntime,
-        "Genre:        " + (film?.genre || "—"),
-        "Format:       " + (MASTER_FORMATS.find(x => x.id === fmt)?.name || "—"),
-        "",
-        "INCLUDED:",
-        "  • Screener link (password-protected, 30-day)",
-        "  • Master file reference",
-        ...DELIVERABLES.filter(d => deliv[d.id]).map(d => "  • " + d.label),
-        "",
-        "Screener: https://cina.studio/screener/" + slug + "-" + Math.random().toString(36).slice(2, 8),
-        "Generated: " + new Date().toISOString().slice(0, 10),
-      ];
-      delDownload("cina-festival-" + slug + ".txt", lines.join("\n"), "text/plain");
-      delToast({ title: "PACKAGE ASSEMBLED", text: "Festival submission ready to send.", kind: "good" });
-    }, 1600);
+    const lines = [
+      "CINA FESTIVAL SUBMISSION PACKAGE",
+      "================================",
+      "Title:        " + (film?.title || "Untitled"),
+      "Runtime:      " + liveRuntime,
+      "Genre:        " + (film?.genre || "—"),
+      "Format:       " + (MASTER_FORMATS.find(x => x.id === fmt)?.name || "—"),
+      "",
+      "INCLUDED:",
+      "  • Master asset reference",
+      ...DELIVERABLES.filter(d => deliv[d.id]).map(d => "  • " + d.label),
+      "",
+      "Archive ref:  " + (film?.id || slug) + "-" + new Date().toISOString().slice(0, 10).replace(/-/g, ""),
+      "Generated:    " + new Date().toISOString().slice(0, 10),
+    ];
+    delDownload("cina-festival-" + slug + ".txt", lines.join("\n"), "text/plain");
+    delToast({ title: "PACKAGE ASSEMBLED", text: "Festival submission dossier downloaded.", kind: "good" });
+    setPkgBuilding(false);
   };
 
   const card = { background: "var(--c-panel)", border: "1px solid var(--c-line)", borderRadius: "var(--r-3)" };

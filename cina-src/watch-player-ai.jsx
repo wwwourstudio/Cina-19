@@ -189,7 +189,7 @@ function CinaPlayerIntel({ film, t, dur, seek, playing, setPlaying, onClose, top
             <button key={a.id} onClick={() => navigate(`/cast/${a.id}`)} title={`${a.name} · open in the Vault`} style={{
               display: "inline-flex", alignItems: "center", gap: 7, padding: "3px 10px 3px 3px",
               background: "rgba(255,255,255,.06)", border: "1px solid rgba(255,255,255,.14)",
-              borderRadius: 999, cursor: "pointer",
+              borderRadius: "var(--r-2)", cursor: "pointer",
             }}>
               <span style={{ width: 20, height: 20, borderRadius: "50%", overflow: "hidden", background: a.color, flexShrink: 0, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
                 {typeof CastPortrait === "function" && a.skin
@@ -274,7 +274,7 @@ function CinaPlayerIntel({ film, t, dur, seek, playing, setPlaying, onClose, top
                       <button key={s} onClick={() => shopAsk(s)} className="t-mono" style={{
                         padding: "5px 10px", fontSize: "var(--fs-label)", letterSpacing: ".08em",
                         background: "transparent", border: "1px dashed rgba(255,255,255,.25)",
-                        borderRadius: 999, color: "rgba(255,255,255,.7)", cursor: "pointer",
+                        borderRadius: "var(--r-2)", color: "rgba(255,255,255,.7)", cursor: "pointer",
                       }}>{s}</button>
                     ))}
                   </div>
@@ -330,7 +330,7 @@ function CinaPlayerIntel({ film, t, dur, seek, playing, setPlaying, onClose, top
                 <button key={s} onClick={() => s === "Catch me up" ? catchMeUp() : ask(s)} className="t-mono" style={{
                   padding: "5px 10px", fontSize: "var(--fs-label)", letterSpacing: ".08em",
                   background: "transparent", border: "1px dashed rgba(255,255,255,.25)",
-                  borderRadius: 999, color: "rgba(255,255,255,.7)", cursor: "pointer",
+                  borderRadius: "var(--r-2)", color: "rgba(255,255,255,.7)", cursor: "pointer",
                 }}>{s}</button>
               ))}
             </div>

@@ -92,8 +92,8 @@ function _idLoad() {
     legacyEmail  = JSON.parse(localStorage.getItem(LEGACY.email)  || '""');
   } catch {}
   return {
-    signedIn: legacySigned == null ? true : !!legacySigned,
-    handle:   legacyHandle || "you.eth",
+    signedIn: legacySigned == null ? false : !!legacySigned,
+    handle:   legacyHandle || "Guest",
     email:    legacyEmail  || "",
   };
 }
@@ -101,8 +101,8 @@ function _idLoad() {
 const _persisted = _idLoad();
 
 const CINA = {
-  signedIn: _persisted.signedIn,
-  handle:   _persisted.handle  || "you.eth",
+  signedIn: !!_persisted.signedIn,
+  handle:   _persisted.handle  || "Guest",
   ens:      "you.cina.eth",
   email:    _persisted.email   || "",
   address:  "0xA1c4…f3D2",
@@ -190,12 +190,14 @@ function cinaSync({ signedIn, handle, email } = {}) {
 }
 
 function cinaSignIn({ email, handle, method } = {}) {
-  const h = handle || (email ? email.split("@")[0] : CINA.handle) || "you.eth";
+  const h = handle || (email ? email.split("@")[0] : (CINA.handle !== "Guest" ? CINA.handle : "director")) || "director";
   cinaSync({ signedIn: true, handle: h, email: email || CINA.email });
   _idToast({ title: "WELCOME", text: `Signed in to Cina${method ? " · " + method : ""}`, kind: "good" });
 }
 function cinaSignOut() {
-  cinaSync({ signedIn: false });
+  try { localStorage.removeItem("cina:auth-token"); } catch {}
+  if (typeof window !== "undefined") window.__cinaAuthToken = "";
+  cinaSync({ signedIn: false, handle: "Guest", email: "" });
   if (window.CinaCloudAuth && typeof window.CinaCloudAuth.signOut === "function") {
     window.CinaCloudAuth.signOut().catch(() => {});
   }
@@ -672,7 +674,7 @@ function CinaAccountPanel({ surface, accent = "var(--c-amber)", tab = "profile",
                 }}>{avatar ? <img src={avatar} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }}/> : glyph}</div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div className="t-display" style={{ fontStyle: "italic", fontSize: "var(--fs-lead)", color: "var(--c-ink)" }}>{name || CINA.handle}</div>
-                  <div className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-4)", letterSpacing: ".08em", marginTop: "0.15rem" }}>{role} · {CINA.tier} plan</div>
+                  <div className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-4)", letterSpacing: ".08em", marginTop: "0.15rem" }}>{typeof role === "string" ? role : (window.cinaFormatRole ? window.cinaFormatRole(role) : "Director")} · {CINA.tier} plan</div>
                   <input ref={avatarInputRef} type="file" accept="image/*" onChange={onAvatarFile} style={{ display: "none" }}/>
                   <button className="t-mono" onClick={() => avatarInputRef.current && avatarInputRef.current.click()} style={{
                     marginTop: "0.4rem", fontSize: "var(--fs-label)", letterSpacing: ".16em", color: accent,
@@ -702,22 +704,30 @@ function CinaAccountPanel({ surface, accent = "var(--c-amber)", tab = "profile",
                 <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem" }}>
                   {(() => {
                     const cloudU = window.CinaCloudAuth?.getCurrentUser?.();
+                    const hasSessionToken = Boolean(window.CinaCloudAuth?.hasSession?.() || (typeof localStorage !== "undefined" && localStorage.getItem("cina:auth-token")));
                     return [
                       {
                         key: "google",
                         name: "Google · Cloud SQL Vault",
-                        value: cloudU ? (cloudU.email || cloudU.displayName || "Connected") : "Not connected",
-                        connected: !!cloudU,
+                        value: cloudU ? (cloudU.email || cloudU.displayName || "Connected") : (hasSessionToken && CINA.signedIn ? `Active Cina Session (@${CINA.handle})` : "Not connected"),
+                        connected: Boolean(cloudU || (hasSessionToken && CINA.signedIn)),
                         onAction: () => {
                           if (cloudU) {
                             window.CinaCloudAuth?.signOut?.().then(() => setSaved(s => !s));
                           } else {
-                            window.CinaCloudAuth?.signInWithGoogle?.().then(() => _idToast({ title: "CLOUD VAULT", text: "Connected with Google.", kind: "good" })).catch(() => {});
+                            window.CinaCloudAuth?.signInWithGoogle?.()
+                              .then(() => {
+                                _idToast({ title: "CLOUD VAULT", text: "Connected with Google.", kind: "good" });
+                                setSaved(s => !s);
+                              })
+                              .catch((err) => {
+                                _idToast({ title: "GOOGLE SIGN-IN", text: err?.message || "Popup blocked or cancelled — try Passkey, Email OTP, or Wallet.", kind: "warn" });
+                              });
                           }
                         },
                       },
-                      { key: "wallet", name: "Base Smart Wallet", value: CINA.address, connected: true, primary: true },
-                      { key: "x", name: "X / Twitter", value: "@" + (CINA.handle || "you").replace(/\..*$/, ""), connected: true, primary: true },
+                      { key: "wallet", name: "Base Smart Wallet", value: CINA.address, connected: !!CINA.signedIn, primary: true },
+                      { key: "x", name: "X / Twitter", value: CINA.signedIn ? ("@" + (CINA.handle || "director").replace(/\..*$/, "")) : "Not linked", connected: !!CINA.signedIn, primary: false },
                       { key: "youtube", name: "YouTube", value: conns.youtube ? "Connected" : "Not connected", connected: !!conns.youtube },
                     ];
                   })().map(a => (

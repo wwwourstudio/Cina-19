@@ -279,7 +279,7 @@
           const st = STEPS.find(s => s.id === a.step);
           return (
             <React.Fragment key={a.id}>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "2px 8px", borderRadius: 999, background: i === chain.length - 1 ? "rgba(var(--accent-rgb),.12)" : "var(--c-panel-2)", border: `1px solid ${i === chain.length - 1 ? "rgba(var(--accent-rgb),.4)" : "var(--c-line)"}` }}>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "2px 8px", borderRadius: "var(--r-1)", background: i === chain.length - 1 ? "rgba(var(--accent-rgb),.12)" : "var(--c-panel-2)", border: `1px solid ${i === chain.length - 1 ? "rgba(var(--accent-rgb),.4)" : "var(--c-line)"}` }}>
                 <span style={{ color: "var(--c-amber)", fontSize: "var(--fs-label)" }}>{st ? st.icon : "•"}</span>
                 <span style={{ fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", letterSpacing: ".08em", color: i === chain.length - 1 ? "var(--c-amber)" : "var(--c-ink-3)", whiteSpace: "nowrap", maxWidth: compact ? 90 : 160, overflow: "hidden", textOverflow: "ellipsis" }}>{String(a.label || a.name || a.text || a.kind || "asset").slice(0, compact ? 14 : 28)}</span>
               </span>

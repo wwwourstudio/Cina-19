@@ -106,7 +106,7 @@ function Sv4Faces() {
         id: p.id || name.toLowerCase().replace(/\s+/g, "-"),
         name,
         color: (p.palette && p.palette[0]) || p.color || tkc("ink-4"),
-        role: leadFilm ? leadFilm.title : (p.archetype || p.role || p.range || "Performer"),
+        role: leadFilm ? leadFilm.title : (typeof p.archetype === "string" ? p.archetype : (window.cinaFormatRole ? window.cinaFormatRole(p.role, p) : (typeof p.range === "string" ? p.range : "Performer"))),
         photo: p.photo || null,
         thumb: p.thumb || p.still || null,
       });

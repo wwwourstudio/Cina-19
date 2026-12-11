@@ -1,6 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { float32ToPcm16Base64, pcm24Base64ToAudioBuffer } from './liveAudioUtils';
-import type { SuiteStation } from './CinaDirectorSuite';
+import { mountOrbGpuEngine, type OrbEngineHandle } from '../engines/orbGpuEngine';
+
+export type SuiteStation =
+  | 'chat'
+  | 'live'
+  | 'image'
+  | 'video'
+  | 'music'
+  | 'transcribe'
+  | 'scout'
+  | 'analytics'
+  | 'vault';
 
 export type ConciergeTab = 'chat' | 'live';
 type OrbVisualState = 'idle' | 'connecting' | 'listening' | 'thinking' | 'speaking' | 'error';
@@ -78,8 +89,6 @@ declare global {
     CinaCommand?: { run: (text: string) => string | null };
     CinaAppearance?: { set: (patch: { mood?: string }) => void };
     openCinaAccountSettings?: (tab?: string) => void;
-    openCinaAiSuite?: (station?: SuiteStation) => void;
-    closeCinaAiSuite?: () => void;
     toggleCinaAtlas?: (force?: boolean) => boolean;
     __cinaStudioGo?: (view: string, sub?: string) => void;
     CinaAuth?: { open: (opts?: Record<string, unknown>) => void };
@@ -354,21 +363,30 @@ async function executeUniversalVoiceTool(
       }
       if (modal.startsWith('ai_')) {
         const station = modal.replace('ai_', '') as SuiteStation;
-        const currentFile = window.location.pathname.split('/').pop() || 'index.html';
-        if (currentFile.toLowerCase() === 'cina.html') {
-          const map: Record<string, string> = {
-            chat: 'chat',
-            image: 'board',
-            video: 'generate',
-            music: 'score',
-            transcribe: 'script',
-            scout: 'bible',
-            vault: 'chat',
-          };
-          navigateSurface('studio', map[station] || 'chat');
-        } else {
-          window.openCinaAiSuite?.(station);
+        const map: Record<string, string> = {
+          chat: 'chat',
+          live: 'chat',
+          image: 'board',
+          video: 'generate',
+          music: 'score',
+          transcribe: 'script',
+          scout: 'bible',
+          vault: 'chat',
+          analytics: 'analytics',
+        };
+        const subMap: Record<string, string> = {
+          live: 'live',
+          vault: 'vault',
+          scout: 'scout',
+        };
+        if (subMap[station]) {
+          try {
+            sessionStorage.setItem('cina:pending-studio-sub', JSON.stringify({ view: map[station], sub: subMap[station] }));
+          } catch {
+            // ignore
+          }
         }
+        navigateSurface('studio', map[station] || 'chat');
         return { ok: true, opened: modal };
       }
       return { ok: false, error: `Unknown UI modal: ${modal}` };
@@ -384,12 +402,18 @@ async function executeUniversalVoiceTool(
         scout_location: 'scout',
       };
       const station = map[tool] || 'chat';
+      const targetView = station === 'image' ? 'board' : station === 'video' ? 'generate' : station === 'music' ? 'score' : 'bible';
       const currentFile = window.location.pathname.split('/').pop() || 'index.html';
       if (currentFile.toLowerCase() === 'cina.html') {
         window.dispatchEvent(new CustomEvent('cina:voiceStudioTrigger', { detail: { tool, prompt, station } }));
-        navigateSurface('studio', station === 'image' ? 'board' : station === 'video' ? 'generate' : station === 'music' ? 'score' : 'bible');
+        navigateSurface('studio', targetView);
       } else {
-        window.openCinaAiSuite?.(station);
+        try {
+          sessionStorage.setItem('cina:pending-studio-sub', JSON.stringify({ view: targetView, sub: station === 'scout' ? 'scout' : undefined, prompt }));
+        } catch {
+          // ignore
+        }
+        navigateSurface('studio', targetView);
       }
       return { ok: true, launchedTool: tool, prompt };
     }
@@ -913,7 +937,14 @@ export const CinaConciergeWidget: React.FC<{
     };
   }, [chatOpen]);
 
+  const busyRef = useRef(busy);
+  busyRef.current = busy;
+
   useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    let disposed = false;
+    let engine: OrbEngineHandle | null = null;
     let raf = 0;
     const freqBuf = new Uint8Array(64);
     let smoothMic = 0;
@@ -929,205 +960,62 @@ export const CinaConciergeWidget: React.FC<{
       return Math.min(1, sum / (len * 140));
     };
 
-    const draw = () => {
-      const canvas = canvasRef.current;
-      if (!canvas) {
-        raf = requestAnimationFrame(draw);
+    void mountOrbGpuEngine(canvas).then((handle) => {
+      if (disposed) {
+        handle.destroy();
         return;
       }
+      engine = handle;
+      const syncState = () => {
+        if (disposed || !engine) return;
+        const bus = externalBusStateRef.current;
+        const liveState = orbStateRef.current;
+        const effectiveState: OrbVisualState =
+          liveState !== 'idle'
+            ? liveState
+            : bus.state === 'speaking'
+            ? 'speaking'
+            : bus.state === 'thinking'
+            ? 'thinking'
+            : busyRef.current
+            ? 'thinking'
+            : 'idle';
 
-      const dpr = Math.min(2.5, window.devicePixelRatio || 1);
-      const size = 96;
-      if (canvas.width !== size * dpr || canvas.height !== size * dpr) {
-        canvas.width = size * dpr;
-        canvas.height = size * dpr;
-      }
-      const ctx = canvas.getContext('2d');
-      if (!ctx) {
-        raf = requestAnimationFrame(draw);
-        return;
-      }
+        const rawMic = readRms(inputAnalyserRef.current);
+        const rawOut = Math.max(
+          readRms(outputAnalyserRef.current),
+          bus.state === 'speaking' ? 0.55 + 0.35 * Math.sin(phase * 2.8) : 0
+        );
 
-      ctx.save();
-      ctx.scale(dpr, dpr);
-      ctx.clearRect(0, 0, size, size);
+        smoothMic += (rawMic - smoothMic) * 0.24;
+        smoothOut += (rawOut - smoothOut) * 0.28;
+        micLevelRef.current = smoothMic;
+        outLevelRef.current = smoothOut;
 
-      const cx = size / 2;
-      const cy = size / 2;
+        const energy =
+          effectiveState === 'speaking'
+            ? Math.max(0.28, smoothOut)
+            : effectiveState === 'listening'
+            ? Math.max(0.14, smoothMic)
+            : effectiveState === 'thinking'
+            ? 0.24
+            : effectiveState === 'connecting'
+            ? 0.16
+            : 0.05;
 
-      const bus = externalBusStateRef.current;
-      const liveState = orbStateRef.current;
-      const effectiveState: OrbVisualState =
-        liveState !== 'idle'
-          ? liveState
-          : bus.state === 'speaking'
-          ? 'speaking'
-          : bus.state === 'thinking'
-          ? 'thinking'
-          : busy
-          ? 'thinking'
-          : 'idle';
+        phase += 0.025 + energy * 0.095;
+        engine.setState(effectiveState, energy);
+        raf = requestAnimationFrame(syncState);
+      };
+      raf = requestAnimationFrame(syncState);
+    });
 
-      const rawMic = readRms(inputAnalyserRef.current);
-      const rawOut = Math.max(
-        readRms(outputAnalyserRef.current),
-        bus.state === 'speaking' ? 0.55 + 0.35 * Math.sin(phase * 2.8) : 0
-      );
-
-      smoothMic += (rawMic - smoothMic) * 0.24;
-      smoothOut += (rawOut - smoothOut) * 0.28;
-      micLevelRef.current = smoothMic;
-      outLevelRef.current = smoothOut;
-
-      const energy =
-        effectiveState === 'speaking'
-          ? Math.max(0.28, smoothOut)
-          : effectiveState === 'listening'
-          ? Math.max(0.14, smoothMic)
-          : effectiveState === 'thinking'
-          ? 0.24
-          : effectiveState === 'connecting'
-          ? 0.16
-          : 0.05;
-
-      phase += 0.025 + energy * 0.095;
-
-      const haloR = 28 + energy * 20 + Math.sin(phase * 0.7) * 2.2;
-      const haloGrad = ctx.createRadialGradient(cx, cy, 8, cx, cy, haloR + 12);
-      if (effectiveState === 'speaking') {
-        haloGrad.addColorStop(0, `rgba(243, 200, 120, ${0.44 + energy * 0.34})`);
-        haloGrad.addColorStop(0.55, `rgba(217, 155, 56, ${0.26 + energy * 0.24})`);
-        haloGrad.addColorStop(1, 'rgba(217, 155, 56, 0)');
-      } else if (effectiveState === 'listening') {
-        haloGrad.addColorStop(0, `rgba(230, 173, 77, ${0.38 + energy * 0.38})`);
-        haloGrad.addColorStop(0.65, `rgba(217, 155, 56, ${0.18 + energy * 0.18})`);
-        haloGrad.addColorStop(1, 'rgba(217, 155, 56, 0)');
-      } else if (effectiveState === 'connecting' || effectiveState === 'thinking') {
-        haloGrad.addColorStop(0, 'rgba(230, 173, 77, 0.38)');
-        haloGrad.addColorStop(1, 'rgba(217, 155, 56, 0)');
-      } else {
-        haloGrad.addColorStop(0, 'rgba(217, 155, 56, 0.2)');
-        haloGrad.addColorStop(1, 'rgba(217, 155, 56, 0)');
-      }
-      ctx.fillStyle = haloGrad;
-      ctx.beginPath();
-      ctx.arc(cx, cy, haloR + 12, 0, Math.PI * 2);
-      ctx.fill();
-
-      const ringCount = effectiveState === 'idle' ? 1 : 3;
-      for (let rIdx = 0; rIdx < ringCount; rIdx++) {
-        const baseR =
-          effectiveState === 'idle'
-            ? 27 + Math.sin(phase * 0.6) * 1.1
-            : 27 + rIdx * 6 + energy * (6 + rIdx * 4.5);
-
-        ctx.beginPath();
-        const steps = 64;
-        for (let i = 0; i <= steps; i++) {
-          const theta = (i / steps) * Math.PI * 2;
-          const waveAmp =
-            effectiveState === 'speaking'
-              ? (1.8 + smoothOut * 5.2) * (1 - rIdx * 0.18)
-              : effectiveState === 'listening'
-              ? (0.9 + smoothMic * 4.5) * (1 - rIdx * 0.22)
-              : effectiveState === 'thinking'
-              ? 1.4
-              : 0;
-          const wobble =
-            Math.sin(theta * (3 + rIdx) + phase * (1.4 + rIdx * 0.35)) * waveAmp +
-            Math.cos(theta * 5 - phase * 1.1) * waveAmp * 0.45;
-          const rr = baseR + wobble;
-          const x = cx + Math.cos(theta) * rr;
-          const y = cy + Math.sin(theta) * rr;
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        ctx.closePath();
-
-        const alpha =
-          effectiveState === 'idle'
-            ? 0.28
-            : Math.max(0.12, 0.58 - rIdx * 0.15 + energy * 0.22);
-        ctx.strokeStyle =
-          rIdx === 0 && effectiveState === 'speaking'
-            ? `rgba(243, 200, 120, ${alpha})`
-            : `rgba(217, 155, 56, ${alpha})`;
-        ctx.lineWidth = rIdx === 0 ? 1.5 : 1.0;
-        ctx.stroke();
-      }
-
-      if (effectiveState === 'connecting' || effectiveState === 'thinking') {
-        const arcR = 30;
-        ctx.strokeStyle = 'rgba(243, 200, 120, 0.88)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(cx, cy, arcR, phase * 1.9, phase * 1.9 + Math.PI * 0.65);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(cx, cy, arcR, phase * 1.9 + Math.PI, phase * 1.9 + Math.PI * 1.45);
-        ctx.stroke();
-      }
-
-      const coreScale =
-        effectiveState === 'speaking'
-          ? 1 + smoothOut * 0.14
-          : effectiveState === 'listening'
-          ? 1 + smoothMic * 0.09
-          : 1 + Math.sin(phase * 0.75) * 0.02;
-      const bodyR = 23.5 * coreScale;
-
-      const bodyGrad = ctx.createRadialGradient(cx - 6, cy - 7, 2, cx, cy, bodyR);
-      bodyGrad.addColorStop(0, '#2c241b');
-      bodyGrad.addColorStop(0.58, '#141210');
-      bodyGrad.addColorStop(1, '#090807');
-      ctx.fillStyle = bodyGrad;
-      ctx.beginPath();
-      ctx.arc(cx, cy, bodyR, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.strokeStyle =
-        effectiveState === 'idle'
-          ? 'rgba(243, 239, 232, 0.22)'
-          : 'rgba(217, 155, 56, 0.65)';
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
-
-      const irisR =
-        effectiveState === 'speaking'
-          ? 8 + smoothOut * 7.5 + Math.sin(phase * 3.1) * 1.1
-          : effectiveState === 'listening'
-          ? 7.2 + smoothMic * 5.2
-          : effectiveState === 'connecting' || effectiveState === 'thinking'
-          ? 7.8 + Math.sin(phase * 2.4) * 1.4
-          : 6.0 + Math.sin(phase * 0.8) * 0.5;
-
-      const irisGrad = ctx.createRadialGradient(cx - 1.5, cy - 1.5, 0.6, cx, cy, irisR + 4.5);
-      if (effectiveState === 'speaking') {
-        irisGrad.addColorStop(0, '#fff5dc');
-        irisGrad.addColorStop(0.4, '#e6ad4d');
-        irisGrad.addColorStop(0.76, '#9c6e25');
-        irisGrad.addColorStop(1, 'rgba(156, 110, 37, 0)');
-      } else if (effectiveState === 'listening') {
-        irisGrad.addColorStop(0, '#f8deb0');
-        irisGrad.addColorStop(0.45, '#d99b38');
-        irisGrad.addColorStop(1, 'rgba(217, 155, 56, 0)');
-      } else {
-        irisGrad.addColorStop(0, '#f3c878');
-        irisGrad.addColorStop(0.55, '#b87d24');
-        irisGrad.addColorStop(1, 'rgba(156, 110, 37, 0)');
-      }
-      ctx.fillStyle = irisGrad;
-      ctx.beginPath();
-      ctx.arc(cx, cy, irisR + 4.5, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.restore();
-      raf = requestAnimationFrame(draw);
+    return () => {
+      disposed = true;
+      cancelAnimationFrame(raf);
+      engine?.destroy();
     };
-
-    raf = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(raf);
-  }, [busy]);
+  }, []);
 
   const isActive = orbState !== 'idle' && orbState !== 'error';
   const quickPrompts = isSiteBuilderContext()

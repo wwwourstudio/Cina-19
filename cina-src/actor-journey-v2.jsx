@@ -681,7 +681,7 @@ function ActorCareerJourney({ id }) {
           <div style={{ padding: AJ_PAD, width: "100%" }}>
             <RevealItem delay={0.04}>
               {cinaIsOwner(actor.id) && !retired &&
-                <div className="t-mono" style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: "var(--fs-label)", letterSpacing: ".16em", color: accent, border: `1px solid ${accent}55`, borderRadius: 999, padding: "5px 12px", marginBottom: 18 }}>
+                <div className="t-mono" style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: "var(--fs-label)", letterSpacing: ".16em", color: accent, border: `1px solid ${accent}55`, borderRadius: "var(--r-1)", padding: "5px 12px", marginBottom: 18 }}>
                   {typeof Icon === "function" && <Icon name="lock" size={11} />} ONLY YOU CAN SEE THIS
                 </div>
                 }
@@ -922,18 +922,18 @@ function FollowHero({ actor, accent }) {
         <RevealItem delay={0.16}>
           <div style={{ display: "flex", gap: 14, flexWrap: "wrap", alignItems: "center" }}>
             <button onClick={toggle} className={following ? "btn" : "btn btn-primary"} style={{
-              height: 58, padding: "0 32px", fontSize: "var(--fs-lead)", gap: 11, borderRadius: 999, fontWeight: 600,
+              height: 54, padding: "0 28px", fontSize: "var(--fs-lead)", gap: 11, borderRadius: "var(--r-2)", fontWeight: 600,
               ...(following ? { background: "transparent", border: `1.5px solid ${accent}`, color: accent } : null)
             }}>
               {following ? "✓ Following" : "Follow " + first}
             </button>
             <button onClick={() => setNotify((v) => !v)} title="Notify me about new work" style={{
-              height: 58, width: 58, borderRadius: 999, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
+              height: 54, width: 54, borderRadius: "var(--r-2)", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
               background: notify ? accent : "transparent", border: "1.5px solid " + (notify ? accent : "var(--c-line-2)"),
               color: notify ? tkc("void") : "var(--c-ink-2)", transition: "all .2s ease"
             }}>{typeof Icon === "function" ? <Icon name="bell" size={20} /> : "🔔"}</button>
             <button onClick={share} title="Share" style={{
-              height: 58, width: 58, borderRadius: 999, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
+              height: 54, width: 54, borderRadius: "var(--r-2)", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
               background: "transparent", border: "1.5px solid var(--c-line-2)", color: "var(--c-ink-2)", transition: "all .2s ease"
             }}>{typeof Icon === "function" ? <Icon name="share" size={18} /> : "↗"}</button>
           </div>
@@ -1066,7 +1066,7 @@ function PressPoster({ a, accent, featured }) {
       {/* masthead */}
       <div style={{ position: "absolute", top: 18, left: 18, right: 18, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
         <span className="t-mono" style={{ fontSize: featured ? 11 : 10, letterSpacing: ".16em", color: tkc("white"), fontWeight: 700, textShadow: "0 1px 8px rgba(0,0,0,.6)" }}>{a.outlet}</span>
-        <span className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".16em", color: tkc("bg"), background: accent, padding: "3px 9px", borderRadius: 999, fontWeight: 700 }}>{a.tag}</span>
+        <span className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".16em", color: tkc("bg"), background: accent, padding: "3px 9px", borderRadius: "var(--r-1)", fontWeight: 700 }}>{a.tag}</span>
       </div>
       {/* headline + standfirst */}
       <div style={{ position: "absolute", left: 20, right: 20, bottom: 18 }}>
@@ -1183,7 +1183,6 @@ function TimelineNodeCard({ node, accent }) {
   if (node.type === "now") {
     return (
       <div style={{ width: 252, padding: "30px 28px", borderRadius: "var(--r-3)", background: "rgba(20,16,12,.62)", border: "1px solid rgba(255,255,255,.13)", textAlign: "center", boxShadow: "0 20px 48px rgba(0,0,0,.4)" }}>
-        <span className="rec-dot" style={{ margin: "0 auto 14px" }} />
         <div className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".16em", color: accent }}>{node.year}</div>
         <div className="t-display" style={{ fontStyle: "italic", fontSize: "var(--fs-title)", color: tkc("white"), marginTop: 8 }}>{node.title}</div>
       </div>);
@@ -1201,7 +1200,7 @@ function TimelineNodeCard({ node, accent }) {
           {f && typeof FrameThumb === "function" && <FrameThumb kind={f.thumb} usePhoto />}
           <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(8,6,4,.08) 0%, rgba(8,6,4,.88) 100%)" }} />
           <div style={{ position: "absolute", top: 15, left: 15, display: "flex", gap: 9, alignItems: "center" }}>
-            <span className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".16em", fontWeight: 700, color: kindColor, padding: "4px 9px", borderRadius: 999, background: "rgba(8,6,4,.72)", border: `1px solid ${kindColor === "rgba(255,255,255,.7)" ? "rgba(255,255,255,.25)" : kindColor}` }}>{kindLabel}</span>
+            <span className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".16em", fontWeight: 700, color: kindColor, padding: "4px 9px", borderRadius: "var(--r-1)", background: "rgba(8,6,4,.72)", border: `1px solid ${kindColor === "rgba(255,255,255,.7)" ? "rgba(255,255,255,.25)" : kindColor}` }}>{kindLabel}</span>
             <span className="t-display t-num" style={{ fontStyle: "italic", fontSize: "var(--fs-head)", color: tkc("white"), textShadow: "0 2px 12px rgba(0,0,0,.6)" }}>{node.year}</span>
           </div>
           {node.trophy && typeof TrophyChip === "function" &&

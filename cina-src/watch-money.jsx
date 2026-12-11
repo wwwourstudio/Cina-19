@@ -606,7 +606,7 @@ function BuyCryptoPage() {
           {[100, 250, 500, 1000].map(p => (
             <button key={p} onClick={() => setAmount(p)} className="btn-ghost"
               style={{ height: 30, padding: "0 14px", fontSize: "var(--fs-body)",
-                border: "1px solid var(--c-line)", borderRadius: 999,
+                border: "1px solid var(--c-line)", borderRadius: "var(--r-2)",
                 color: amount === p ? "var(--c-amber)" : "var(--c-ink-2)",
                 borderColor: amount === p ? "var(--c-amber)" : "var(--c-line)",
               }}

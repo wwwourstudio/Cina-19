@@ -17,6 +17,32 @@ function psSave(s) {
   try { localStorage.setItem(PS_KEY, JSON.stringify(s)); } catch (_) {}
 }
 
+function _psSid() {
+  try {
+    let s = localStorage.getItem("cina:client-session-id");
+    if (!s || !/^[a-zA-Z0-9_-]{8,64}$/.test(s)) {
+      s = "cs_" + Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
+      localStorage.setItem("cina:client-session-id", s);
+    }
+    return s;
+  } catch { return "cs_producer_guest"; }
+}
+let _psSyncTimer = null;
+function _psSyncToServer(state) {
+  if (_psSyncTimer) clearTimeout(_psSyncTimer);
+  _psSyncTimer = setTimeout(() => {
+    try {
+      const headers = { "Content-Type": "application/json", "x-cina-session": _psSid() };
+      if (window.__cinaAuthToken) headers["x-cina-auth-token"] = window.__cinaAuthToken;
+      const body = JSON.stringify({ state });
+      const req = window.CinaCloudAuth?.authFetch
+        ? window.CinaCloudAuth.authFetch("/api/producers/holdings", { method: "POST", headers, body })
+        : fetch("/api/producers/holdings", { method: "POST", headers, body });
+      req.catch(() => {});
+    } catch (_) {}
+  }, 450);
+}
+
 // Seed: derive a starting session from window.USER + NFT_PROJECTS so the
 // first paint already shows realistic state.
 function psSeed() {
@@ -106,13 +132,28 @@ function ensureSession() {
   const subs = new Set();
   let state = initial;
   const get = () => state;
-  const set = (mut) => {
+  const set = (mut, skipRemote) => {
     state = typeof mut === "function" ? mut(state) : { ...state, ...mut };
     psSave(state);
+    if (!skipRemote) _psSyncToServer(state);
     subs.forEach(fn => fn(state));
   };
   const subscribe = (fn) => { subs.add(fn); return () => subs.delete(fn); };
   window.__pSession = { get, set, subscribe };
+  (async () => {
+    try {
+      const headers = { "x-cina-session": _psSid() };
+      if (window.__cinaAuthToken) headers["x-cina-auth-token"] = window.__cinaAuthToken;
+      const res = window.CinaCloudAuth?.authFetch
+        ? await window.CinaCloudAuth.authFetch("/api/producers/holdings", { headers })
+        : await fetch("/api/producers/holdings", { headers });
+      if (!res.ok) return;
+      const data = await res.json().catch(() => ({}));
+      if (data && data.state && typeof data.state === "object" && Array.isArray(data.state.holdings)) {
+        set(cur => ({ ...cur, ...data.state }), true);
+      }
+    } catch (_) {}
+  })();
   return window.__pSession;
 }
 

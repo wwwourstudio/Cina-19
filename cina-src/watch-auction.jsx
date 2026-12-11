@@ -253,7 +253,8 @@ function AuctionDetailPage({ auctionId }) {
     toast(`Bid placed · ${bid} ETH`);
   };
   const buyNow = () => {
-    const usd = Math.round(auction.buyItNow * 3400);
+    const rate = window.CINA_ETH_USD || 3200;
+    const usd = Math.round(auction.buyItNow * rate);
     if (window.openPay) {
       window.openPay({
         kind: "nft",
@@ -322,7 +323,7 @@ function AuctionDetailPage({ auctionId }) {
               <div>
                 <div className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-4)", letterSpacing: ".16em" }}>CURRENT HIGH BID</div>
                 <div className="t-display" style={{ fontStyle: "italic", fontSize: "var(--fs-display)", fontWeight: 400, lineHeight: 1, letterSpacing: "-0.02em", marginTop: 4 }}>{auction.currentBid} <span style={{ fontSize: "var(--fs-lead)", color: "var(--c-ink-3)", fontFamily: "var(--f-mono)" }}>ETH</span></div>
-                <div style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-3)", marginTop: 2, fontFamily: "var(--f-mono)" }}>~ ${(auction.currentBid * 3400).toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
+                <div style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-3)", marginTop: 2, fontFamily: "var(--f-mono)" }}>~ ${(auction.currentBid * (window.CINA_ETH_USD || 3200)).toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
               </div>
               <div style={{ textAlign: "right" }}>
                 <div className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-4)", letterSpacing: ".16em" }}>ENDS IN</div>
@@ -465,7 +466,7 @@ function CreateAuctionOverlay({ holding, onClose }) {
                 <input type="number" value={reserve} step={0.01} onChange={e => setReserve(parseFloat(e.target.value)||0)} style={inpAu}/>
                 <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-3)" }}>ETH</span>
               </div>
-              <span style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-4)", marginTop: 2 }}>The auction won't sell below this. ~ ${(reserve * 3400).toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
+              <span style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-4)", marginTop: 2 }}>The auction won't sell below this. ~ ${(reserve * (window.CINA_ETH_USD || 3200)).toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
             </Field>
             <Field label="BUY IT NOW PRICE">
               <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
@@ -609,7 +610,7 @@ function DirectorMintPage({ filmId }) {
               <div style={{ marginBottom: 14, paddingBottom: 14, borderBottom: "1px solid var(--c-line)" }}>
                 <div style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-3)", marginBottom: 4 }}>Mint sells out</div>
                 <div className="t-display" style={{ fontStyle: "italic", fontSize: "var(--fs-head)", fontWeight: 400, lineHeight: 1, letterSpacing: "-0.02em" }}>{projectedRaise.toFixed(1)} <span style={{ fontSize: "var(--fs-lead)", fontFamily: "var(--f-mono)", color: "var(--c-ink-3)" }}>ETH</span></div>
-                <div style={{ fontSize: "var(--fs-body)", color: "var(--c-ink-4)", marginTop: 4, fontFamily: "var(--f-mono)" }}>~ ${(projectedRaise * 3400).toLocaleString()}</div>
+                <div style={{ fontSize: "var(--fs-body)", color: "var(--c-ink-4)", marginTop: 4, fontFamily: "var(--f-mono)" }}>~ ${(projectedRaise * (window.CINA_ETH_USD || 3200)).toLocaleString()}</div>
               </div>
               <SplitBar splits={mint.splits}/>
               <div style={{ fontSize: "var(--fs-body)", color: "var(--c-ink-3)", marginTop: 14, lineHeight: 1.6 }}>

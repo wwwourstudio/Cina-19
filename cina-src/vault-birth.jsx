@@ -282,7 +282,7 @@ Respond with VALID JSON only, no fences:
         <div style={{ flex: 1, display: "flex", justifyContent: "center" }}>
           <BirthSteps steps={steps} current={step}/>
         </div>
-        <button onClick={onClose} style={{ padding: "8px 14px", background: "transparent", border: "1px solid var(--c-line-2)", borderRadius: 999, color: "var(--c-ink-3)", fontSize: "var(--fs-body)", cursor: "pointer" }} aria-label="Close" title="Close">Cancel</button>
+        <button onClick={onClose} style={{ padding: "8px 14px", background: "transparent", border: "1px solid var(--c-line-2)", borderRadius: "var(--r-2)", color: "var(--c-ink-3)", fontSize: "var(--fs-body)", cursor: "pointer" }} aria-label="Close" title="Close">Cancel</button>
       </div>
 
       {/* Body */}
@@ -308,7 +308,7 @@ Respond with VALID JSON only, no fences:
               <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
                 <button onClick={cinaBrief} disabled={cinaDrafting} style={{
                   padding: "8px 14px", background: "transparent", color:  "var(--c-amber)",
-                  border: "1px solid var(--c-amber)", borderRadius: 999, cursor: "pointer",
+                  border: "1px solid var(--c-amber)", borderRadius: "var(--r-2)", cursor: "pointer",
                   fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", letterSpacing: ".16em", fontWeight: 600,
                 }}>{cinaDrafting ? "Cina drafting…" : "✦ Cina drafts a brief"}</button>
                 <span style={{ fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", color: "var(--c-ink-4)", letterSpacing: ".16em" }}>OR START FROM</span>
@@ -339,7 +339,7 @@ Respond with VALID JSON only, no fences:
                   background: casting ? "var(--c-panel-3)" : candidates.length ? "transparent" :  "var(--c-amber)",
                   color: casting ? "var(--c-ink-4)" : candidates.length ? "var(--c-amber)" : tkc("on-amber"),
                   border: candidates.length && !casting ? "1px solid var(--c-amber)" : "none",
-                  borderRadius: 999, cursor: casting ? "default" : "pointer",
+                  borderRadius: "var(--r-2)", cursor: casting ? "default" : "pointer",
                   fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", letterSpacing: ".16em", fontWeight: 700, textTransform: "uppercase",
                 }}>{casting ? "Casting…" : candidates.length ? "↻ Re-cast" : "✦ Cast 6 candidates"}</button>
               </div>
@@ -420,8 +420,8 @@ Respond with VALID JSON only, no fences:
                 </p>
               </div>
               <div style={{ display: "flex", gap: 8 }}>
-                <button onClick={reset} style={{ padding: "10px 18px", fontSize: "var(--fs-body)", background: "transparent", color: "var(--c-ink)", border: "1px solid var(--c-line-2)", borderRadius: 999, cursor: "pointer" }}>Birth another</button>
-                <button onClick={onClose} style={{ padding: "10px 24px", fontSize: "var(--fs-body)", fontWeight: 600, background: "var(--c-amber)", color: "var(--c-on-amber)", border: "none", borderRadius: 999, cursor: "pointer" }} aria-label="Close" title="Close">Open in Vault →</button>
+                <button onClick={reset} style={{ padding: "10px 18px", fontSize: "var(--fs-body)", background: "transparent", color: "var(--c-ink)", border: "1px solid var(--c-line-2)", borderRadius: "var(--r-2)", cursor: "pointer" }}>Birth another</button>
+                <button onClick={onClose} style={{ padding: "10px 24px", fontSize: "var(--fs-body)", fontWeight: 600, background: "var(--c-amber)", color: "var(--c-on-amber)", border: "none", borderRadius: "var(--r-2)", cursor: "pointer" }} aria-label="Close" title="Close">Open in Vault →</button>
               </div>
             </div>
           )}
@@ -432,7 +432,7 @@ Respond with VALID JSON only, no fences:
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: 14, borderTop: "1px solid var(--c-line)", marginTop: 14 }}>
             <button onClick={() => step > 0 && setStep(step - 1)} disabled={step === 0} style={{
               padding: "8px 14px", fontSize: "var(--fs-body)", background: "transparent", border: "1px solid var(--c-line-2)",
-              color: step === 0 ? "var(--c-ink-4)" : "var(--c-ink-2)", borderRadius: 999, cursor: step === 0 ? "default" : "pointer",
+              color: step === 0 ? "var(--c-ink-4)" : "var(--c-ink-2)", borderRadius: "var(--r-2)", cursor: step === 0 ? "default" : "pointer",
             }}>← Back</button>
             <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-4)", letterSpacing: ".16em" }}>STEP {step + 1} OF 3</span>
             {step === 2 ? (
@@ -440,7 +440,7 @@ Respond with VALID JSON only, no fences:
                 padding: "9px 22px", fontSize: "var(--fs-body)", fontWeight: 600,
                 background: canNext && !birthing ? "var(--c-amber)" : "var(--c-panel-3)",
                 color: canNext && !birthing ? tkc("on-amber") : "var(--c-ink-4)",
-                border: "none", borderRadius: 999, cursor: canNext && !birthing ? "pointer" : "default",
+                border: "none", borderRadius: "var(--r-2)", cursor: canNext && !birthing ? "pointer" : "default",
               }}>{birthing ? "Birthing…" : "Birth performer ✦"}</button>
             ) : (
               <button onClick={() => {
@@ -450,7 +450,7 @@ Respond with VALID JSON only, no fences:
                 padding: "8px 18px", fontSize: "var(--fs-body)", fontWeight: 600,
                 background: (canNext || (step === 0 && brief.trim())) ? "var(--c-amber)" : "var(--c-panel-3)",
                 color: (canNext || (step === 0 && brief.trim())) ? tkc("on-amber") : "var(--c-ink-4)",
-                border: "none", borderRadius: 999, cursor: (canNext || (step === 0 && brief.trim())) ? "pointer" : "default",
+                border: "none", borderRadius: "var(--r-2)", cursor: (canNext || (step === 0 && brief.trim())) ? "pointer" : "default",
               }}>Next →</button>
             )}
           </div>
@@ -480,7 +480,7 @@ function BRChips({ items, value, onChange, multi }) {
           padding: "6px 12px", fontSize: "var(--fs-body)",
           background: on(i) ? "rgba(var(--accent-rgb),.12)" : "transparent",
           border: `1px solid ${on(i) ? "var(--c-amber)" : "var(--c-line-2)"}`,
-          color: on(i) ? "var(--c-amber)" : "var(--c-ink-3)", borderRadius: 999, cursor: "pointer",
+          color: on(i) ? "var(--c-amber)" : "var(--c-ink-3)", borderRadius: "var(--r-1)", cursor: "pointer",
         }}>{i}</button>
       ))}
     </div>

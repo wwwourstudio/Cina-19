@@ -41,7 +41,7 @@ function HolderHub({ initialProjectId = "voss-ll" }) {
             {Object.values(NFT_PROJECTS).slice(0, 5).map(p => (
               <button key={p.id} onClick={() => setProjectId(p.id)} style={{
                 appearance: "none", cursor: "pointer",
-                padding: "5px 12px", borderRadius: 999,
+                padding: "5px 12px", borderRadius: "var(--r-2)",
                 background: projectId === p.id ? "var(--c-amber)" : "transparent",
                 color: projectId === p.id ? tkc("on-amber") : "rgba(232,227,214,.7)",
                 border: `1px solid ${projectId === p.id ? "var(--c-amber)" : "rgba(232,227,214,.18)"}`,

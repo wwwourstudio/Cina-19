@@ -84,7 +84,7 @@
             <button key={p.id} onClick={() => onPick(p)} title={`${p.frames.length} shots · ${p.rendered} rendered · ${p.ready ? "ready to ship" : "renders pending"}`}
               style={{
                 display: "inline-flex", alignItems: "center", gap: 8, height: 30, padding: "0 12px",
-                borderRadius: 999, cursor: "pointer", whiteSpace: "nowrap",
+                borderRadius: "var(--r-2)", cursor: "pointer", whiteSpace: "nowrap",
                 background: on ? "rgba(var(--accent-rgb),.1)" : "transparent",
                 border: `1px solid ${on ? "var(--c-amber)" : "var(--c-line-2)"}`,
                 color: on ? "var(--c-amber)" : "var(--c-ink-2)",
@@ -92,7 +92,7 @@
               }}>
               {p.label.toUpperCase()}
               <span style={{ color: "var(--c-ink-4)", fontSize: "var(--fs-label)" }}>{p.frames.length} SHOTS</span>
-              <span style={{ width: 6, height: 6, borderRadius: "50%", background: p.ready ? "var(--c-good)" : p.rendered > 0 ? "var(--c-amber)" : "var(--c-line-2)" }}/>
+              <span style={{ width: 3, height: 10, borderRadius: 1, background: p.ready ? "var(--c-good)" : p.rendered > 0 ? "var(--c-amber)" : "var(--c-line-2)" }}/>
             </button>
           );
         })}

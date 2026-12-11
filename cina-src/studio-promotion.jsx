@@ -302,7 +302,7 @@ function PressPanel({ pr, onOpen }) {
         <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "10px 14px", borderBottom: "1px solid var(--c-line)", background: "var(--c-panel-2)" }}>
           {chips.map(([id, label]) => (
             <button key={id} onClick={() => { setFilter(id); setLimit(3); }} className="t-mono" style={{
-              padding: "4px 10px", borderRadius: 999, cursor: "pointer",
+              padding: "4px 10px", borderRadius: "var(--r-2)", cursor: "pointer",
               fontSize: "var(--fs-label)", letterSpacing: ".16em", textTransform: "uppercase",
               border: "1px solid " + (filter === id ? "var(--c-amber)" : "var(--c-line-2)"),
               background: filter === id ? "rgba(var(--accent-rgb),.12)" : "transparent",

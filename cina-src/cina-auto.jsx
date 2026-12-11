@@ -154,13 +154,13 @@ function AutoBadge({ surface, style }) {
     <button onClick={() => auto.setOn(surface, !on)}
       title={on ? "Cina runs this — click to take over yourself" : "You run this — click to hand it to Cina"}
       style={{
-        display: "inline-flex", alignItems: "center", gap: 7, padding: "5px 11px", borderRadius: 999, cursor: "pointer",
+        display: "inline-flex", alignItems: "center", gap: 7, padding: "5px 11px", borderRadius: "var(--r-2)", cursor: "pointer",
         border: `1px solid ${on ? "rgba(127,176,138,.5)" : "var(--c-line-2)"}`,
         background: on ? "rgba(127,176,138,.1)" : "transparent",
         fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", letterSpacing: ".16em", fontWeight: 700,
         color: on ? "var(--c-good)" : "var(--c-ink-3)", textTransform: "uppercase", ...style,
       }}>
-      <span style={{ width: 6, height: 6, borderRadius: "50%", background: on ? "var(--c-good)" : "var(--c-ink-4)", boxShadow: on ? "0 0 6px var(--c-good)" : "none" }}></span>
+      <span style={{ width: 3, height: 10, borderRadius: 1, background: on ? "var(--c-good)" : "var(--c-ink-4)" }}></span>
       {on ? "Cina runs this" : "You run this"}
     </button>
   );
@@ -175,7 +175,7 @@ function AutopilotBoard() {
   return (
     <section style={{ height: "100%", boxSizing: "border-box", display: "flex", flexDirection: "column", border: "1px solid var(--c-line)", borderRadius: "var(--r-3)", overflow: "hidden", background: "var(--c-panel)" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 16px", borderBottom: "1px solid var(--c-line)", background: onCount ? "linear-gradient(90deg, rgba(127,176,138,.07), transparent 60%)" : "transparent" }}>
-        <span style={{ width: 7, height: 7, borderRadius: "50%", background: onCount ? "var(--c-good)" : "var(--c-ink-4)", boxShadow: onCount ? "0 0 8px var(--c-good)" : "none" }}></span>
+        <span style={{ width: 3, height: 12, borderRadius: 1, background: onCount ? "var(--c-good)" : "var(--c-ink-4)" }}></span>
         <span className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".16em", fontWeight: 700, color: onCount ? "var(--c-good)" : "var(--c-ink-3)" }}>AUTOPILOT</span>
         <span className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "var(--c-ink-4)" }}>{onCount}/{CINA_AUTO_SURFACES.length} AUTO</span>
         <span style={{ flex: 1 }}></span>
@@ -201,15 +201,14 @@ function AutopilotBoard() {
                 </span>
               </span>
               <button onClick={() => auto.setOn(s.id, !on)} title={on ? "Turn off — take over yourself" : "Turn on — Cina does it for you"} style={{
-                position: "relative", width: 38, height: 20, borderRadius: 999, cursor: "pointer", flexShrink: 0, padding: 0,
+                position: "relative", width: 38, height: 20, borderRadius: "var(--r-1)", cursor: "pointer", flexShrink: 0, padding: 0,
                 border: `1px solid ${on ? "rgba(127,176,138,.6)" : "var(--c-line-2)"}`,
                 background: on ? "rgba(127,176,138,.25)" : "var(--c-panel-2)",
                 transition: "background .18s, border-color .18s",
               }}>
                 <span style={{
-                  position: "absolute", top: 2, left: on ? 19 : 2, width: 14, height: 14, borderRadius: "50%",
+                  position: "absolute", top: 2, left: on ? 19 : 2, width: 14, height: 14, borderRadius: 2,
                   background: on ? "var(--c-good)" : "var(--c-ink-4)",
-                  boxShadow: on ? "0 0 8px rgba(127,176,138,.6)" : "none",
                   transition: "left .18s",
                 }}></span>
               </button>

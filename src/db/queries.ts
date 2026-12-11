@@ -1,12 +1,18 @@
 import { and, desc, eq } from 'drizzle-orm';
 import { db, isDatabaseConfigured } from './index.ts';
 import {
+  authOtps,
   chatMessages,
   chatThreads,
+  formSubmissions,
+  producerHoldings,
   scoutReports,
+  siteConfigs,
+  siteOrders,
   studioAssets,
   studioProjects,
   users,
+  watchUserState,
 } from './schema.ts';
 
 // In-memory fallback store used when Cloud SQL is not provisioned
@@ -17,6 +23,12 @@ const memAssets = new Map<number, typeof studioAssets.$inferSelect>();
 const memThreads = new Map<number, typeof chatThreads.$inferSelect>();
 const memMessages = new Map<number, typeof chatMessages.$inferSelect>();
 const memScouts = new Map<number, typeof scoutReports.$inferSelect>();
+const memSites = new Map<string, typeof siteConfigs.$inferSelect>();
+const memOrders = new Map<number, typeof siteOrders.$inferSelect>();
+const memSubmissions = new Map<number, typeof formSubmissions.$inferSelect>();
+const memWatchStates = new Map<string, typeof watchUserState.$inferSelect>();
+const memProducerHoldings = new Map<string, typeof producerHoldings.$inferSelect>();
+const memOtps = new Map<string, typeof authOtps.$inferSelect>();
 
 function useLiveDb(): boolean {
   return Boolean(isDatabaseConfigured && db);
@@ -542,5 +554,409 @@ export async function saveScoutReport(params: {
   } catch (error) {
     console.warn('Falling back to in-memory scout save:', error);
     return saveMem();
+  }
+}
+
+export async function getSiteConfig(studioId: string) {
+  const mem = memSites.get(studioId) || null;
+  if (!useLiveDb()) return mem;
+  try {
+    const rows = await db
+      .select()
+      .from(siteConfigs)
+      .where(eq(siteConfigs.studioId, studioId))
+      .limit(1);
+    return rows[0] || mem;
+  } catch (error) {
+    console.warn('Falling back to in-memory site read:', error);
+    return mem;
+  }
+}
+
+export async function upsertSiteConfig(params: {
+  studioId: string;
+  ownerUid?: string;
+  draftJson?: string;
+  publishedJson?: string;
+}) {
+  const saveMem = () => {
+    const existing = memSites.get(params.studioId);
+    const record: typeof siteConfigs.$inferSelect = {
+      id: existing?.id ?? nextId++,
+      studioId: params.studioId,
+      ownerUid: existing?.ownerUid || params.ownerUid || '',
+      draftJson: params.draftJson !== undefined ? params.draftJson : (existing?.draftJson ?? '{}'),
+      publishedJson:
+        params.publishedJson !== undefined
+          ? params.publishedJson
+          : (existing?.publishedJson ?? ''),
+      updatedAt: new Date(),
+    };
+    memSites.set(params.studioId, record);
+    return record;
+  };
+
+  if (!useLiveDb()) return saveMem();
+
+  try {
+    const existing = await getSiteConfig(params.studioId);
+    const nextDraft =
+      params.draftJson !== undefined ? params.draftJson : (existing?.draftJson ?? '{}');
+    const nextPublished =
+      params.publishedJson !== undefined
+        ? params.publishedJson
+        : (existing?.publishedJson ?? '');
+    const rows = await db
+      .insert(siteConfigs)
+      .values({
+        studioId: params.studioId,
+        ownerUid: existing?.ownerUid || params.ownerUid || '',
+        draftJson: nextDraft,
+        publishedJson: nextPublished,
+        updatedAt: new Date(),
+      })
+      .onConflictDoUpdate({
+        target: siteConfigs.studioId,
+        set: {
+          draftJson: nextDraft,
+          publishedJson: nextPublished,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return rows[0];
+  } catch (error) {
+    console.warn('Falling back to in-memory site save:', error);
+    return saveMem();
+  }
+}
+
+export async function createSiteOrder(params: {
+  orderRef: string;
+  studioId: string;
+  sessionKey: string;
+  itemsJson: string;
+  subtotalCents: number;
+  discountCents: number;
+  shippingCents: number;
+  taxCents: number;
+  totalCents: number;
+  promoCode: string;
+  currency: string;
+}) {
+  const saveMem = () => {
+    const record: typeof siteOrders.$inferSelect = {
+      id: nextId++,
+      orderRef: params.orderRef,
+      studioId: params.studioId,
+      sessionKey: params.sessionKey,
+      itemsJson: params.itemsJson,
+      subtotalCents: params.subtotalCents,
+      discountCents: params.discountCents,
+      shippingCents: params.shippingCents,
+      taxCents: params.taxCents,
+      totalCents: params.totalCents,
+      promoCode: params.promoCode,
+      currency: params.currency,
+      status: 'confirmed',
+      createdAt: new Date(),
+    };
+    memOrders.set(record.id, record);
+    return record;
+  };
+
+  if (!useLiveDb()) return saveMem();
+
+  try {
+    const rows = await db
+      .insert(siteOrders)
+      .values({
+        orderRef: params.orderRef,
+        studioId: params.studioId,
+        sessionKey: params.sessionKey,
+        itemsJson: params.itemsJson,
+        subtotalCents: params.subtotalCents,
+        discountCents: params.discountCents,
+        shippingCents: params.shippingCents,
+        taxCents: params.taxCents,
+        totalCents: params.totalCents,
+        promoCode: params.promoCode,
+        currency: params.currency,
+        status: 'confirmed',
+      })
+      .returning();
+    return rows[0];
+  } catch (error) {
+    console.warn('Falling back to in-memory order creation:', error);
+    return saveMem();
+  }
+}
+
+export async function listOrdersBySession(sessionKey: string) {
+  const listMem = () =>
+    Array.from(memOrders.values())
+      .filter((o) => o.sessionKey === sessionKey)
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+      .slice(0, 50);
+
+  if (!useLiveDb()) return listMem();
+
+  try {
+    return await db
+      .select()
+      .from(siteOrders)
+      .where(eq(siteOrders.sessionKey, sessionKey))
+      .orderBy(desc(siteOrders.createdAt))
+      .limit(50);
+  } catch (error) {
+    console.warn('Falling back to in-memory order list:', error);
+    return listMem();
+  }
+}
+
+export async function createFormSubmission(params: {
+  studioId: string;
+  kind: 'contact' | 'newsletter';
+  topic: string;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+}) {
+  const saveMem = () => {
+    const record: typeof formSubmissions.$inferSelect = {
+      id: nextId++,
+      studioId: params.studioId,
+      kind: params.kind,
+      topic: params.topic,
+      name: params.name,
+      email: params.email,
+      subject: params.subject,
+      message: params.message,
+      createdAt: new Date(),
+    };
+    memSubmissions.set(record.id, record);
+    return record;
+  };
+
+  if (!useLiveDb()) return saveMem();
+
+  try {
+    const rows = await db
+      .insert(formSubmissions)
+      .values({
+        studioId: params.studioId,
+        kind: params.kind,
+        topic: params.topic,
+        name: params.name,
+        email: params.email,
+        subject: params.subject,
+        message: params.message,
+      })
+      .returning();
+    return rows[0];
+  } catch (error) {
+    console.warn('Falling back to in-memory submission save:', error);
+    return saveMem();
+  }
+}
+
+export async function listFormSubmissions() {
+  const listMem = () =>
+    Array.from(memSubmissions.values())
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+      .slice(0, 100);
+
+  if (!useLiveDb()) return listMem();
+
+  try {
+    return await db
+      .select()
+      .from(formSubmissions)
+      .orderBy(desc(formSubmissions.createdAt))
+      .limit(100);
+  } catch (error) {
+    console.warn('Falling back to in-memory submissions list:', error);
+    return listMem();
+  }
+}
+
+export async function getWatchUserState(sessionKey: string) {
+  const mem = memWatchStates.get(sessionKey) || null;
+  if (!useLiveDb()) return mem;
+  try {
+    const rows = await db
+      .select()
+      .from(watchUserState)
+      .where(eq(watchUserState.sessionKey, sessionKey))
+      .limit(1);
+    return rows[0] || mem;
+  } catch (error) {
+    console.warn('Falling back to in-memory watch state read:', error);
+    return mem;
+  }
+}
+
+export async function upsertWatchUserState(sessionKey: string, stateJson: string) {
+  const saveMem = () => {
+    const existing = memWatchStates.get(sessionKey);
+    const record: typeof watchUserState.$inferSelect = {
+      id: existing?.id ?? nextId++,
+      sessionKey,
+      stateJson,
+      updatedAt: new Date(),
+    };
+    memWatchStates.set(sessionKey, record);
+    return record;
+  };
+
+  if (!useLiveDb()) return saveMem();
+
+  try {
+    const rows = await db
+      .insert(watchUserState)
+      .values({
+        sessionKey,
+        stateJson,
+        updatedAt: new Date(),
+      })
+      .onConflictDoUpdate({
+        target: watchUserState.sessionKey,
+        set: { stateJson, updatedAt: new Date() },
+      })
+      .returning();
+    return rows[0];
+  } catch (error) {
+    console.warn('Falling back to in-memory watch state save:', error);
+    return saveMem();
+  }
+}
+
+export async function getProducerHoldingsState(sessionKey: string) {
+  const mem = memProducerHoldings.get(sessionKey) || null;
+  if (!useLiveDb()) return mem;
+  try {
+    const rows = await db
+      .select()
+      .from(producerHoldings)
+      .where(eq(producerHoldings.sessionKey, sessionKey))
+      .limit(1);
+    return rows[0] || mem;
+  } catch (error) {
+    console.warn('Falling back to in-memory producer holdings read:', error);
+    return mem;
+  }
+}
+
+export async function upsertProducerHoldingsState(sessionKey: string, stateJson: string) {
+  const saveMem = () => {
+    const existing = memProducerHoldings.get(sessionKey);
+    const record: typeof producerHoldings.$inferSelect = {
+      id: existing?.id ?? nextId++,
+      sessionKey,
+      stateJson,
+      updatedAt: new Date(),
+    };
+    memProducerHoldings.set(sessionKey, record);
+    return record;
+  };
+
+  if (!useLiveDb()) return saveMem();
+
+  try {
+    const rows = await db
+      .insert(producerHoldings)
+      .values({
+        sessionKey,
+        stateJson,
+        updatedAt: new Date(),
+      })
+      .onConflictDoUpdate({
+        target: producerHoldings.sessionKey,
+        set: { stateJson, updatedAt: new Date() },
+      })
+      .returning();
+    return rows[0];
+  } catch (error) {
+    console.warn('Falling back to in-memory producer holdings save:', error);
+    return saveMem();
+  }
+}
+
+export async function saveAuthOtp(email: string, codeHash: string, expiresAt: Date) {
+  const saveMem = () => {
+    const existing = memOtps.get(email);
+    const record: typeof authOtps.$inferSelect = {
+      id: existing?.id ?? nextId++,
+      email,
+      codeHash,
+      attempts: 0,
+      expiresAt,
+      createdAt: new Date(),
+    };
+    memOtps.set(email, record);
+    return record;
+  };
+
+  if (!useLiveDb()) return saveMem();
+
+  try {
+    const rows = await db
+      .insert(authOtps)
+      .values({ email, codeHash, attempts: 0, expiresAt })
+      .onConflictDoUpdate({
+        target: authOtps.email,
+        set: { codeHash, attempts: 0, expiresAt, createdAt: new Date() },
+      })
+      .returning();
+    return rows[0];
+  } catch (error) {
+    console.warn('Falling back to in-memory OTP save:', error);
+    return saveMem();
+  }
+}
+
+export async function getAuthOtp(email: string) {
+  const mem = memOtps.get(email) || null;
+  if (!useLiveDb()) return mem;
+  try {
+    const rows = await db
+      .select()
+      .from(authOtps)
+      .where(eq(authOtps.email, email))
+      .limit(1);
+    return rows[0] || mem;
+  } catch (error) {
+    console.warn('Falling back to in-memory OTP read:', error);
+    return mem;
+  }
+}
+
+export async function incrementAuthOtpAttempts(email: string) {
+  const existing = memOtps.get(email);
+  if (existing) {
+    memOtps.set(email, { ...existing, attempts: existing.attempts + 1 });
+  }
+  if (!useLiveDb()) return;
+  try {
+    const current = await getAuthOtp(email);
+    if (current) {
+      await db
+        .update(authOtps)
+        .set({ attempts: current.attempts + 1 })
+        .where(eq(authOtps.email, email));
+    }
+  } catch (error) {
+    console.warn('Non-fatal OTP attempt update warning:', error);
+  }
+}
+
+export async function deleteAuthOtp(email: string) {
+  memOtps.delete(email);
+  if (!useLiveDb()) return;
+  try {
+    await db.delete(authOtps).where(eq(authOtps.email, email));
+  } catch (error) {
+    console.warn('Non-fatal OTP delete warning:', error);
   }
 }

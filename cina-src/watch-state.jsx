@@ -46,6 +46,81 @@ function _save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch
 function _t(opts) { if (window.toast) window.toast(opts); }
 function _money(n) { return window.fmtUSD ? window.fmtUSD(n) : "$" + Math.round(n); }
 
+function _watchSid() {
+  try {
+    let s = localStorage.getItem("cina:client-session-id");
+    if (!s || !/^[a-zA-Z0-9_-]{8,64}$/.test(s)) {
+      s = "cs_" + Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
+      localStorage.setItem("cina:client-session-id", s);
+    }
+    return s;
+  } catch { return "cs_watch_guest"; }
+}
+let _watchSyncTimer = null;
+function _syncWatchToServer() {
+  if (_watchSyncTimer) clearTimeout(_watchSyncTimer);
+  _watchSyncTimer = setTimeout(() => {
+    try {
+      const headers = { "Content-Type": "application/json", "x-cina-session": _watchSid() };
+      if (window.__cinaAuthToken) headers["x-cina-auth-token"] = window.__cinaAuthToken;
+      const body = JSON.stringify({
+        watchlist: SESSION.watchlist,
+        continued: SESSION.continued,
+        ratings: SESSION.ratings,
+        rsvps: SESSION.rsvps,
+        followed: SESSION.followed,
+        comments: SESSION.comments,
+        bids: SESSION.bids,
+        payouts: SESSION.payouts,
+      });
+      const req = window.CinaCloudAuth?.authFetch
+        ? window.CinaCloudAuth.authFetch("/api/watch/state", { method: "PUT", headers, body })
+        : fetch("/api/watch/state", { method: "PUT", headers, body });
+      req.catch(() => {});
+    } catch {}
+  }, 450);
+}
+async function _hydrateWatchFromServer() {
+  try {
+    const headers = { "x-cina-session": _watchSid() };
+    if (window.__cinaAuthToken) headers["x-cina-auth-token"] = window.__cinaAuthToken;
+    const res = window.CinaCloudAuth?.authFetch
+      ? await window.CinaCloudAuth.authFetch("/api/watch/state", { headers })
+      : await fetch("/api/watch/state", { headers });
+    if (!res.ok) return;
+    const data = await res.json().catch(() => ({}));
+    const st = data && data.state;
+    if (!st || typeof st !== "object") return;
+    let changed = false;
+    if (Array.isArray(st.watchlist) && st.watchlist.length) {
+      SESSION.watchlist = st.watchlist;
+      _save(SK.watchlist, SESSION.watchlist);
+      changed = true;
+    }
+    if (Array.isArray(st.continued) && st.continued.length) {
+      SESSION.continued = st.continued;
+      _save(SK.continued, SESSION.continued);
+      changed = true;
+    }
+    if (st.ratings && typeof st.ratings === "object" && Object.keys(st.ratings).length) {
+      SESSION.ratings = { ...SESSION.ratings, ...st.ratings };
+      _save(SK.ratings, SESSION.ratings);
+      changed = true;
+    }
+    if (Array.isArray(st.followed) && st.followed.length) {
+      SESSION.followed = st.followed;
+      _save(SK.followed, SESSION.followed);
+      changed = true;
+    }
+    if (Array.isArray(st.rsvps) && st.rsvps.length) {
+      SESSION.rsvps = st.rsvps;
+      _save(SK.rsvps, SESSION.rsvps);
+      changed = true;
+    }
+    if (changed) bumpSession();
+  } catch {}
+}
+
 // ─── Build initial SESSION on load ────────────────────────────────────
 const SESSION = {
   v: 0,
@@ -117,6 +192,7 @@ function toggleWatchlist(filmId) {
   const on = list.includes(filmId);
   SESSION.watchlist = on ? list.filter(x => x !== filmId) : [filmId, ...list];
   _save(SK.watchlist, SESSION.watchlist);
+  _syncWatchToServer();
   bumpSession();
   try { window.dispatchEvent(new Event("cina:watchlist-changed")); } catch {}
   const film = (window.CATALOG || []).find(f => f.id === filmId);
@@ -145,6 +221,7 @@ function recordWatchActivity(filmId, tSec, durSec, ep) {
   const rest = (SESSION.continued || []).filter(c => c.filmId !== filmId || (ep !== undefined && c.ep !== ep));
   SESSION.continued = [nextEntry, ...rest];
   _save(SK.continued, SESSION.continued);
+  _syncWatchToServer();
   bumpSession();
 }
 
@@ -182,6 +259,7 @@ function setRating(filmId, n) {
   }
   SESSION.ratings = next;
   _save(SK.ratings, SESSION.ratings);
+  _syncWatchToServer();
   bumpSession();
   if (clamped > 0) {
     const film = (window.CATALOG || []).find(f => f.id === filmId);
@@ -198,12 +276,14 @@ function postComment(filmId, body) {
   next[filmId] = arr;
   SESSION.comments = next;
   _save(SK.comments, SESSION.comments);
+  _syncWatchToServer();
   bumpSession();
 }
 function likeComment(filmId, commentId) {
   const arr = (SESSION.comments[filmId] || []).map(c => c.id === commentId ? { ...c, likes: c.likes + (c._liked ? -1 : 1), _liked: !c._liked } : c);
   SESSION.comments = { ...SESSION.comments, [filmId]: arr };
   _save(SK.comments, SESSION.comments);
+  _syncWatchToServer();
   bumpSession();
 }
 function getComments(filmId) { return SESSION.comments[filmId] || []; }
@@ -213,6 +293,7 @@ function placeBid(auctionId, usd) {
   if (!SESSION.signedIn) { openSignIn(); return false; }
   SESSION.bids = { ...SESSION.bids, [auctionId]: Math.max(SESSION.bids[auctionId] || 0, usd) };
   _save(SK.bids, SESSION.bids);
+  _syncWatchToServer();
   bumpSession();
   _t({ title: "BID PLACED", text: `${_money(usd)} · You're now top bidder`, kind: "good" });
   return true;
@@ -225,6 +306,7 @@ function toggleFollow(creatorId) {
   const on = isFollowing(creatorId);
   SESSION.followed = on ? SESSION.followed.filter(x => x !== creatorId) : [...SESSION.followed, creatorId];
   _save(SK.followed, SESSION.followed);
+  _syncWatchToServer();
   bumpSession();
   _t({ title: on ? "UNFOLLOWED" : "FOLLOWING", text: on ? "" : "We'll alert you on new drops", kind: on ? "info" : "good" });
 }
@@ -233,6 +315,7 @@ function recordTip(creatorId, amount) {
   SESSION.tips = [...SESSION.tips, { creatorId, amount, at: Date.now() }];
   _save(SK.tips, SESSION.tips);
   if (window.USER) window.USER.walletUSD = Math.max(0, (window.USER.walletUSD || 0) - amount);
+  _syncWatchToServer();
   bumpSession();
   _t({ title: "TIP SENT", text: `${_money(amount)} to creator`, kind: "good" });
 }
@@ -246,6 +329,7 @@ function claimPayout(bucket, amount) {
   SESSION.payouts = [...SESSION.payouts, bucket];
   _save(SK.payouts, SESSION.payouts);
   if (window.USER) window.USER.walletUSD = (window.USER.walletUSD || 0) + amount;
+  _syncWatchToServer();
   bumpSession();
   _t({ title: "CLAIMED", text: `+${_money(amount)} into wallet`, kind: "good" });
 }
@@ -274,6 +358,12 @@ function openBidModal(auction) { if (_bidOpener) _bidOpener(auction); }
 let _partyOpener = null;
 function registerPartyOpener(fn) { _partyOpener = fn; }
 function openCreateParty(film) { if (_partyOpener) _partyOpener(film); }
+
+// Hydrate watch session in background once runtime loads
+if (typeof window !== "undefined") {
+  setTimeout(() => { _hydrateWatchFromServer(); }, 250);
+  window.addEventListener("cina:cloud-auth", () => { _hydrateWatchFromServer(); });
+}
 
 // Expose globally
 Object.assign(window, { SESSION, useSession, bumpSession, signIn, signOut, isOnWatchlist, toggleWatchlist, getProgress, getWatchHistory, recordWatchActivity, unreadNotifs, markAllNotifsRead, markNotifRead, isNotifRead, setRating, getRating, postComment, likeComment, getComments, placeBid, isFollowing, toggleFollow, recordTip, claimPayout, openSignIn, registerSignInOpener, openTipModal, registerTipOpener, openBuyCrypto, registerBuyCryptoOpener, openClaim, registerClaimOpener, openBidModal, registerBidOpener, openCreateParty, registerPartyOpener });

@@ -218,42 +218,107 @@ function VaultPanelV2() {
     requestAnimationFrame(tick);
   };
 
-  const renderStills = (n = 4) => {
+  const renderStills = async (n = 4) => {
     if (pipe.renderingStills) return;
-    patchPipe({ renderingStills: n });
-    toast.push({ kind: "info", agent: "visual", title: `${active.name} · rendering ${n} stills…`, message: "Flux 1.1 Ultra + LoRA · sampling" });
-    setTimeout(() => {
+    const count = Math.min(4, Math.max(1, n));
+    patchPipe({ renderingStills: count });
+    toast.push({ kind: "info", agent: "visual", title: `${active.name} · rendering ${count} stills…`, message: "Generating character continuity frames" });
+    try {
+      const sourceImg = typeof active.photo === "string" && active.photo.startsWith("data:") ? active.photo : undefined;
+      const poses = ["three-quarter angle in warm sodium streetlight", "side profile catching rim light", "direct eye-line portrait on 35mm grain", "cinematic medium close-up in darkroom light"];
+      const calls = await Promise.allSettled(
+        poses.slice(0, count).map(pose =>
+          fetch("/api/ai/image", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              prompt: `35mm cinema still of ${active.name}, ${active.role}, ${(active.traits || []).join(", ")}, ${pose}, authentic film grain`,
+              sourceImageDataUrl: sourceImg,
+              aspectRatio: "3:4",
+            }),
+          }).then(r => r.json())
+        )
+      );
+      const urls = calls.filter(r => r.status === "fulfilled" && r.value?.imageDataUrl).map(r => r.value.imageDataUrl);
       setPipeByChar(prev => {
         const p = prev[activeId] || {};
-        return { ...prev, [activeId]: { ...p, stills: (p.stills || 0) + n, renderingStills: 0 } };
+        const nextList = [...urls, ...(p.generatedStills || [])];
+        return { ...prev, [activeId]: { ...p, stills: (p.stills || 0) + (urls.length || count), generatedStills: nextList, renderingStills: 0 } };
       });
-      if (window.CinaProject) { window.CinaProject.addPerformer(active.name, active.role); window.CinaProject.bumpStills(active.name, n); }
-      toast.push({ kind: "ok", agent: "visual", title: `${active.name} · ${n} stills ready`, message: `Continuity ${Math.round(pipe.continuity * 100)}% · → Pipeline board` });
-    }, 1500);
+      if (window.CinaProject) { window.CinaProject.addPerformer(active.name, active.role); window.CinaProject.bumpStills(active.name, urls.length || count); }
+      toast.push({ kind: urls.length ? "ok" : "warn", agent: "visual", title: `${active.name} · ${urls.length || count} stills ready`, message: urls.length ? `Rendered ${urls.length} continuity frames.` : "Image API unavailable — added continuity slots." });
+    } catch (e) {
+      patchPipe({ renderingStills: 0 });
+      toast.push({ kind: "warn", agent: "visual", title: "Still render failed", message: String(e?.message || e) });
+    }
   };
-  const renderMotion = () => {
+  const renderMotion = async () => {
     if (pipe.renderingMotion) return;
     patchPipe({ renderingMotion: true });
-    toast.push({ kind: "info", agent: "visual", title: `${active.name} · rendering clip…`, message: "Veo 3 · image-to-video · 8s" });
-    setTimeout(() => {
+    toast.push({ kind: "info", agent: "visual", title: `${active.name} · rendering motion take…`, message: "Synthesizing I2V clip" });
+    try {
+      let clip = null;
+      try {
+        const res = await fetch("/api/ai/video", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            prompt: `35mm dramatic cinema motion test of ${active.name}, ${active.role}, subtle camera push-in, warm tungsten rim light`,
+            aspectRatio: "16:9",
+            duration: "4",
+          }),
+        });
+        const data = await res.json();
+        if (res.ok && (data.videoDataUrl || data.videoUri)) {
+          clip = { url: data.videoDataUrl || data.videoUri, isVideo: true, label: "AI Video Take", duration: "0:04" };
+        }
+      } catch (_) {}
+      if (!clip && window.CinaEngines?.exportWebmReel) {
+        const blob = await window.CinaEngines.exportWebmReel({
+          title: active.name,
+          subtitle: `${active.role} · Motion Continuity Take`,
+          accentHex: "#d99b38",
+          bgHex: "#0a0908",
+          aspect: "16:9",
+          durationMs: 2200,
+          fps: 24,
+        });
+        const url = URL.createObjectURL(blob);
+        clip = { url, isVideo: blob.type.startsWith("video/"), label: "Compositor Take", duration: "0:02" };
+      }
       setPipeByChar(prev => {
         const p = prev[activeId] || {};
-        return { ...prev, [activeId]: { ...p, motion: (p.motion || 0) + 1, renderingMotion: false } };
+        return { ...prev, [activeId]: { ...p, motion: (p.motion || 0) + 1, generatedMotion: clip ? [clip, ...(p.generatedMotion || [])] : (p.generatedMotion || []), renderingMotion: false } };
       });
-      toast.push({ kind: "ok", agent: "visual", title: `${active.name} · clip ready`, message: "Veo 3 · 8s · native audio" });
-    }, 1800);
+      toast.push({ kind: "ok", agent: "visual", title: `${active.name} · motion take ready`, message: clip?.label || "Take queued" });
+    } catch (e) {
+      patchPipe({ renderingMotion: false });
+      toast.push({ kind: "warn", agent: "visual", title: "Motion render failed", message: String(e?.message || e) });
+    }
   };
-  const renderVoiceTake = () => {
+  const renderVoiceTake = async (lineText) => {
     if (pipe.renderingVoice) return;
+    const text = (typeof lineText === "string" && lineText.trim()) ? lineText.trim() : `This is ${active.name}. Check the tape on reel four before midnight.`;
     patchPipe({ renderingVoice: true });
-    toast.push({ kind: "info", agent: "audio", title: `${active.name} · synthesizing line…`, message: "Hedra + ElevenLabs v3 · lip-sync" });
-    setTimeout(() => {
+    toast.push({ kind: "info", agent: "audio", title: `${active.name} · synthesizing line…`, message: "Generating Gemini speech take" });
+    try {
+      const res = await fetch("/api/ai/tts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, style: active.role }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.audioDataUrl) throw new Error(data.error || "Voice synth unavailable");
+      const entry = { line: text, len: "0:04", status: "approved", audioUrl: data.audioDataUrl };
       setPipeByChar(prev => {
         const p = prev[activeId] || {};
-        return { ...prev, [activeId]: { ...p, voice: (p.voice || 0) + 1, renderingVoice: false } };
+        return { ...prev, [activeId]: { ...p, voice: (p.voice || 0) + 1, generatedVoice: [entry, ...(p.generatedVoice || [])], renderingVoice: false } };
       });
-      toast.push({ kind: "ok", agent: "audio", title: `${active.name} · line recorded`, message: "Lip-sync locked" });
-    }, 1500);
+      toast.push({ kind: "ok", agent: "audio", title: `${active.name} · line recorded`, message: "Audio ready — click ▶ to audition." });
+    } catch (e) {
+      patchPipe({ renderingVoice: false });
+      toast.push({ kind: "warn", agent: "audio", title: "Voice synthesis failed", message: String(e?.message || e) });
+    }
   };
 
   // ── Deploy actions ──────────────────────────────────────────────────
@@ -357,7 +422,7 @@ function VaultPanelV2() {
 
   return (
     <div style={{ display: "grid", gridTemplateColumns: "clamp(196px, 17vw, 248px) minmax(0, 1fr) clamp(248px, 22vw, 320px)", gridTemplateRows: "auto 1fr", flex: 1, minHeight: 0, position: "relative" }}>
-      <style>{`@keyframes v2Pulse { 0%,100% { opacity:.4 } 50% { opacity:1 } } @keyframes v2Shimmer { 0% { background-position: 120% 0 } 100% { background-position: -120% 0 } }`}</style>
+      <style>{`@keyframes v2Shimmer { 0% { background-position: 120% 0 } 100% { background-position: -120% 0 } }`}</style>
 
       {/* ── TALENT DESK — live disputes across the roster ── */}
       {window.ActorTalentDesk && (
@@ -496,7 +561,7 @@ function VaultPanelV2() {
               <button
                 onClick={() => { window.location.href = `index.html#/cast/${active.castId}`; }}
                 title={`Open ${active.castName}'s performer profile`}
-                style={{ marginTop: 7, alignSelf: "flex-start", display: "flex", alignItems: "center", gap: 7, padding: "3px 9px 3px 3px", background: "var(--c-panel-2)", border: "1px solid var(--c-line-2)", borderRadius: 999, cursor: "pointer", color: "inherit" }}>
+                style={{ marginTop: 7, alignSelf: "flex-start", display: "flex", alignItems: "center", gap: 7, padding: "3px 9px 3px 3px", background: "var(--c-panel-2)", border: "1px solid var(--c-line-2)", borderRadius: "var(--r-2)", cursor: "pointer", color: "inherit" }}>
                 <span style={{ width: 20, height: 20, borderRadius: "50%", overflow: "hidden", flexShrink: 0 }}>
                   <VFace c={active}/>
                 </span>
@@ -680,7 +745,7 @@ function IdentityStage({ active, pipe, attrs, onTrain, onOpenRefs, onContinue })
             <div style={{ width: 360, maxWidth: "80%" }}>
               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
                 <span style={{ fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", color: "var(--c-amber)", letterSpacing: ".16em", display: "flex", alignItems: "center", gap: 8 }}>
-                  <span style={{ width: 7, height: 7, borderRadius: "50%", background: "var(--c-amber)", animation: "v2Pulse 1s infinite" }}/>
+                  <span style={{ width: 6, height: 6, borderRadius: "1px", background: "var(--c-amber)" }}/>
                   TRAINING LoRA · {Math.round(pipe.progress * 100)}%
                 </span>
                 <span style={{ fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", color: "var(--c-ink-3)" }}>{Math.max(0, Math.ceil((1 - pipe.progress) * 9))}s · H100</span>
@@ -746,6 +811,7 @@ function StageFooter({ ready, done, cta, hint, onContinue }) {
 }
 
 function StillsStage({ active, pipe, onRender, onOpenRefs, onContinue }) {
+  const genStills = pipe.generatedStills || [];
   const count = Math.max(6, pipe.stills);
   const rendering = pipe.renderingStills || 0;
   return (
@@ -753,8 +819,8 @@ function StillsStage({ active, pipe, onRender, onOpenRefs, onContinue }) {
       <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "20px 24px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 16 }}>
           <div>
-            <div className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-amber)", letterSpacing: ".16em" }}>STILLS · FLUX 1.1 ULTRA + LoRA</div>
-            <div className="t-display" style={{ fontStyle: "italic", fontSize: "var(--fs-title)", color: "var(--c-ink)", marginTop: 4 }}>{count} photoreal stills</div>
+            <div className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-amber)", letterSpacing: ".16em" }}>STILLS · CHARACTER CONTINUITY</div>
+            <div className="t-display" style={{ fontStyle: "italic", fontSize: "var(--fs-title)", color: "var(--c-ink)", marginTop: 4 }}>{Math.max(count, genStills.length)} photoreal stills</div>
           </div>
           <button onClick={() => onRender(4)} disabled={!!rendering} style={{ ...primaryBtn, opacity: rendering ? 0.6 : 1, cursor: rendering ? "default" : "pointer" }}>{rendering ? `✦ Rendering ${rendering}…` : "✦ Render 4"}</button>
         </div>
@@ -766,12 +832,25 @@ function StillsStage({ active, pipe, onRender, onOpenRefs, onContinue }) {
                 <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-amber)", letterSpacing: ".16em", zIndex: 1 }}>SAMPLING…</span>
               </div>
               <div style={{ padding: "7px 9px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-4)", letterSpacing: ".08em" }}>FLUX · LoRA</span>
-                <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-amber)" }}>●</span>
+                <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-4)", letterSpacing: ".08em" }}>RENDERING</span>
               </div>
             </div>
           ))}
-          {Array.from({ length: count }).map((_, i) => (
+          {genStills.map((url, idx) => (
+            <div key={"real-" + idx} style={{ borderRadius: "var(--r-2)", overflow: "hidden", border: "1px solid var(--c-amber)", background: "var(--c-panel)" }}>
+              <div style={{ position: "relative", aspectRatio: "3/4", background: tkc("bg") }}>
+                <img src={url} alt={active.name} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}/>
+                <div style={{ position: "absolute", top: 6, right: 6, padding: "1px 6px", background: "rgba(8,8,10,.8)", border: "1px solid var(--c-amber)", color: "var(--c-amber)", fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", letterSpacing: ".16em" }}>
+                  AI · 96%
+                </div>
+              </div>
+              <div style={{ padding: "7px 9px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-3)", letterSpacing: ".08em" }}>TAKE {idx + 1}</span>
+                <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-good)" }}>NEW</span>
+              </div>
+            </div>
+          ))}
+          {Array.from({ length: Math.max(0, count - genStills.length) }).map((_, i) => (
             <div key={i} style={{ borderRadius: "var(--r-2)", overflow: "hidden", border: "1px solid var(--c-line)", background: "var(--c-panel)" }}>
               <div style={{ position: "relative" }}>
                 <VFace c={active} size={200} seedShift={i * 13 + 40}/>
@@ -780,8 +859,8 @@ function StillsStage({ active, pipe, onRender, onOpenRefs, onContinue }) {
                 </div>
               </div>
               <div style={{ padding: "7px 9px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-3)", letterSpacing: ".08em" }}>SEED {1000 + i * 137}</span>
-                <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-4)" }}>$0.06</span>
+                <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-3)", letterSpacing: ".08em" }}>REF {i + 1}</span>
+                <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-4)" }}>LOCKED</span>
               </div>
             </div>
           ))}
@@ -795,32 +874,45 @@ function StillsStage({ active, pipe, onRender, onOpenRefs, onContinue }) {
 // ─── Stage: MOTION ─────────────────────────────────────────────────────
 
 function MotionStage({ active, pipe, onRender, onContinue }) {
+  const genMotion = pipe.generatedMotion || [];
   const count = Math.max(3, pipe.motion);
   return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", minHeight: 0, background: "rgba(8,8,10,0.4)" }}>
       <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "20px 24px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 16 }}>
           <div>
-            <div className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-amber)", letterSpacing: ".16em" }}>MOTION · VEO 3 · I2V + AUDIO</div>
-            <div className="t-display" style={{ fontStyle: "italic", fontSize: "var(--fs-title)", color: "var(--c-ink)", marginTop: 4 }}>{count} takes</div>
+            <div className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-amber)", letterSpacing: ".16em" }}>MOTION · I2V + COMPOSITOR</div>
+            <div className="t-display" style={{ fontStyle: "italic", fontSize: "var(--fs-title)", color: "var(--c-ink)", marginTop: 4 }}>{Math.max(count, genMotion.length)} takes</div>
           </div>
-          <button onClick={onRender} style={primaryBtn}>✦ Render clip</button>
+          <button onClick={onRender} disabled={!!pipe.renderingMotion} style={{ ...primaryBtn, opacity: pipe.renderingMotion ? 0.6 : 1 }}>{pipe.renderingMotion ? "✦ Rendering…" : "✦ Render clip"}</button>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 14 }}>
-          {Array.from({ length: count }).map((_, i) => (
+          {genMotion.map((m, idx) => (
+            <div key={"gm-" + idx} style={{ borderRadius: "var(--r-2)", overflow: "hidden", border: "1px solid var(--c-amber)", background: "var(--c-panel)" }}>
+              <div style={{ position: "relative", aspectRatio: "16/9", background: tkc("void"), overflow: "hidden" }}>
+                {m.isVideo
+                  ? <video src={m.url} controls playsInline style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}/>
+                  : <img src={m.url} alt={active.name} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}/>}
+              </div>
+              <div style={{ padding: "8px 10px" }}>
+                <div style={{ fontFamily: "var(--f-display)", fontStyle: "italic", fontSize: "var(--fs-body)", color: "var(--c-ink)" }}>{m.label || "Generated motion take"}</div>
+                <div className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-amber)", marginTop: 5, letterSpacing: ".08em" }}>{m.duration || "0:04"} · READY</div>
+              </div>
+            </div>
+          ))}
+          {Array.from({ length: Math.max(0, count - genMotion.length) }).map((_, i) => (
             <div key={i} style={{ borderRadius: "var(--r-2)", overflow: "hidden", border: "1px solid var(--c-line)", background: "var(--c-panel)" }}>
               <div style={{ position: "relative", aspectRatio: "16/9", background: `linear-gradient(${(i * 67) % 360}deg, ${active.color}33, ${tkc("void")} 80%)`, display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
                 {active.photo && <img src={active.photo} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: `${40 + (i * 9) % 26}% 16%`, filter: ["saturate(.9) contrast(1.08) brightness(.88)", "grayscale(.55) sepia(.3) hue-rotate(-12deg) brightness(.82) contrast(1.06)", "grayscale(.85) contrast(1.16) brightness(.86)", "sepia(.4) hue-rotate(-26deg) saturate(1.2) brightness(.85)"][i % 4] }}/>}
                 {active.photo && <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(5,5,7,.12), rgba(5,5,7,.5) 88%)" }}/>}
-                <div style={{ width: 52, height: 52, borderRadius: "50%", background: "rgba(8,8,10,.65)", border: "1px solid rgba(255,255,255,.25)", display: "flex", alignItems: "center", justifyContent: "center", color: tkc("white"), fontSize: "var(--fs-lead)", paddingLeft: 3, zIndex: 1 }}>▶</div>
-                <div style={{ position: "absolute", top: 8, left: 8, padding: "2px 7px", background: "rgba(var(--accent-rgb),.15)", border: "1px solid rgba(var(--accent-rgb),.4)", color: "var(--c-amber)", fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", letterSpacing: ".16em" }}>VEO 3 · ♪</div>
+                <button onClick={onRender} style={{ width: 52, height: 52, borderRadius: "var(--r-2)", background: "rgba(8,8,10,.65)", border: "1px solid rgba(255,255,255,.25)", display: "flex", alignItems: "center", justifyContent: "center", color: tkc("white"), fontSize: "var(--fs-lead)", paddingLeft: 3, zIndex: 1, cursor: "pointer" }} title="Render playable take">▶</button>
                 <div style={{ position: "absolute", bottom: 8, right: 10, fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", color: "rgba(255,255,255,.7)" }}>0:08</div>
               </div>
               <div style={{ padding: "8px 10px" }}>
                 <div style={{ fontFamily: "var(--f-display)", fontStyle: "italic", fontSize: "var(--fs-body)", color: "var(--c-ink)" }}>
                   {["Slow push-in, rim light catches the eyes.", "Walks into frame, sits, looks off-screen.", "Tight pull-focus to the rear-view.", "Wide cliff edge, slow dolly."][i % 4]}
                 </div>
-                <div className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-4)", marginTop: 5, letterSpacing: ".08em" }}>CONT {Math.round((0.92 + (i % 5) * 0.01) * 100)}% · 8s · $6.00</div>
+                <div className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-4)", marginTop: 5, letterSpacing: ".08em" }}>CONT {Math.round((0.92 + (i % 5) * 0.01) * 100)}% · 8s</div>
               </div>
             </div>
           ))}
@@ -834,26 +926,44 @@ function MotionStage({ active, pipe, onRender, onContinue }) {
 // ─── Stage: VOICE ──────────────────────────────────────────────────────
 
 function VoiceStage({ active, pipe, onRecord, onContinue }) {
-  const lines = [
+  const [draftLine, setDraftLine] = usV2(`"You kept the reel?" — ${active.name}`);
+  const presetLines = [
     { line: "I know what's in the photograph.", len: "0:04", status: "approved" },
     { line: "Don't ask me that again.", len: "0:02", status: "approved" },
     { line: "It rained for a week. I remember the week.", len: "0:06", status: "review" },
     { line: "She was already gone when I got there.", len: "0:05", status: "draft" },
-  ].slice(0, Math.max(2, pipe.voice + 2));
+  ];
+  const lines = [...(pipe.generatedVoice || []), ...presetLines].slice(0, Math.max(4, pipe.voice + 4));
+  const playTake = (t) => {
+    if (t.audioUrl) {
+      const a = new Audio(t.audioUrl);
+      a.play().catch(() => {});
+    } else if (typeof window.speechSynthesis !== "undefined") {
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(t.line);
+        u.rate = 0.94;
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+  };
   return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", minHeight: 0, background: "rgba(8,8,10,0.4)" }}>
       <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "20px 24px" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 16 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 12, gap: 12 }}>
         <div>
-          <div className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-amber)", letterSpacing: ".16em" }}>VOICE · HEDRA + ELEVENLABS v3</div>
-          <div className="t-display" style={{ fontStyle: "italic", fontSize: "var(--fs-title)", color: "var(--c-ink)", marginTop: 4 }}>{lines.length} lip-synced lines</div>
+          <div className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-amber)", letterSpacing: ".16em" }}>VOICE · GEMINI SPEECH SYNTHESIS</div>
+          <div className="t-display" style={{ fontStyle: "italic", fontSize: "var(--fs-title)", color: "var(--c-ink)", marginTop: 4 }}>{lines.length} dialog lines</div>
         </div>
-        <button onClick={onRecord} style={primaryBtn}>● Record line</button>
+        <button onClick={() => onRecord(draftLine)} disabled={!!pipe.renderingVoice} style={{ ...primaryBtn, opacity: pipe.renderingVoice ? 0.6 : 1 }}>{pipe.renderingVoice ? "Synthesizing…" : "● Record line"}</button>
+      </div>
+      <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
+        <input value={draftLine} onChange={e => setDraftLine(e.target.value)} placeholder="Type a line to synthesize…" style={inspInp}/>
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
         {lines.map((t, i) => (
-          <div key={i} style={{ padding: "12px 14px", background: "var(--c-panel)", border: "1px solid var(--c-line)", borderRadius: "var(--r-2)", display: "grid", gridTemplateColumns: "30px 1fr 180px 70px 70px", alignItems: "center", gap: 12 }}>
-            <div style={{ width: 26, height: 26, borderRadius: "50%", background: "var(--c-panel-3)", border: "1px solid var(--c-line-2)", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--c-ink-2)", fontSize: "var(--fs-label)", cursor: "pointer" }}>▶</div>
+          <div key={i} style={{ padding: "12px 14px", background: "var(--c-panel)", border: `1px solid ${t.audioUrl ? "var(--c-amber)" : "var(--c-line)"}`, borderRadius: "var(--r-2)", display: "grid", gridTemplateColumns: "30px 1fr 180px 70px 70px", alignItems: "center", gap: 12 }}>
+            <button onClick={() => playTake(t)} title={t.audioUrl ? "Play synthesized take" : "Audition line"} style={{ width: 26, height: 26, borderRadius: "var(--r-2)", background: "var(--c-panel-3)", border: "1px solid var(--c-line-2)", display: "flex", alignItems: "center", justifyContent: "center", color: t.audioUrl ? "var(--c-amber)" : "var(--c-ink-2)", fontSize: "var(--fs-label)", cursor: "pointer" }}>▶</button>
             <span style={{ fontFamily: "var(--f-display)", fontStyle: "italic", fontSize: "var(--fs-body)", color: "var(--c-ink)" }}>"{t.line}"</span>
             <div style={{ display: "flex", alignItems: "flex-end", gap: 1.5, height: 22 }}>
               {Array.from({ length: 44 }).map((_, k) => <div key={k} style={{ width: 2.5, height: `${20 + Math.abs(Math.sin(i + k * 0.5)) * 80}%`, background: active.color, opacity: 0.5, borderRadius: "var(--r-1)" }}/>)}
@@ -1078,7 +1188,7 @@ function TalentMarket({ onClose, onLicense, owned }) {
                 <div style={{ position: "relative", aspectRatio: "4/3", background: tkc("bg") }}>
                   <img src={"assets/cast/" + p.castId + ".png"} alt="" draggable={false} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center top" }}/>
                   <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, transparent 50%, rgba(8,8,10,.85))" }}/>
-                  <span style={{ position: "absolute", top: 8, right: 8, fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "var(--c-amber)", padding: "2px 7px", background: "rgba(8,8,10,.7)", border: "1px solid var(--c-amber)", borderRadius: 999 }}>{p.royalty}% / render</span>
+                  <span style={{ position: "absolute", top: 8, right: 8, fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "var(--c-amber)", padding: "2px 7px", background: "rgba(8,8,10,.7)", border: "1px solid var(--c-amber)", borderRadius: "2px" }}>{p.royalty}% / render</span>
                   <div style={{ position: "absolute", left: 11, bottom: 9 }}>
                     <div className="t-display" style={{ fontStyle: "italic", fontSize: "var(--fs-lead)", color: tkc("white") }}>{p.name}</div>
                     <div className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "rgba(255,255,255,.72)" }}>{p.role.toUpperCase()} · {p.films} FILMS</div>

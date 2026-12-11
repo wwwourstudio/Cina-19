@@ -584,7 +584,7 @@ function StudioAnalyticsPage({ onOpenPromo, onOpenFilm }) {
                     <div style={{ minWidth: 0 }}>
                       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                         <span className="t-display" style={{ fontStyle: "italic", fontSize: "var(--fs-lead)", color: "var(--c-ink)", letterSpacing: "-0.01em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{f.title}</span>
-                        {isBoosted && <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-amber)", letterSpacing: ".16em", border: "1px solid rgba(var(--accent-rgb),.4)", borderRadius: 999, padding: "2px 7px", whiteSpace: "nowrap" }}>● BOOSTED</span>}
+                        {isBoosted && <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-amber)", letterSpacing: ".16em", border: "1px solid rgba(var(--accent-rgb),.4)", borderRadius: "var(--r-1)", padding: "2px 7px", whiteSpace: "nowrap" }}>BOOSTED</span>}
                       </div>
                       <div className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-4)", letterSpacing: ".16em", marginTop: 3 }}>{anFmt(f.views)} VIEWS · ★ {f.rating}</div>
                     </div>
@@ -751,12 +751,18 @@ function AnAiRail({ films, totals, trending, onBuyBoost }) {
     setBusy(true);
     let answer = "";
     try {
-      if (window.claude && window.claude.complete) {
-        const r = await Promise.race([
-          window.claude.complete(`You are Cina's studio analyst — sharp, concrete, a little blunt. ${dataBlurb}\n\nThe creator asks: "${question}"\n\nAnswer in 2-3 short sentences. Reference the actual numbers. Recommend ONE concrete action (promote/boost a specific film, tighten a specific moment, etc). No preamble.`),
-          new Promise((_, rej) => setTimeout(() => rej(0), 12000)),
-        ]);
-        answer = (typeof r === "string" ? r : (r && r.text) || "").trim();
+      const res = await fetch("/api/ai/concierge", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          prompt: question,
+          surface: "studio-analytics",
+          contextSummary: dataBlurb,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        answer = String((data && (data.reply || data.text || data.answer)) || "").trim();
       }
     } catch (e) {}
     if (!answer) answer = anLocalInsight(question, films, totals, trending);
@@ -801,7 +807,7 @@ function AnAiRail({ films, totals, trending, onBuyBoost }) {
         {PRESETS.map(p => (
           <button key={p} onClick={() => ask(p)} disabled={busy} style={{
             fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", letterSpacing: ".08em", color: "var(--c-ink-3)",
-            background: "transparent", border: "1px solid var(--c-line-2)", borderRadius: 999, padding: "5px 10px", cursor: busy ? "default" : "pointer",
+            background: "transparent", border: "1px solid var(--c-line-2)", borderRadius: "var(--r-2)", padding: "5px 10px", cursor: busy ? "default" : "pointer",
           }}>{p}</button>
         ))}
       </div>

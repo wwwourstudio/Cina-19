@@ -1,7 +1,6 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import { CinaDirectorSuite, type SuiteStation } from './ai-suite/CinaDirectorSuite';
-import { CinaConciergeWidget } from './ai-suite/CinaConciergeWidget';
+import { CinaConciergeWidget, type SuiteStation } from './ai-suite/CinaConciergeWidget';
 import { CinemaSearchModal, registerCinemaSearchMount } from './ai-suite/CinemaSearchGrounding';
 import { DirectorAnalyticsModal, registerDirectorAnalyticsMount } from './ai-suite/DirectorAnalyticsDashboard';
 import './lib/firebase';
@@ -366,22 +365,6 @@ export function initCinaEnhancer(surface: CinaSurface) {
 
   let conciergeOpen = false;
 
-  // Dedicated React mount for the AI Production Suite modal (available via explicit calls on non-studio surfaces)
-  let suiteHost = document.getElementById('__cina-ai-suite-root');
-  if (!suiteHost && surface !== 'studio') {
-    suiteHost = document.createElement('div');
-    suiteHost.id = '__cina-ai-suite-root';
-    document.body.appendChild(suiteHost);
-    const suiteRoot = createRoot(suiteHost);
-    suiteRoot.render(
-      React.createElement(CinaDirectorSuite, {
-        onAuthUserChange: () => {
-          renderDockAndAtlas();
-        },
-      })
-    );
-  }
-
   // Register React 19 mount helpers for Search Grounding & Recharts Director Analytics
   registerCinemaSearchMount();
   registerDirectorAnalyticsMount();
@@ -464,12 +447,12 @@ export function initCinaEnhancer(surface: CinaSurface) {
       searchQuery = '';
       renderDockAndAtlas();
     }
+    const target = STUDIO_STATION_ROUTE[station] || { view: 'chat' };
     if (surface === 'studio') {
       if (station === 'analytics') {
         window.dispatchEvent(new CustomEvent('cina:setRoute', { detail: 'analytics' }));
         return;
       }
-      const target = STUDIO_STATION_ROUTE[station] || { view: 'chat' };
       const w = window as unknown as {
         __cinaStudioGo?: (view: string, sub?: string) => void;
       };
@@ -480,14 +463,24 @@ export function initCinaEnhancer(surface: CinaSurface) {
       }
       return;
     }
-    window.openCinaAiSuite?.(station);
+    if (station === 'analytics') {
+      window.openDirectorAnalytics?.();
+      return;
+    }
+    if (target.sub) {
+      try {
+        sessionStorage.setItem('cina:pending-studio-sub', JSON.stringify(target));
+      } catch {
+        // ignore
+      }
+    }
+    goHref(`Cina.html#${target.view}`, `Opening Studio · ${target.view}`);
   }
 
   function setAtlasOpen(next?: boolean): boolean {
     const target = typeof next === 'boolean' ? next : !atlasOpen;
     atlasOpen = target;
     if (atlasOpen) {
-      window.closeCinaAiSuite?.();
       window.closeCinaConcierge?.();
     } else {
       searchQuery = '';
