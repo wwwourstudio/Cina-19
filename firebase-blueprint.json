@@ -1,0 +1,188 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile, display mood, and Studio workspace preferences.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID owning this profile.",
+          "maxLength": 128
+        },
+        "handle": {
+          "type": "string",
+          "description": "Display handle across Watch, Studio, and Producers.",
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Account email address (private to owner).",
+          "maxLength": 200
+        },
+        "mood": {
+          "type": "string",
+          "description": "Preferred visual theme mood.",
+          "enum": ["premiere", "programmer", "darkroom", "midnight", "daylight"]
+        },
+        "dockWidth": {
+          "type": "number",
+          "description": "Saved Studio left dock width in pixels."
+        },
+        "inspectorWidth": {
+          "type": "number",
+          "description": "Saved Studio right inspector width in pixels."
+        },
+        "timelineHeight": {
+          "type": "number",
+          "description": "Saved Studio timeline height in pixels."
+        },
+        "inspectorCollapsed": {
+          "type": "boolean",
+          "description": "Whether the Studio inspector panel is collapsed."
+        },
+        "timelineCollapsed": {
+          "type": "boolean",
+          "description": "Whether the Studio timeline panel is collapsed."
+        },
+        "gradePreset": {
+          "type": "string",
+          "description": "Active live film grade preset in Studio monitor.",
+          "enum": ["clean", "kodak5219", "noir", "bleach", "amber"]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO timestamp of last update.",
+          "maxLength": 64
+        }
+      },
+      "required": ["uid", "updatedAt"]
+    },
+    "WatchlistItem": {
+      "title": "WatchlistItem",
+      "description": "A film or series saved to a user's Watchlist.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "maxLength": 128
+        },
+        "filmId": {
+          "type": "string",
+          "description": "Catalog film or series ID.",
+          "maxLength": 128
+        },
+        "addedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO timestamp when added.",
+          "maxLength": 64
+        }
+      },
+      "required": ["uid", "filmId", "addedAt"]
+    },
+    "StudioProject": {
+      "title": "StudioProject",
+      "description": "Metadata for a filmmaker's Studio project slate.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "maxLength": 128
+        },
+        "projectId": {
+          "type": "string",
+          "description": "Project document identifier.",
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "description": "Project title.",
+          "maxLength": 160
+        },
+        "logline": {
+          "type": "string",
+          "description": "Short project synopsis.",
+          "maxLength": 600
+        },
+        "genre": {
+          "type": "string",
+          "description": "Primary genre label.",
+          "maxLength": 64
+        },
+        "aspectRatio": {
+          "type": "string",
+          "description": "Target aspect ratio.",
+          "maxLength": 16
+        },
+        "gradePreset": {
+          "type": "string",
+          "description": "Selected film grade look preset.",
+          "enum": ["clean", "kodak5219", "noir", "bleach", "amber"]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO timestamp of last update.",
+          "maxLength": 64
+        }
+      },
+      "required": ["uid", "projectId", "title", "updatedAt"]
+    },
+    "ProducerStake": {
+      "title": "ProducerStake",
+      "description": "A user's producer backing position metadata.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "maxLength": 128
+        },
+        "poolId": {
+          "type": "string",
+          "description": "Film production pool ID.",
+          "maxLength": 128
+        },
+        "tier": {
+          "type": "string",
+          "description": "Backing tier label.",
+          "maxLength": 64
+        },
+        "amountUsd": {
+          "type": "number",
+          "description": "Backed amount in USD."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO timestamp of last update.",
+          "maxLength": 64
+        }
+      },
+      "required": ["uid", "poolId", "tier", "amountUsd", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile, mood, and Studio workspace layout owned strictly by uid."
+    },
+    "/users/{uid}/watchlist/{filmId}": {
+      "schema": { "$ref": "#/entities/WatchlistItem" },
+      "description": "Saved watchlist items owned strictly by uid."
+    },
+    "/users/{uid}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/StudioProject" },
+      "description": "Studio project metadata records owned strictly by uid."
+    },
+    "/users/{uid}/stakes/{poolId}": {
+      "schema": { "$ref": "#/entities/ProducerStake" },
+      "description": "Producer co-finance position records owned strictly by uid."
+    }
+  }
+}

@@ -1,4 +1,4 @@
-// gallery3dGpuEngine.ts — WebGL2 / Canvas2D 3D Curved Performer Stage Carousel
+// gallery3dGpuEngine.ts — Interactive 3D Curved Performer Stage Carousel with inertia & wheel support
 
 export interface GalleryCardData {
   id: string;
@@ -23,10 +23,14 @@ export function mountGallery3dEngine(
 ): Gallery3dHandle {
   let destroyed = false;
   let rafId = 0;
-  let angleOffset = -initialIndex * ((Math.PI * 2) / Math.max(1, items.length));
+  const stepAngle = (Math.PI * 2) / Math.max(1, items.length);
+  let angleOffset = -initialIndex * stepAngle;
   let targetAngle = angleOffset;
+  let velocity = 0;
   let dragging = false;
+  let movedDist = 0;
   let lastX = 0;
+  let lastRects: Array<{ idx: number; x: number; y: number; w: number; h: number }> = [];
 
   const images = new Map<string, HTMLImageElement>();
   items.forEach((item) => {
@@ -38,8 +42,6 @@ export function mountGallery3dEngine(
     }
   });
 
-  const stepAngle = (Math.PI * 2) / Math.max(1, items.length);
-
   const resize = () => {
     const parent = canvas.parentElement;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -49,10 +51,23 @@ export function mountGallery3dEngine(
     canvas.height = Math.max(220, Math.round(h * dpr));
   };
   resize();
-  window.addEventListener('resize', resize);
+  const resizeObserver = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null;
+  if (resizeObserver && canvas.parentElement) {
+    resizeObserver.observe(canvas.parentElement);
+  }
+
+  const snapToNearest = () => {
+    if (!items.length) return;
+    const nearest = Math.round(-targetAngle / stepAngle);
+    const wrapped = ((nearest % items.length) + items.length) % items.length;
+    targetAngle = -nearest * stepAngle;
+    onSelect(wrapped);
+  };
 
   const onPointerDown = (e: PointerEvent) => {
     dragging = true;
+    movedDist = 0;
+    velocity = 0;
     lastX = e.clientX;
     canvas.setPointerCapture(e.pointerId);
   };
@@ -60,7 +75,9 @@ export function mountGallery3dEngine(
     if (!dragging) return;
     const dx = e.clientX - lastX;
     lastX = e.clientX;
-    targetAngle += dx * 0.0055;
+    movedDist += Math.abs(dx);
+    velocity = dx * 0.0055;
+    targetAngle += velocity;
   };
   const onPointerUp = (e: PointerEvent) => {
     if (!dragging) return;
@@ -70,6 +87,29 @@ export function mountGallery3dEngine(
     } catch {
       // ignore
     }
+    if (movedDist < 6) {
+      const rect = canvas.getBoundingClientRect();
+      const dprX = canvas.width / Math.max(1, rect.width);
+      const dprY = canvas.height / Math.max(1, rect.height);
+      const px = (e.clientX - rect.left) * dprX;
+      const py = (e.clientY - rect.top) * dprY;
+      for (let i = lastRects.length - 1; i >= 0; i--) {
+        const r = lastRects[i];
+        if (px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h) {
+          targetAngle = -r.idx * stepAngle;
+          onSelect(r.idx);
+          return;
+        }
+      }
+    }
+    targetAngle += velocity * 7.5;
+    snapToNearest();
+  };
+  const onWheel = (e: WheelEvent) => {
+    const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    if (Math.abs(delta) < 1) return;
+    e.preventDefault();
+    targetAngle -= delta * 0.0022;
     const nearest = Math.round(-targetAngle / stepAngle);
     const wrapped = ((nearest % items.length) + items.length) % items.length;
     onSelect(wrapped);
@@ -78,6 +118,7 @@ export function mountGallery3dEngine(
   canvas.addEventListener('pointerdown', onPointerDown);
   canvas.addEventListener('pointermove', onPointerMove);
   canvas.addEventListener('pointerup', onPointerUp);
+  canvas.addEventListener('wheel', onWheel, { passive: false });
 
   const ctx = canvas.getContext('2d');
   const start = performance.now();
@@ -87,22 +128,30 @@ export function mountGallery3dEngine(
     const w = canvas.width;
     const h = canvas.height;
     const t = (performance.now() - start) / 1000;
-    angleOffset += (targetAngle - angleOffset) * 0.12;
+    angleOffset += (targetAngle - angleOffset) * (dragging ? 0.35 : 0.14);
 
     ctx.clearRect(0, 0, w, h);
 
     // Subtle darkroom projection spotlight gradient
     const bg = ctx.createRadialGradient(w * 0.5, h * 0.35, 10, w * 0.5, h * 0.5, w * 0.65);
-    bg.addColorStop(0, 'rgba(217, 155, 56, 0.11)');
-    bg.addColorStop(0.55, 'rgba(18, 16, 14, 0.72)');
+    bg.addColorStop(0, 'rgba(217, 155, 56, 0.14)');
+    bg.addColorStop(0.52, 'rgba(18, 16, 14, 0.72)');
     bg.addColorStop(1, 'rgba(8, 8, 9, 0.96)');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
-    // Depth-sorted 3D cylindrical performer cards
+    // Subtle elliptical floor rail ring
+    ctx.save();
+    ctx.strokeStyle = 'rgba(217, 155, 56, 0.14)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.ellipse(w * 0.5, h * 0.74, w * 0.35, h * 0.08, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
     const radiusX = w * 0.34;
     const radiusZ = 220;
-    const cardBaseW = Math.min(180, w * 0.19);
+    const cardBaseW = Math.min(184, w * 0.19);
     const cardBaseH = cardBaseW * 1.34;
 
     const projected = items.map((item, idx) => {
@@ -115,13 +164,16 @@ export function mountGallery3dEngine(
     });
 
     projected.sort((a, b) => a.z - b.z);
+    lastRects = [];
 
     for (const p of projected) {
       const cw = cardBaseW * p.scale;
       const ch = cardBaseH * p.scale;
       const cx = w * 0.5 + p.x - cw * 0.5;
-      const cy = h * 0.5 - ch * 0.52 + Math.sin(t * 1.1 + p.idx) * 2.5;
+      const cy = h * 0.5 - ch * 0.52 + Math.sin(t * 1.1 + p.idx) * 2.2;
       const focused = Math.abs(Math.sin(p.theta)) < 0.26 && p.z > 0;
+
+      lastRects.push({ idx: p.idx, x: cx, y: cy, w: cw, h: ch });
 
       ctx.save();
       ctx.globalAlpha = Math.min(1, Math.max(0.2, p.alpha));
@@ -133,7 +185,6 @@ export function mountGallery3dEngine(
         ctx.drawImage(img, cx, cy, cw, ch);
       }
 
-      // 35mm dark gradient matte at card base
       const grad = ctx.createLinearGradient(cx, cy + ch * 0.48, cx, cy + ch);
       grad.addColorStop(0, 'rgba(8,8,9,0)');
       grad.addColorStop(1, 'rgba(8,8,9,0.92)');
@@ -168,10 +219,11 @@ export function mountGallery3dEngine(
     destroy: () => {
       destroyed = true;
       cancelAnimationFrame(rafId);
-      window.removeEventListener('resize', resize);
+      resizeObserver?.disconnect();
       canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('pointermove', onPointerMove);
       canvas.removeEventListener('pointerup', onPointerUp);
+      canvas.removeEventListener('wheel', onWheel);
     },
   };
 }

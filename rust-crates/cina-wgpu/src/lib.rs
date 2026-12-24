@@ -6,17 +6,30 @@ use wasm_bindgen::prelude::*;
 pub struct OrbUniforms {
     pub time_sec: f32,
     pub audio_level: f32,
-    pub state_code: f32, // 0 idle, 1 listening, 2 thinking, 3 speaking
+    pub state_code: f32, // 0 idle, 1 listening, 2 thinking, 3 speaking, 4 error
     pub dpr: f32,
 }
 
 #[repr(C)]
 #[derive(Copy, Clone, Debug, Pod, Zeroable)]
 pub struct FilmLutUniforms {
+    pub time_sec: f32,
     pub grain_strength: f32,
     pub halation_strength: f32,
     pub vignette_strength: f32,
-    pub letterbox_ratio: f32,
+    pub letterbox_norm: f32,
+    pub contrast: f32,
+    pub warmth: f32,
+    pub saturation: f32,
+}
+
+#[repr(C)]
+#[derive(Copy, Clone, Debug, Pod, Zeroable)]
+pub struct ScopeUniforms {
+    pub time_sec: f32,
+    pub audio_level: f32,
+    pub brightness: f32,
+    pub contrast: f32,
 }
 
 pub const ORB_SHADER_WGSL: &str = r#"
@@ -88,18 +101,121 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
 
 pub const FILM_LUT_WGSL: &str = r#"
 struct FilmLutUniforms {
+  time_sec: f32,
   grain_strength: f32,
   halation_strength: f32,
   vignette_strength: f32,
-  letterbox_ratio: f32,
+  letterbox_norm: f32,
+  contrast: f32,
+  warmth: f32,
+  saturation: f32,
 };
 
 @group(0) @binding(0)
 var<uniform> lut: FilmLutUniforms;
 
+struct VsOut {
+  @builtin(position) pos: vec4<f32>,
+  @location(0) uv: vec2<f32>,
+};
+
+@vertex
+fn vs_main(@builtin(vertex_index) idx: u32) -> VsOut {
+  var quad = array<vec2<f32>, 6>(
+    vec2<f32>(-1.0, -1.0),
+    vec2<f32>( 1.0, -1.0),
+    vec2<f32>(-1.0,  1.0),
+    vec2<f32>(-1.0,  1.0),
+    vec2<f32>( 1.0, -1.0),
+    vec2<f32>( 1.0,  1.0)
+  );
+  var out: VsOut;
+  let p = quad[idx];
+  out.pos = vec4<f32>(p, 0.0, 1.0);
+  out.uv = p * 0.5 + vec2<f32>(0.5, 0.5);
+  return out;
+}
+
 fn film_grain(uv: vec2<f32>, seed: f32) -> f32 {
-  let d = dot(uv + seed, vec2<f32>(12.9898, 78.233));
+  let d = dot(uv * 512.0 + seed, vec2<f32>(12.9898, 78.233));
   return fract(sin(d) * 43758.5453) - 0.5;
+}
+
+@fragment
+fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
+  // Symmetric anamorphic letterbox matte
+  let bar = clamp(lut.letterbox_norm, 0.0, 0.25);
+  if (in.uv.y < bar || in.uv.y > 1.0 - bar) {
+    return vec4<f32>(0.02, 0.02, 0.024, 1.0);
+  }
+
+  let centered = in.uv - vec2<f32>(0.5, 0.5);
+  let dist = length(centered * vec2<f32>(1.15, 1.0));
+  let vig = smoothstep(0.28, 0.92, dist) * clamp(lut.vignette_strength, 0.0, 1.0);
+
+  // Subtle amber/crimson edge halation glow
+  let hal = exp(-max(0.0, 0.85 - dist) * 3.8) * clamp(lut.halation_strength, 0.0, 1.0) * 0.28;
+  let warm = clamp(lut.warmth, -0.5, 0.5);
+  let grain = film_grain(in.uv, floor(lut.time_sec * 24.0)) * clamp(lut.grain_strength, 0.0, 0.6) * 0.26;
+
+  // Color wash + Kodak shadow matte composited over player media
+  var tint = vec3<f32>(0.08 + warm * 0.25, 0.06 + warm * 0.08, 0.05 - warm * 0.16);
+  tint += vec3<f32>(0.88, 0.42, 0.18) * hal;
+  tint += vec3<f32>(grain, grain, grain);
+
+  let contrast_alpha = clamp((lut.contrast - 1.0) * 0.14, 0.0, 0.18);
+  let desat_alpha = clamp((1.0 - lut.saturation) * 0.24, 0.0, 0.34);
+  let alpha = clamp(vig * 0.72 + hal * 0.45 + abs(grain) * 0.55 + contrast_alpha + desat_alpha, 0.0, 0.86);
+
+  let dark = vec3<f32>(0.02, 0.018, 0.016);
+  let out_col = mix(tint, dark, vig * 0.85);
+  return vec4<f32>(out_col, alpha);
+}
+"#;
+
+pub const SCOPE_SHADER_WGSL: &str = r#"
+struct ScopeUniforms {
+  time_sec: f32,
+  audio_level: f32,
+  brightness: f32,
+  contrast: f32,
+};
+
+@group(0) @binding(0)
+var<uniform> s: ScopeUniforms;
+
+struct VsOut {
+  @builtin(position) pos: vec4<f32>,
+  @location(0) uv: vec2<f32>,
+};
+
+@vertex
+fn vs_main(@builtin(vertex_index) idx: u32) -> VsOut {
+  var quad = array<vec2<f32>, 6>(
+    vec2<f32>(-1.0, -1.0),
+    vec2<f32>( 1.0, -1.0),
+    vec2<f32>(-1.0,  1.0),
+    vec2<f32>(-1.0,  1.0),
+    vec2<f32>( 1.0, -1.0),
+    vec2<f32>( 1.0,  1.0)
+  );
+  var out: VsOut;
+  let p = quad[idx];
+  out.pos = vec4<f32>(p, 0.0, 1.0);
+  out.uv = p * 0.5 + vec2<f32>(0.5, 0.5);
+  return out;
+}
+
+@fragment
+fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
+  let wave = 0.5 + 0.24 * sin(in.uv.x * 16.0 + s.time_sec * 3.1) * (0.35 + s.audio_level)
+                 + 0.11 * cos(in.uv.x * 37.0 - s.time_sec * 2.2) * s.contrast;
+  let trace = exp(-pow((in.uv.y - clamp(wave, 0.08, 0.92)) * 42.0, 2.0));
+  let grid = step(0.985, fract(in.uv.y * 4.0)) * 0.16;
+  let amber = vec3<f32>(0.85, 0.61, 0.22);
+  let base = vec3<f32>(0.04, 0.04, 0.045);
+  let col = base + amber * (trace * 0.9 + grid);
+  return vec4<f32>(col, 0.92);
 }
 "#;
 
@@ -111,4 +227,9 @@ pub fn orb_wgsl_source() -> String {
 #[wasm_bindgen]
 pub fn film_lut_wgsl_source() -> String {
     FILM_LUT_WGSL.to_string()
+}
+
+#[wasm_bindgen]
+pub fn scope_wgsl_source() -> String {
+    SCOPE_SHADER_WGSL.to_string()
 }

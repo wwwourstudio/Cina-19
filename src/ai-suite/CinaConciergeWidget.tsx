@@ -35,14 +35,6 @@ interface LiveToolCall {
   args?: Record<string, unknown>;
 }
 
-interface ChatEntry {
-  id: string;
-  role: 'user' | 'assistant';
-  text: string;
-  sitePlan?: SiteArchitectPlan | null;
-  error?: boolean;
-}
-
 interface SiteArchitectPlan {
   summary?: string;
   studioName?: string;
@@ -447,7 +439,6 @@ async function executeUniversalVoiceTool(
 
 export function applySiteArchitectPlanToStorage(plan: SiteArchitectPlan): void {
   try {
-    // 1. Apply blog posts to cina:studio-notebook if present
     if (Array.isArray(plan.blogPosts) && plan.blogPosts.length > 0) {
       const existing = JSON.parse(localStorage.getItem('cina:studio-notebook') || '[]');
       const list = Array.isArray(existing) ? existing : [];
@@ -466,7 +457,6 @@ export function applySiteArchitectPlanToStorage(plan: SiteArchitectPlan): void {
       window.dispatchEvent(new Event('cina:notebook-changed'));
     }
 
-    // 2. Apply store products to cina:studio-store if present
     if (Array.isArray(plan.storeProducts) && plan.storeProducts.length > 0) {
       const existing = JSON.parse(localStorage.getItem('cina:studio-store') || '[]');
       const list = Array.isArray(existing) ? existing : [];
@@ -489,48 +479,44 @@ export function applySiteArchitectPlanToStorage(plan: SiteArchitectPlan): void {
       window.dispatchEvent(new Event('cina:store-changed'));
     }
 
-    // 3. Store newsletter draft if generated
     if (plan.newsletterDraft?.subject || plan.newsletterDraft?.body) {
       localStorage.setItem('cina:site-newsletter-draft', JSON.stringify(plan.newsletterDraft));
       window.dispatchEvent(new Event('cina:newsletter-changed'));
     }
 
-    // 4. Broadcast live event to Builder & Studio Site Panel
     window.dispatchEvent(new CustomEvent('cina:ai-apply-site', { detail: plan }));
   } catch {
     // ignore storage errors
   }
 }
 
-function isSiteBuilderContext(): boolean {
-  const h = (window.location.hash || '').toLowerCase();
-  const f = (window.location.pathname.split('/').pop() || '').toLowerCase();
-  return h.includes('/build') || (f === 'cina.html' && (h.includes('site') || h === ''));
-}
-
-function looksLikeSiteBuildPrompt(text: string): boolean {
-  if (isSiteBuilderContext()) return true;
-  return /\b(build|create|design|make|generate|redesign|update|style)\b.*\b(site|website|page|store|blog|theme|font|template|hero|portfolio|palett)/i.test(text);
+function routeInlineStudioChat(initialPrompt?: string): void {
+  if (initialPrompt && typeof initialPrompt === 'string') {
+    try {
+      sessionStorage.setItem('cina:pending-studio-prompt', initialPrompt);
+    } catch {
+      // ignore
+    }
+  }
+  const currentFile = window.location.pathname.split('/').pop() || 'index.html';
+  if (currentFile.toLowerCase() === 'cina.html') {
+    const input = document.getElementById('ws-director-input') as HTMLInputElement | null;
+    if (input) {
+      if (initialPrompt) input.value = initialPrompt;
+      input.focus();
+      return;
+    }
+  }
+  navigateSurface('studio', 'chat');
 }
 
 export const CinaConciergeWidget: React.FC<{
   onOpenChange?: (isOpen: boolean) => void;
 }> = ({ onOpenChange }) => {
   const [orbState, setOrbState] = useState<OrbVisualState>('idle');
-  const [chatOpen, setChatOpen] = useState<boolean>(false);
-  const [input, setInput] = useState<string>('');
-  const [busy, setBusy] = useState<boolean>(false);
-  const [messages, setMessages] = useState<ChatEntry[]>([
-    {
-      id: 'welcome',
-      role: 'assistant',
-      text: 'Describe the website, aesthetic, Google Fonts, sections, merch store, or journal you want — I will build and apply it live.',
-    },
-  ]);
 
   const orbStateRef = useRef<OrbVisualState>('idle');
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const scrollRef = useRef<HTMLDivElement | null>(null);
 
   const liveWsRef = useRef<WebSocket | null>(null);
   const liveStreamRef = useRef<MediaStream | null>(null);
@@ -545,12 +531,6 @@ export const CinaConciergeWidget: React.FC<{
   const externalBusStateRef = useRef<{ state: string; level: number }>({ state: 'idle', level: 0 });
   const micLevelRef = useRef<number>(0);
   const outLevelRef = useRef<number>(0);
-
-  useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-    }
-  }, [messages, chatOpen, busy]);
 
   const setSyncedState = (next: OrbVisualState) => {
     orbStateRef.current = next;
@@ -795,119 +775,22 @@ export const CinaConciergeWidget: React.FC<{
     }
   };
 
-  const sendPrompt = async (customText?: string) => {
-    const prompt = (customText ?? input).trim();
-    if (!prompt || busy) return;
-    if (!customText) setInput('');
-
-    const userMsg: ChatEntry = { id: `u-${Date.now()}`, role: 'user', text: prompt };
-    setMessages((prev) => [...prev, userMsg]);
-    setBusy(true);
-
-    try {
-      if (looksLikeSiteBuildPrompt(prompt)) {
-        let studioName = 'Elias Voss Studio';
-        let currentTheme: Record<string, unknown> | undefined;
-        try {
-          const drafts = JSON.parse(localStorage.getItem('cina:builder-draft-v2') || '{}');
-          const live = JSON.parse(localStorage.getItem('cina:studio-pages-v2') || '{}');
-          const cur = drafts.voss || live.voss;
-          if (cur) {
-            studioName = cur.studioName || studioName;
-            currentTheme = cur.theme;
-          }
-        } catch {
-          // ignore
-        }
-
-        const res = await fetch('/api/ai/site-builder', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ prompt, studioName, currentTheme }),
-        });
-        const data = await res.json();
-        if (!res.ok || data.error) {
-          throw new Error(data.error || `Server error (${res.status})`);
-        }
-        const plan = (data.plan || data) as SiteArchitectPlan;
-        applySiteArchitectPlanToStorage(plan);
-
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: `a-${Date.now()}`,
-            role: 'assistant',
-            text: plan.summary || 'Generated and applied your new site architecture live.',
-            sitePlan: plan,
-          },
-        ]);
-        window.toast?.({
-          title: 'SITE PLAN APPLIED',
-          text: `${plan.sections?.length || 0} sections & ${plan.theme?.headlineFont || 'editorial'} typography applied.`,
-          kind: 'good',
-        });
-      } else {
-        const res = await fetch('/api/ai/concierge', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            message: prompt,
-            catalog: getCatalogList().slice(0, 12).map((f) => ({
-              id: f.id,
-              title: f.title,
-              genre: f.genre,
-              creator: f.creator,
-            })),
-          }),
-        });
-        const data = await res.json();
-        if (!res.ok || data.error) {
-          throw new Error(data.error || `Server error (${res.status})`);
-        }
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: `a-${Date.now()}`,
-            role: 'assistant',
-            text: data.reply || data.text || 'How can I help with your cinema experience or studio site?',
-          },
-        ]);
-      }
-    } catch (err) {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `e-${Date.now()}`,
-          role: 'assistant',
-          text: err instanceof Error ? err.message : 'Unable to reach Gemini right now.',
-          error: true,
-        },
-      ]);
-    } finally {
-      setBusy(false);
-    }
-  };
-
   useEffect(() => {
     window.openCinaAiChat = (initialPrompt?: string) => {
-      setChatOpen(true);
-      if (initialPrompt && typeof initialPrompt === 'string') {
-        void sendPrompt(initialPrompt);
-      }
+      routeInlineStudioChat(initialPrompt);
     };
     window.openCinaConcierge = (mode?: ConciergeTab) => {
       if (mode === 'live') {
         void startLiveVoice();
       } else {
-        setChatOpen(true);
+        routeInlineStudioChat();
       }
     };
     window.closeCinaConcierge = () => {
-      setChatOpen(false);
       stopLiveVoice();
     };
     window.toggleCinaConcierge = (mode?: ConciergeTab) => {
-      if (mode === 'live') {
+      if (mode === 'live' || !mode) {
         if (orbStateRef.current === 'idle' || orbStateRef.current === 'error') {
           void startLiveVoice();
         } else {
@@ -915,7 +798,7 @@ export const CinaConciergeWidget: React.FC<{
         }
         return;
       }
-      setChatOpen((o) => !o);
+      routeInlineStudioChat();
     };
 
     const unsubVoice = window.CinaVoice?.on?.((st, lvl) => {
@@ -923,9 +806,8 @@ export const CinaConciergeWidget: React.FC<{
     });
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        if (orbStateRef.current !== 'idle') stopLiveVoice();
-        else if (chatOpen) setChatOpen(false);
+      if (e.key === 'Escape' && orbStateRef.current !== 'idle') {
+        stopLiveVoice();
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -935,10 +817,7 @@ export const CinaConciergeWidget: React.FC<{
       window.removeEventListener('keydown', onKeyDown);
       stopLiveVoice();
     };
-  }, [chatOpen]);
-
-  const busyRef = useRef(busy);
-  busyRef.current = busy;
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -976,8 +855,6 @@ export const CinaConciergeWidget: React.FC<{
             : bus.state === 'speaking'
             ? 'speaking'
             : bus.state === 'thinking'
-            ? 'thinking'
-            : busyRef.current
             ? 'thinking'
             : 'idle';
 
@@ -1018,295 +895,26 @@ export const CinaConciergeWidget: React.FC<{
   }, []);
 
   const isActive = orbState !== 'idle' && orbState !== 'error';
-  const quickPrompts = isSiteBuilderContext()
-    ? [
-        'Awwwards brutalist serif darkroom portfolio + vinyl store + 2 essays',
-        'Gallery Paper light editorial theme with Cormorant Garamond & warm vermilion',
-        'Midnight architectural monolith with Syne display typography & film reel',
-      ]
-    : [
-        'Build a darkroom film director portfolio website with a merch store',
-        'Recommend interactive branched films to watch tonight',
-      ];
+  const label = isActive
+    ? orbState === 'connecting'
+      ? 'Connecting voice… click to stop'
+      : orbState === 'listening'
+      ? 'Listening… click to stop'
+      : orbState === 'speaking'
+      ? 'Speaking… click to stop'
+      : 'Thinking… click to stop'
+    : 'Start voice companion';
 
   return (
-    <div className="cina-voice-orb-wrap" data-state={busy ? 'thinking' : orbState}>
-      {chatOpen && (
-        <section className="cina-ai-copilot" role="dialog" aria-label="Cina Concierge">
-          <div
-            style={{
-              padding: '13px 16px',
-              borderBottom: '1px solid #26231F',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 10,
-              background: '#161412',
-            }}
-          >
-            <div>
-              <div
-                style={{
-                  fontFamily: 'var(--f-display)',
-                  fontStyle: 'italic',
-                  fontSize: '1.05rem',
-                  color: '#F3EFE8',
-                  fontWeight: 500,
-                  lineHeight: 1.1,
-                }}
-              >
-                Director Companion
-              </div>
-              <div style={{ fontFamily: 'var(--f-mono)', fontSize: '0.66rem', letterSpacing: '0.1em', textTransform: 'uppercase', color: '#9C9488', marginTop: 4 }}>
-                {isActive ? `Live audio · ${orbState}` : 'Site architect & archive guide'}
-              </div>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <button
-                type="button"
-                onClick={() => void startLiveVoice()}
-                style={{
-                  padding: '5px 11px',
-                  borderRadius: 2,
-                  border: `1px solid ${isActive ? '#D99B38' : '#2E2A24'}`,
-                  background: isActive ? 'rgba(217,155,56,0.16)' : 'transparent',
-                  color: isActive ? '#D99B38' : '#C9C3B8',
-                  fontFamily: 'var(--f-mono)',
-                  fontSize: '0.64rem',
-                  letterSpacing: '0.12em',
-                  cursor: 'pointer',
-                }}
-              >
-                {isActive ? 'Stop Mic' : 'Voice'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setChatOpen(false)}
-                aria-label="Close Companion"
-                style={{
-                  width: 28,
-                  height: 28,
-                  borderRadius: 2,
-                  border: '1px solid #2E2A24',
-                  background: 'transparent',
-                  color: '#9C9488',
-                  cursor: 'pointer',
-                  fontSize: '1rem',
-                  lineHeight: 1,
-                }}
-              >
-                ×
-              </button>
-            </div>
-          </div>
-
-          <div
-            ref={scrollRef}
-            style={{
-              flex: 1,
-              overflowY: 'auto',
-              padding: '14px 16px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 10,
-            }}
-          >
-            {messages.map((m) => (
-              <div
-                key={m.id}
-                style={{
-                  alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start',
-                  maxWidth: '90%',
-                  padding: '10px 12px',
-                  borderRadius: 2,
-                  background:
-                    m.role === 'user'
-                      ? 'rgba(217, 155, 56, 0.14)'
-                      : m.error
-                      ? 'rgba(185, 65, 52, 0.16)'
-                      : '#181614',
-                  border: `1px solid ${
-                    m.role === 'user'
-                      ? 'rgba(217, 155, 56, 0.34)'
-                      : m.error
-                      ? 'rgba(185, 65, 52, 0.45)'
-                      : '#26231F'
-                  }`,
-                  fontSize: '0.84rem',
-                  lineHeight: 1.5,
-                  color: m.error ? '#ffb4ab' : '#F3EFE8',
-                }}
-              >
-                <div>{m.text}</div>
-                {m.sitePlan && (
-                  <div
-                    style={{
-                      marginTop: 8,
-                      paddingTop: 8,
-                      borderTop: '1px solid #26231F',
-                      display: 'flex',
-                      flexWrap: 'wrap',
-                      gap: 6,
-                      fontFamily: 'var(--f-mono)',
-                      fontSize: '0.66rem',
-                      color: '#D99B38',
-                    }}
-                  >
-                    <span>{m.sitePlan.sections?.length || 0} sections</span>
-                    {m.sitePlan.theme?.headlineFont && (
-                      <span>· {String(m.sitePlan.theme.headlineFont)}</span>
-                    )}
-                    {Array.isArray(m.sitePlan.blogPosts) && m.sitePlan.blogPosts.length > 0 && (
-                      <span>· {m.sitePlan.blogPosts.length} posts</span>
-                    )}
-                    {Array.isArray(m.sitePlan.storeProducts) && m.sitePlan.storeProducts.length > 0 && (
-                      <span>· {m.sitePlan.storeProducts.length} items</span>
-                    )}
-                    {!window.location.hash.includes('/build') && (
-                      <a
-                        href="index.html#/build"
-                        style={{
-                          marginLeft: 'auto',
-                          color: '#0A0A0A',
-                          background: '#D99B38',
-                          padding: '3px 9px',
-                          borderRadius: 2,
-                          textDecoration: 'none',
-                          fontWeight: 600,
-                        }}
-                      >
-                        Open Builder
-                      </a>
-                    )}
-                  </div>
-                )}
-              </div>
-            ))}
-
-            {busy && (
-              <div
-                style={{
-                  alignSelf: 'flex-start',
-                  padding: '8px 12px',
-                  borderRadius: 2,
-                  background: '#181614',
-                  border: '1px solid #26231F',
-                  fontFamily: 'var(--f-mono)',
-                  fontSize: '0.7rem',
-                  letterSpacing: '0.08em',
-                  color: '#D99B38',
-                }}
-              >
-                Preparing layout &amp; typography…
-              </div>
-            )}
-
-            {messages.length <= 2 && !busy && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 4 }}>
-                <div
-                  style={{
-                    fontFamily: 'var(--f-mono)',
-                    fontSize: '0.64rem',
-                    letterSpacing: '0.12em',
-                    textTransform: 'uppercase',
-                    color: '#7F786E',
-                  }}
-                >
-                  Suggested prompts
-                </div>
-                {quickPrompts.map((qp) => (
-                  <button
-                    key={qp}
-                    type="button"
-                    onClick={() => void sendPrompt(qp)}
-                    style={{
-                      textAlign: 'left',
-                      padding: '8px 10px',
-                      borderRadius: 2,
-                      background: '#161412',
-                      border: '1px solid #26231F',
-                      color: '#C9C3B8',
-                      fontSize: '0.78rem',
-                      cursor: 'pointer',
-                      lineHeight: 1.4,
-                      transition: 'border-color 0.16s ease, color 0.16s ease',
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.borderColor = '#D99B38';
-                      e.currentTarget.style.color = '#F3EFE8';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.borderColor = '#26231F';
-                      e.currentTarget.style.color = '#C9C3B8';
-                    }}
-                  >
-                    {qp}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              void sendPrompt();
-            }}
-            style={{
-              padding: '10px 12px',
-              borderTop: '1px solid #26231F',
-              display: 'flex',
-              gap: 6,
-              background: '#0E0D0C',
-            }}
-          >
-            <input
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask about films, or describe a site to draft…"
-              disabled={busy}
-              style={{
-                flex: 1,
-                minWidth: 0,
-                padding: '8px 10px',
-                borderRadius: 2,
-                border: '1px solid #2E2A24',
-                background: '#0A0A0A',
-                color: '#F3EFE8',
-                fontSize: '0.84rem',
-                outline: 'none',
-              }}
-            />
-            <button
-              type="submit"
-              disabled={busy || !input.trim()}
-              style={{
-                padding: '0 14px',
-                borderRadius: 2,
-                border: 'none',
-                background: busy || !input.trim() ? '#26231F' : '#D99B38',
-                color: busy || !input.trim() ? '#7F786E' : '#0A0A0A',
-                fontFamily: 'var(--f-mono)',
-                fontSize: '0.7rem',
-                fontWeight: 600,
-                letterSpacing: '0.1em',
-                cursor: busy || !input.trim() ? 'default' : 'pointer',
-              }}
-            >
-              Send
-            </button>
-          </form>
-        </section>
-      )}
-
+    <div className="cina-voice-orb-wrap" data-state={orbState}>
       <div className="cina-orb-dock">
         <button
           type="button"
-          onClick={() => setChatOpen((o) => !o)}
+          onClick={() => void startLiveVoice()}
           className={`cina-voice-orb ${isActive ? 'cina-voice-orb--active' : ''}`}
-          aria-label={chatOpen ? 'Minimize Director Companion' : 'Open Director Companion'}
-          aria-expanded={chatOpen}
-          title={chatOpen ? 'Close companion (Esc)' : 'Open companion'}
+          aria-label={label}
+          aria-pressed={isActive}
+          title={label}
         >
           <canvas
             ref={canvasRef}

@@ -11,75 +11,143 @@ export interface WaterfallSplitResult {
   platformCents: number;
 }
 
+export interface LetterboxBarsResult {
+  barPx: number;
+  activeHeightPx: number;
+  ratio: number;
+}
+
 interface CoreWasmExports {
   usd_to_eth_x10000: (usdCents: number) => number;
   snap_ms: (rawMs: number, anchorMs: number, thresholdMs: number) => number;
+  clamp_i32: (val: number, minVal: number, maxVal: number) => number;
 }
 
 /**
  * Valid WebAssembly binary (version 1) encoding:
  *   func 0: usd_to_eth_x10000(usd_cents: i32) -> i32  // (usd_cents * 100 + 1600) / 3200
  *   func 1: snap_ms(raw_ms: i32, anchor_ms: i32, threshold_ms: i32) -> i32
+ *   func 2: clamp_i32(val: i32, min_val: i32, max_val: i32) -> i32
  */
+function u32Leb(n: number): number[] {
+  const out: number[] = [];
+  let v = n >>> 0;
+  do {
+    let b = v & 0x7f;
+    v >>>= 7;
+    if (v !== 0) b |= 0x80;
+    out.push(b);
+  } while (v !== 0);
+  return out;
+}
+
+function section(id: number, payload: number[]): number[] {
+  return [id, ...u32Leb(payload.length), ...payload];
+}
+
+function encodeString(s: string): number[] {
+  const bytes = Array.from(s, (c) => c.charCodeAt(0));
+  return [...u32Leb(bytes.length), ...bytes];
+}
+
+function encodeFuncBody(locals: number[], instrs: number[]): number[] {
+  const body = [...locals, ...instrs, 0x0b];
+  return [...u32Leb(body.length), ...body];
+}
+
 function buildCoreWasmBytes(): Uint8Array {
+  const typeSection = section(0x01, [
+    0x02, // 2 function signatures
+    0x60, 0x01, 0x7f, 0x01, 0x7f, // type 0: (i32) -> i32
+    0x60, 0x03, 0x7f, 0x7f, 0x7f, 0x01, 0x7f, // type 1: (i32, i32, i32) -> i32
+  ]);
+
+  const funcSection = section(0x03, [
+    0x03, // 3 functions
+    0x00, // func 0 -> type 0
+    0x01, // func 1 -> type 1
+    0x01, // func 2 -> type 1
+  ]);
+
+  const exportSection = section(0x07, [
+    0x03, // 3 exports
+    ...encodeString('usd_to_eth_x10000'), 0x00, 0x00,
+    ...encodeString('snap_ms'), 0x00, 0x01,
+    ...encodeString('clamp_i32'), 0x00, 0x02,
+  ]);
+
+  // func 0: (p0 * 100 + 1600) / 3200
+  const func0 = encodeFuncBody(
+    [0x00],
+    [
+      0x20, 0x00,
+      0x41, 0xe4, 0x00, // i32.const 100 (signed LEB128)
+      0x6c,
+      0x41, 0xc0, 0x0c, // i32.const 1600
+      0x6a,
+      0x41, 0x80, 0x19, // i32.const 3200
+      0x6d,
+    ]
+  );
+
+  // func 1: abs(p0 - p1) <= p2 ? p1 : p0
+  const func1 = encodeFuncBody(
+    [0x01, 0x01, 0x7f], // 1 local (idx 3): i32
+    [
+      0x20, 0x00,
+      0x20, 0x01,
+      0x6b,
+      0x22, 0x03, // local.tee 3 (p0 - p1)
+      0x41, 0x00,
+      0x48, // i32.lt_s
+      0x04, 0x7f, // if (result i32)
+      0x41, 0x00,
+      0x20, 0x03,
+      0x6b, // 0 - diff
+      0x05, // else
+      0x20, 0x03,
+      0x0b, // end
+      0x20, 0x02,
+      0x4c, // i32.le_s
+      0x04, 0x7f, // if (result i32)
+      0x20, 0x01,
+      0x05, // else
+      0x20, 0x00,
+      0x0b, // end
+    ]
+  );
+
+  // func 2: clamp(p0, p1, p2) -> p0 < p1 ? p1 : (p0 > p2 ? p2 : p0)
+  const func2 = encodeFuncBody(
+    [0x00],
+    [
+      0x20, 0x00,
+      0x20, 0x01,
+      0x48, // i32.lt_s
+      0x04, 0x7f,
+      0x20, 0x01,
+      0x05,
+      0x20, 0x00,
+      0x20, 0x02,
+      0x4a, // i32.gt_s
+      0x04, 0x7f,
+      0x20, 0x02,
+      0x05,
+      0x20, 0x00,
+      0x0b,
+      0x0b,
+    ]
+  );
+
+  const codeSection = section(0x0a, [0x03, ...func0, ...func1, ...func2]);
+
   return new Uint8Array([
     0x00, 0x61, 0x73, 0x6d, // magic \0asm
     0x01, 0x00, 0x00, 0x00, // version 1
-
-    // Type section (id=1): 2 function signatures
-    0x01, 0x0b, 0x02,
-    0x60, 0x01, 0x7f, 0x01, 0x7f, // type 0: (i32) -> i32
-    0x60, 0x03, 0x7f, 0x7f, 0x7f, 0x01, 0x7f, // type 1: (i32, i32, i32) -> i32
-
-    // Function section (id=3): func 0 -> type 0, func 1 -> type 1
-    0x03, 0x03, 0x02, 0x00, 0x01,
-
-    // Export section (id=7)
-    0x07, 0x20, 0x02,
-    0x11, // len 17: "usd_to_eth_x10000"
-    0x75, 0x73, 0x64, 0x5f, 0x74, 0x6f, 0x5f, 0x65, 0x74, 0x68, 0x5f, 0x78, 0x31, 0x30, 0x30, 0x30, 0x30,
-    0x00, 0x00,
-    0x07, // len 7: "snap_ms"
-    0x73, 0x6e, 0x61, 0x70, 0x5f, 0x6d, 0x73,
-    0x00, 0x01,
-
-    // Code section (id=10)
-    0x0a, 0x29, 0x02,
-
-    // func 0 body: if (p0 <= 0) return 0; return (p0 * 100 + 1600) / 3200
-    0x10, 0x00, // body size 16, 0 locals
-    0x20, 0x00, // local.get 0
-    0x41, 0x64, // i32.const 100
-    0x6c,       // i32.mul
-    0x41, 0xc0, 0x0c, // i32.const 1600
-    0x6a,       // i32.add
-    0x41, 0x80, 0x19, // i32.const 3200
-    0x6d,       // i32.div_s
-    0x0b,       // end
-
-    // func 1 body: abs(p0 - p1) <= p2 ? p1 : p0
-    0x16, 0x01, 0x01, 0x7f, // body size 22, 1 i32 local (#3)
-    0x20, 0x00, // local.get 0
-    0x20, 0x01, // local.get 1
-    0x6b,       // i32.sub
-    0x22, 0x03, // local.tee 3
-    0x41, 0x00, // i32.const 0
-    0x48,       // i32.lt_s
-    0x04, 0x7f, // if -> i32
-    0x41, 0x00, // i32.const 0
-    0x20, 0x03, // local.get 3
-    0x6b,       // i32.sub
-    0x05,       // else
-    0x20, 0x03, // local.get 3
-    0x0b,       // end if
-    0x20, 0x02, // local.get 2
-    0x4c,       // i32.le_s
-    0x04, 0x7f, // if -> i32
-    0x20, 0x01, // local.get 1
-    0x05,       // else
-    0x20, 0x00, // local.get 0
-    0x0b,       // end if
-    0x0b,       // end func
+    ...typeSection,
+    ...funcSection,
+    ...exportSection,
+    ...codeSection,
   ]);
 }
 
@@ -106,6 +174,41 @@ export async function initCinaCoreWasm(): Promise<CoreWasmExports | null> {
     })();
   }
   return wasmExportsPromise;
+}
+
+export function clampInt(val: number, minVal: number, maxVal: number): number {
+  const v = Math.round(Number.isFinite(val) ? val : minVal);
+  const lo = Math.round(minVal);
+  const hi = Math.round(maxVal);
+  if (cachedExports && typeof cachedExports.clamp_i32 === 'function') {
+    return cachedExports.clamp_i32(v, lo, hi);
+  }
+  return Math.max(lo, Math.min(hi, v));
+}
+
+export function formatTimecode24(ms: number): string {
+  const safeMs = Math.max(0, Math.round(Number.isFinite(ms) ? ms : 0));
+  const totalFrames = Math.floor((safeMs * 24) / 1000);
+  const frames = totalFrames % 24;
+  const totalSecs = Math.floor(totalFrames / 24);
+  const secs = totalSecs % 60;
+  const totalMins = Math.floor(totalSecs / 60);
+  const mins = totalMins % 60;
+  const hours = Math.floor(totalMins / 60);
+  return `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}:${String(frames).padStart(2, '0')}`;
+}
+
+export function computeLetterboxBars(widthPx: number, heightPx: number, targetRatio = 2.39): LetterboxBarsResult {
+  if (!widthPx || !heightPx || !Number.isFinite(targetRatio) || targetRatio <= 0) {
+    return { barPx: 0, activeHeightPx: Math.max(0, Math.round(heightPx || 0)), ratio: 16 / 9 };
+  }
+  const currentRatio = widthPx / heightPx;
+  if (currentRatio >= targetRatio) {
+    return { barPx: 0, activeHeightPx: Math.round(heightPx), ratio: targetRatio };
+  }
+  const activeH = Math.max(1, Math.round(widthPx / targetRatio));
+  const barPx = Math.floor(Math.max(0, heightPx - activeH) / 2);
+  return { barPx, activeHeightPx: Math.max(1, Math.round(heightPx) - barPx * 2), ratio: targetRatio };
 }
 
 export function usdToEth(usd: number): number {
@@ -190,10 +293,6 @@ export function formatRoleLabel(role: unknown, actor?: { role?: unknown; archety
   return 'Featured Performer';
 }
 
-/**
- * Real corner-sampled chroma & luminance alpha-matting on raster or SVG Data URLs.
- * Produces an authentic transparent PNG Data URL.
- */
 export async function removeBackgroundAlphaMatting(
   srcDataUrl: string,
   tolerance = 36
@@ -238,7 +337,6 @@ export async function removeBackgroundAlphaMatting(
         bgG /= 4;
         bgB /= 4;
 
-        // If already mostly transparent at corners, preserve existing alpha cleanly.
         if (cornerAlphaSum / 4 > 16) {
           const innerTol = Math.max(10, tolerance);
           const feather = innerTol * 1.55;

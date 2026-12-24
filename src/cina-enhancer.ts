@@ -4,6 +4,7 @@ import { CinaConciergeWidget, type SuiteStation } from './ai-suite/CinaConcierge
 import { CinemaSearchModal, registerCinemaSearchMount } from './ai-suite/CinemaSearchGrounding';
 import { DirectorAnalyticsModal, registerDirectorAnalyticsMount } from './ai-suite/DirectorAnalyticsDashboard';
 import './lib/firebase';
+import './lib/firestore-sync';
 
 export type CinaSurface = 'watch' | 'studio' | 'producers' | 'about';
 

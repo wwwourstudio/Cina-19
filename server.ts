@@ -2731,7 +2731,10 @@ async function startServer() {
     }
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        ws: { server: httpServer },
+      },
       appType: 'mpa',
     });
     app.use(vite.middlewares);

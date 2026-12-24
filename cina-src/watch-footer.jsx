@@ -14,22 +14,21 @@ const fNav = (to) => () => {
 
 function FootCol({ title, links }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 13, minWidth: 132 }}>
-      <div className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "var(--c-ink-4)" }}>{title}</div>
-      <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 9 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 8, minWidth: 108 }}>
+      <div className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".14em", color: "var(--c-ink-4)" }}>{title}</div>
+      <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 5 }}>
         {links.map((l) =>
         <li key={l.label} style={{ display: "flex" }}>
             {l.href ?
           <a href={l.href} target={l.ext ? "_blank" : undefined} rel="noreferrer"
           className="foot-lnk"
-          style={{ color: "var(--c-ink-2)", textDecoration: "none", fontSize: "var(--fs-body)" }}>
-            
-                {l.label}{l.ext && <span style={{ marginLeft: 4, color: "var(--c-ink-4)" }}>↗</span>}
+          style={{ color: "var(--c-ink-2)", textDecoration: "none", fontSize: "var(--fs-label)", lineHeight: 1.4 }}>
+                {l.label}{l.ext && <span style={{ marginLeft: 3, color: "var(--c-ink-4)" }}>↗</span>}
               </a> :
 
           <button onClick={fNav(l.to)} className="foot-lnk" style={{
             background: "none", border: "none", padding: 0,
-            color: "var(--c-ink-2)", fontSize: "var(--fs-body)", textAlign: "left", cursor: "pointer",
+            color: "var(--c-ink-2)", fontSize: "var(--fs-label)", lineHeight: 1.4, textAlign: "left", cursor: "pointer",
             fontFamily: "inherit"
           }}>
             {l.label}</button>
@@ -50,7 +49,7 @@ function SocialIcon({ kind }) {
     rd: <><circle cx="14" cy="15" r="9" stroke="currentColor" strokeWidth="1.6" fill="none" /><circle cx="11" cy="14" r="1.2" fill="currentColor" /><circle cx="17" cy="14" r="1.2" fill="currentColor" /><path d="M10.5 18c1 1 2.2 1.4 3.5 1.4s2.5-.4 3.5-1.4" stroke="currentColor" strokeWidth="1.4" fill="none" strokeLinecap="round" /><circle cx="22" cy="6" r="1.4" stroke="currentColor" strokeWidth="1.2" fill="none" /><path d="M14 6h6.7" stroke="currentColor" strokeWidth="1.4" fill="none" /></>,
     dc: <path d="M9 8c2-1 4-1.5 5-1.5s3 .5 5 1.5l1 1.5c1 4 1 8 0 12l-2 1-1-2c-1 .5-2 .8-3 .8s-2-.3-3-.8l-1 2-2-1c-1-4-1-8 0-12L9 8z M11 14a1.5 1.8 0 1 0 3 0 1.5 1.8 0 1 0-3 0z M14 14a1.5 1.8 0 1 0 3 0 1.5 1.8 0 1 0-3 0z" stroke="currentColor" strokeWidth="1.3" fill="none" strokeLinejoin="round" />
   };
-  return <svg viewBox="0 0 28 28" width="16" height="16">{paths[kind]}</svg>;
+  return <svg viewBox="0 0 28 28" width="14" height="14">{paths[kind]}</svg>;
 }
 
 const FOOT_CSS = `
@@ -65,25 +64,26 @@ function SiteFooter() {
   return (
     <footer style={{
       borderTop: "1px solid var(--c-line)",
-      background: "linear-gradient(180deg, var(--c-bg) 0%, var(--c-void) 100%)"
+      background: "var(--c-void)",
+      marginTop: 0
     }}>
       <style>{FOOT_CSS}</style>
 
-      {/* ── Main — brand + manifesto + link columns ── */}
+      {/* ── Compact editorial main row ── */}
       <div style={{
-        ...wrap, padding: "52px var(--gutter) 44px",
-        display: "flex", flexWrap: "wrap", gap: 56, alignItems: "flex-start",
+        ...wrap, padding: "26px var(--gutter) 20px",
+        display: "flex", flexWrap: "wrap", gap: "24px 40px", alignItems: "flex-start",
         borderBottom: "1px solid var(--c-line)"
       }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 18, flex: "1 1 280px", maxWidth: 360, minWidth: 0 }}>
-          <div style={{ display: "flex", alignItems: "baseline", gap: 11 }}>
-            <span className="t-display" style={{ fontStyle: "italic", fontSize: "var(--fs-head)", lineHeight: 1, color: "var(--c-ink)" }}>Cina</span>
+        <div style={{ display: "flex", flexDirection: "column", gap: 10, flex: "1 1 240px", maxWidth: 310, minWidth: 0 }}>
+          <div style={{ display: "flex", alignItems: "baseline", gap: 9 }}>
+            <span className="t-display" style={{ fontStyle: "italic", fontSize: "var(--fs-title)", lineHeight: 1, color: "var(--c-ink)" }}>Cina</span>
             <span className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "var(--c-ink-4)" }}>WATCH</span>
           </div>
-          <p style={{ fontSize: "var(--fs-body)", color: "var(--c-ink-3)", lineHeight: 1.6, margin: 0, maxWidth: 320 }}>
-            The studio in your pocket. Watch indie films, invest in productions, and follow the filmmakers building the next era of cinema.
+          <p style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-3)", lineHeight: 1.5, margin: 0, maxWidth: 280 }}>
+            Independent cinema to watch, back, and produce — all inside one studio.
           </p>
-          <div style={{ display: "flex", gap: 8, marginTop: 2, flexWrap: "wrap" }}>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
             {[
             { k: "x", label: "X / Twitter", href: "https://x.com/cina" },
             { k: "ig", label: "Instagram", href: "https://instagram.com/cina" },
@@ -92,12 +92,12 @@ function SiteFooter() {
             { k: "rd", label: "Reddit", href: "https://reddit.com/r/cina" },
             { k: "dc", label: "Discord", href: "https://discord.gg/cina" }].
             map((s) =>
-            <a key={s.k} href={s.href} target="_blank" rel="noreferrer" title={s.label} className="foot-soc"
+            <a key={s.k} href={s.href} target="_blank" rel="noreferrer" title={s.label} aria-label={s.label} className="foot-soc"
             style={{
-              width: 34, height: 34, borderRadius: "var(--r-2)",
-              border: "1px solid var(--c-line-2)",
+              width: 28, height: 28, borderRadius: "2px",
+              border: "1px solid var(--c-line)",
               display: "flex", alignItems: "center", justifyContent: "center",
-              color: "var(--c-ink-2)", textDecoration: "none",
+              color: "var(--c-ink-3)", textDecoration: "none",
               transition: "color .14s, border-color .14s, background .14s"
             }}>
               <SocialIcon kind={s.k} />
@@ -107,8 +107,8 @@ function SiteFooter() {
         </div>
 
         <div style={{
-          display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(124px, 1fr))", gap: "36px 40px",
-          flex: "3 1 540px", minWidth: 0
+          display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(108px, 1fr))", gap: "18px 24px",
+          flex: "3 1 480px", minWidth: 0
         }}>
           <FootCol title="WATCH" links={[
           { label: "Home", to: "" },
@@ -117,27 +117,25 @@ function SiteFooter() {
           { label: "Branched", to: "/branches" },
           { label: "Cast", to: "/cast" },
           { label: "Studios", to: "/studios" },
-          { label: "Festival", to: "/festival" },
-          { label: "Holder rooms", to: "/rooms" }]
+          { label: "Festival", to: "/festival" }]
           } />
           <FootCol title="INVEST" links={[
           { label: "Producer market", href: "Producers.html#market" },
           { label: "Catalog index", href: "Producers.html#index" },
           { label: "Auction floor", href: "Producers.html#auctions" },
-          { label: "My stakes & wallet", href: "Producers.html#portfolio" },
+          { label: "My stakes", href: "Producers.html#portfolio" },
           { label: "How it works", to: "/about/invest" }]
           } />
           <FootCol title="MAKE" links={[
+          { label: "Open Studio", href: "Cina.html" },
           { label: "Become a creator", to: "/apply" },
-          { label: "Open Studio", href: "Cina.html", ext: true },
-          { label: "Filmmaker handbook", to: "/about/handbook" },
-          { label: "Pricing & credits", to: "/about/pricing" },
-          { label: "Submit a film", to: "/about/submit" },
-          { label: "Found a studio", to: "/about/found" }]
+          { label: "Handbook", to: "/about/handbook" },
+          { label: "Pricing", to: "/about/pricing" },
+          { label: "Submit a film", to: "/about/submit" }]
           } />
           <FootCol title="COMPANY" links={[
           { label: "About", to: "/about" },
-          { label: "Blog", to: "/about/blog" },
+          { label: "Journal", to: "/about/blog" },
           { label: "Press", to: "/about/press" },
           { label: "Careers", to: "/about/careers" },
           { label: "Contact", to: "/about/contact" }]
@@ -145,23 +143,23 @@ function SiteFooter() {
         </div>
       </div>
 
-      {/* ── Legal strip ── */}
+      {/* ── Compact legal strip ── */}
       <div style={{
-        ...wrap, padding: "20px var(--gutter)",
-        display: "flex", gap: "12px 24px", alignItems: "center", flexWrap: "wrap"
+        ...wrap, padding: "12px var(--gutter)",
+        display: "flex", gap: "8px 20px", alignItems: "center", flexWrap: "wrap"
       }}>
-        <span style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-4)" }}>© {yr} Cina, Inc. · All films © their respective creators.</span>
+        <span style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-4)" }}>© {yr} Cina, Inc.</span>
         <a href="About.html" className="foot-lnk"
           style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-3)", textDecoration: "none" }}>
-          Architecture Manifesto
+          Manifesto
         </a>
-        <span style={{ flex: 1, minWidth: 16 }} />
-        <div style={{ display: "flex", gap: "10px 18px", fontSize: "var(--fs-label)", flexWrap: "wrap" }}>
+        <span style={{ flex: 1, minWidth: 12 }} />
+        <div style={{ display: "flex", gap: "8px 14px", fontSize: "var(--fs-label)", flexWrap: "wrap" }}>
           {[
           { l: "Terms", to: "/about/terms" },
           { l: "Privacy", to: "/about/privacy" },
           { l: "Cookies", to: "/about/cookies" },
-          { l: "Content guidelines", to: "/about/guidelines" },
+          { l: "Guidelines", to: "/about/guidelines" },
           { l: "DMCA", to: "/about/dmca" }].
           map((x) =>
           <button key={x.l} onClick={fNav(x.to)} className="foot-lnk" style={{

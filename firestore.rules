@@ -1,0 +1,145 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ─── Hardened Global Primitives ──────────────────────────────────
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidMood(m) {
+      return m is string && m in ['premiere', 'programmer', 'darkroom', 'midnight', 'daylight'];
+    }
+
+    function isValidGrade(g) {
+      return g is string && g in ['clean', 'kodak5219', 'noir', 'bleach', 'amber'];
+    }
+
+    // ─── Validation Blueprints ───────────────────────────────────────
+    function isValidUserProfile(data, uid) {
+      return data.keys().hasAll(['uid', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid', 'handle', 'email', 'mood',
+          'dockWidth', 'inspectorWidth', 'timelineHeight',
+          'inspectorCollapsed', 'timelineCollapsed', 'gradePreset',
+          'updatedAt'
+        ])
+        && data.uid is string && data.uid == uid
+        && data.updatedAt is string && data.updatedAt.size() <= 64
+        && (!('handle' in data) || (data.handle is string && data.handle.size() <= 80))
+        && (!('email' in data) || (data.email is string && data.email.size() <= 200))
+        && (!('mood' in data) || isValidMood(data.mood))
+        && (!('dockWidth' in data) || (data.dockWidth is number && data.dockWidth >= 200 && data.dockWidth <= 600))
+        && (!('inspectorWidth' in data) || (data.inspectorWidth is number && data.inspectorWidth >= 200 && data.inspectorWidth <= 600))
+        && (!('timelineHeight' in data) || (data.timelineHeight is number && data.timelineHeight >= 100 && data.timelineHeight <= 560))
+        && (!('inspectorCollapsed' in data) || (data.inspectorCollapsed is bool))
+        && (!('timelineCollapsed' in data) || (data.timelineCollapsed is bool))
+        && (!('gradePreset' in data) || isValidGrade(data.gradePreset));
+    }
+
+    function isValidWatchlistItem(data, uid, filmId) {
+      return data.keys().hasAll(['uid', 'filmId', 'addedAt'])
+        && data.keys().hasOnly(['uid', 'filmId', 'addedAt'])
+        && data.uid is string && data.uid == uid
+        && data.filmId is string && data.filmId == filmId && data.filmId.size() <= 128
+        && data.addedAt is string && data.addedAt.size() <= 64;
+    }
+
+    function isValidStudioProject(data, uid, projectId) {
+      return data.keys().hasAll(['uid', 'projectId', 'title', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'projectId', 'title', 'logline', 'genre', 'aspectRatio', 'gradePreset', 'updatedAt'])
+        && data.uid is string && data.uid == uid
+        && data.projectId is string && data.projectId == projectId && data.projectId.size() <= 128
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.updatedAt is string && data.updatedAt.size() <= 64
+        && (!('logline' in data) || (data.logline is string && data.logline.size() <= 600))
+        && (!('genre' in data) || (data.genre is string && data.genre.size() <= 64))
+        && (!('aspectRatio' in data) || (data.aspectRatio is string && data.aspectRatio.size() <= 16))
+        && (!('gradePreset' in data) || isValidGrade(data.gradePreset));
+    }
+
+    function isValidProducerStake(data, uid, poolId) {
+      return data.keys().hasAll(['uid', 'poolId', 'tier', 'amountUsd', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'poolId', 'tier', 'amountUsd', 'updatedAt'])
+        && data.uid is string && data.uid == uid
+        && data.poolId is string && data.poolId == poolId && data.poolId.size() <= 128
+        && data.tier is string && data.tier.size() >= 1 && data.tier.size() <= 64
+        && data.amountUsd is number && data.amountUsd >= 0 && data.amountUsd <= 10000000
+        && data.updatedAt is string && data.updatedAt.size() <= 64;
+    }
+
+    // ─── User Profile & Preferences (Strict PII Isolation) ───────────
+    match /users/{uid} {
+      allow get: if isOwner(uid) && isValidId(uid);
+      allow list: if false;
+      allow create: if isOwner(uid) && isValidId(uid) && isValidUserProfile(incoming(), uid);
+      allow update: if isOwner(uid) && isValidId(uid)
+        && isValidUserProfile(incoming(), uid)
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'handle', 'email', 'mood',
+          'dockWidth', 'inspectorWidth', 'timelineHeight',
+          'inspectorCollapsed', 'timelineCollapsed', 'gradePreset',
+          'updatedAt'
+        ]);
+      allow delete: if isOwner(uid) && isValidId(uid);
+
+      // ─── Watchlist Subcollection ───────────────────────────────────
+      match /watchlist/{filmId} {
+        allow get: if isOwner(uid) && isValidId(filmId);
+        allow list: if isOwner(uid) && resource.data.uid == request.auth.uid;
+        allow create: if isOwner(uid) && isValidId(filmId) && isValidWatchlistItem(incoming(), uid, filmId);
+        allow update: if isOwner(uid) && isValidId(filmId)
+          && isValidWatchlistItem(incoming(), uid, filmId)
+          && incoming().diff(existing()).affectedKeys().hasOnly(['addedAt']);
+        allow delete: if isOwner(uid) && isValidId(filmId);
+      }
+
+      // ─── Studio Projects Subcollection ─────────────────────────────
+      match /projects/{projectId} {
+        allow get: if isOwner(uid) && isValidId(projectId);
+        allow list: if isOwner(uid) && resource.data.uid == request.auth.uid;
+        allow create: if isOwner(uid) && isValidId(projectId) && isValidStudioProject(incoming(), uid, projectId);
+        allow update: if isOwner(uid) && isValidId(projectId)
+          && isValidStudioProject(incoming(), uid, projectId)
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'logline', 'genre', 'aspectRatio', 'gradePreset', 'updatedAt'
+          ]);
+        allow delete: if isOwner(uid) && isValidId(projectId);
+      }
+
+      // ─── Producer Stakes Subcollection ─────────────────────────────
+      match /stakes/{poolId} {
+        allow get: if isOwner(uid) && isValidId(poolId);
+        allow list: if isOwner(uid) && resource.data.uid == request.auth.uid;
+        allow create: if isOwner(uid) && isValidId(poolId) && isValidProducerStake(incoming(), uid, poolId);
+        allow update: if isOwner(uid) && isValidId(poolId)
+          && isValidProducerStake(incoming(), uid, poolId)
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'tier', 'amountUsd', 'updatedAt'
+          ]);
+        allow delete: if isOwner(uid) && isValidId(poolId);
+      }
+    }
+  }
+}

@@ -138,7 +138,7 @@ function WsDock({ id, onClose, onFull, tracks, setTracks, sel, onSelect, time, f
   );
 }
 
-function WsInspector({ clip, track, tracks, fidelity, takes, onRender, onOpen, setDock }) {
+function WsInspector({ clip, track, tracks, fidelity, takes, onRender, onOpen, setDock, onCollapse }) {
   if (!clip) return <div></div>;
   const isShot = track === "V1";
   const code = wsShotCode(clip);
@@ -153,7 +153,12 @@ function WsInspector({ clip, track, tracks, fidelity, takes, onRender, onOpen, s
   return (
     <div className="ws-scroll" style={{ borderLeft: "1px solid var(--c-line)", background: "var(--c-panel)", overflowY: "auto", minHeight: 0 }}>
       <div style={{ ...sec, gap: 10 }}>
-        <div className="ws-k">{isShot ? `Scene ${scene} · Shot ${code?.slice(-1)}` : `${track} · ${clip.kind}`}</div>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+          <div className="ws-k">{isShot ? `Scene ${scene} · Shot ${code?.slice(-1)}` : `${track} · ${clip.kind}`}</div>
+          {onCollapse && (
+            <button type="button" className="ws-btn ws-btn--ghost" style={{ height: 22, padding: "0 6px", fontSize: "var(--fs-label)" }} onClick={onCollapse} title="Collapse inspector" aria-label="Collapse inspector">×</button>
+          )}
+        </div>
         {isShot && <div style={{ aspectRatio: "16/9", borderRadius: "var(--r-2)", overflow: "hidden", position: "relative" }}><FrameThumb kind={clip.thumb} usePhoto/></div>}
         <div style={{ fontSize: "var(--fs-lead)", fontWeight: 600, lineHeight: 1.3 }}>{clip.label}</div>
         {sb && <div style={{ fontSize: "var(--fs-body)", color: "var(--c-ink-2)", lineHeight: 1.5, textWrap: "pretty" }}>{sb.desc}</div>}

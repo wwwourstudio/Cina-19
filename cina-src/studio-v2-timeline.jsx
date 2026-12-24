@@ -19,13 +19,45 @@ function wsClipAt(clips, t) {
   return clips.find(c => t >= c.start && t < c.start + c.dur) || null;
 }
 
-function WsPlayer({ tracks, time, total, playing, onToggle, onSeek, selected, fidelity }) {
+const WS_GRADE_PRESETS = [
+  { id: "clean", label: "Clean" },
+  { id: "kodak5219", label: "5219" },
+  { id: "noir", label: "Noir" },
+  { id: "bleach", label: "Bleach" },
+  { id: "amber", label: "Amber" },
+];
+
+function WsPlayer({ tracks, time, total, playing, onToggle, onSeek, selected, fidelity, gradePreset = "kodak5219", onGradePreset }) {
+  const gradeCanvasRef = useRefWT(null);
+  const gradeHandleRef = useRefWT(null);
   const shot = wsClipAt(tracks.V1, time) || tracks.V1[0];
   const title = wsClipAt(tracks.V2, time);
   const line = wsClipAt(tracks.A1, time);
   const fid = shot ? WS_FIDELITY[fidelity(shot)] : null;
   const isBoard = shot && (fidelity(shot) === "queued");
   const isAnim = shot && (fidelity(shot) === "draft");
+
+  useEffectWT(() => {
+    const canvas = gradeCanvasRef.current;
+    if (!canvas || !window.CinaEngines || typeof window.CinaEngines.mountFilmGradeGpuEngine !== "function") return;
+    let cancelled = false;
+    window.CinaEngines.mountFilmGradeGpuEngine(canvas, gradePreset).then((handle) => {
+      if (cancelled) { handle?.destroy?.(); return; }
+      gradeHandleRef.current = handle;
+    }).catch(() => {});
+    return () => {
+      cancelled = true;
+      gradeHandleRef.current?.destroy?.();
+      gradeHandleRef.current = null;
+    };
+  }, []);
+
+  useEffectWT(() => {
+    if (gradeHandleRef.current && typeof gradeHandleRef.current.setPreset === "function") {
+      gradeHandleRef.current.setPreset(gradePreset);
+    }
+  }, [gradePreset]);
+
   return (
     <div style={{ display: "flex", flexDirection: "column", minHeight: 0, flex: 1, gap: 10 }}>
       <div style={{ flex: 1, minHeight: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -33,21 +65,39 @@ function WsPlayer({ tracks, time, total, playing, onToggle, onSeek, selected, fi
           {shot && <div key={shot.id} style={{ position: "absolute", inset: 0, filter: isBoard ? "grayscale(1) contrast(1.3) brightness(.85)" : isAnim ? "saturate(.35)" : "none", animation: "wsFade .25s ease" }}>
             <FrameThumb kind={shot.thumb} usePhoto/>
           </div>}
-          {isBoard && <div style={{ position: "absolute", inset: 0, background: "repeating-linear-gradient(135deg, rgba(0,0,0,.0) 0 6px, rgba(0,0,0,.18) 6px 7px)" }}></div>}
-          {title && <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "var(--f-display)", fontSize: "6cqw", whiteSpace: "nowrap", letterSpacing: ".16em", color: tkc("ink"), textShadow: "0 2px 24px rgba(0,0,0,.7)" }}>{title.label.replace(/^TITLE:\s*/, "")}</div>}
-          {line && <div style={{ position: "absolute", left: 0, right: 0, bottom: "7%", textAlign: "center", fontSize: "clamp(12px, min(1.4vw, 18.2px), 17px)", color: tkc("white"), textShadow: "0 1px 6px rgba(0,0,0,.9)" }}>{line.label.split("—")[1]?.trim()}</div>}
+          <canvas ref={gradeCanvasRef} aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none", display: gradePreset === "clean" ? "none" : "block" }} />
+          {isBoard && <div style={{ position: "absolute", inset: 0, background: "repeating-linear-gradient(135deg, rgba(0,0,0,.0) 0 6px, rgba(0,0,0,.18) 6px 7px)", pointerEvents: "none" }}></div>}
+          {title && <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "var(--f-display)", fontSize: "6cqw", whiteSpace: "nowrap", letterSpacing: ".16em", color: tkc("ink"), textShadow: "0 2px 24px rgba(0,0,0,.7)", pointerEvents: "none" }}>{title.label.replace(/^TITLE:\s*/, "")}</div>}
+          {line && <div style={{ position: "absolute", left: 0, right: 0, bottom: "7%", textAlign: "center", fontSize: "clamp(12px, min(1.4vw, 18.2px), 17px)", color: tkc("white"), textShadow: "0 1px 6px rgba(0,0,0,.9)", pointerEvents: "none" }}>{line.label.split("—")[1]?.trim()}</div>}
           <div style={{ position: "absolute", top: 10, left: 10, right: 10, display: "flex", justifyContent: "space-between", alignItems: "center", pointerEvents: "none" }}>
             <span className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".16em", color: tkc("white"), background: "rgba(0,0,0,.55)", padding: "4px 8px", borderRadius: "var(--r-2)" }}>{shot ? shot.label : ""}</span>
             {fid && <span className="t-mono" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "var(--fs-label)", letterSpacing: ".16em", color: tkc("white"), background: "rgba(0,0,0,.55)", padding: "4px 8px", borderRadius: "var(--r-2)" }}><span style={{ width: 6, height: 6, borderRadius: "50%", background: fid.color }}></span>{fid.label.toUpperCase()}</span>}
           </div>
         </div>
       </div>
-      <div style={{ display: "flex", alignItems: "center", gap: 12, justifyContent: "center" }}>
-        <button onClick={() => onSeek(0)} className="ws-ctl" title="Start">⏮</button>
-        <button onClick={() => { const i = tracks.V1.findIndex(c => c === shot); const p = tracks.V1[Math.max(0, i - 1)]; p && onSeek(p.start); }} className="ws-ctl" title="Previous shot">◀︎◀︎</button>
-        <button onClick={onToggle} className="ws-ctl ws-ctl--play" title="Play / pause (Space)">{playing ? "❚❚" : "▶"}</button>
-        <button onClick={() => { const i = tracks.V1.findIndex(c => c === shot); const n = tracks.V1[i + 1]; n && onSeek(n.start); }} className="ws-ctl" title="Next shot">▶︎▶︎</button>
-        <span className="t-mono" style={{ fontSize: "var(--fs-body)", color: "var(--c-ink-2)", minWidth: 150, textAlign: "center" }}>{wsFmt(time)} <span style={{ color: "var(--c-ink-4)" }}>/ {wsFmt(total)}</span></span>
+      <div style={{ display: "flex", alignItems: "center", gap: 10, justifyContent: "space-between", flexWrap: "wrap" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+          <button onClick={() => onSeek(0)} className="ws-ctl" title="Start">⏮</button>
+          <button onClick={() => { const i = tracks.V1.findIndex(c => c === shot); const p = tracks.V1[Math.max(0, i - 1)]; p && onSeek(p.start); }} className="ws-ctl" title="Previous shot">◀︎◀︎</button>
+          <button onClick={onToggle} className="ws-ctl ws-ctl--play" title="Play / pause (Space)">{playing ? "❚❚" : "▶"}</button>
+          <button onClick={() => { const i = tracks.V1.findIndex(c => c === shot); const n = tracks.V1[i + 1]; n && onSeek(n.start); }} className="ws-ctl" title="Next shot">▶︎▶︎</button>
+          <span className="t-mono" style={{ fontSize: "var(--fs-body)", color: "var(--c-ink-2)", minWidth: 132, textAlign: "center" }}>{wsFmt(time)} <span style={{ color: "var(--c-ink-4)" }}>/ {wsFmt(total)}</span></span>
+        </div>
+        {onGradePreset && (
+          <div style={{ display: "flex", alignItems: "center", gap: 4 }} role="group" aria-label="Film grade look">
+            {WS_GRADE_PRESETS.map(p => (
+              <button
+                key={p.id}
+                type="button"
+                className="ws-grade-btn"
+                data-on={gradePreset === p.id ? "1" : "0"}
+                onClick={() => onGradePreset(p.id)}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -61,7 +111,7 @@ const WS_TRACKS = [
   { id: "A3", label: "Music", h: 24 },
 ];
 
-function WsTimeline({ tracks, total, time, onSeek, selectedId, onSelect, zoom, setZoom, proposal, fidelity, kind, onTracks }) {
+function WsTimeline({ tracks, total, time, onSeek, selectedId, onSelect, zoom, setZoom, proposal, fidelity, kind, onTracks, onCollapse }) {
   const scrollRef = useRefWT(null);
   const laneRef = useRefWT(null);
   const [drag, setDrag] = useStateWT(false);
@@ -130,6 +180,9 @@ function WsTimeline({ tracks, total, time, onSeek, selectedId, onSelect, zoom, s
         <label className="t-mono" style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "var(--fs-label)", color: "var(--c-ink-3)" }}>ZOOM
           <input type="range" min="1" max="4" step="0.5" value={zoom} onChange={e => setZoom(+e.target.value)} style={{ width: 90, accentColor: tkc("amber") }}/>
         </label>
+        {onCollapse && (
+          <button type="button" className="ws-btn ws-btn--ghost" style={{ height: 24, padding: "0 8px", fontSize: "var(--fs-label)" }} onClick={onCollapse} title="Collapse timeline" aria-label="Collapse timeline">↓ Hide</button>
+        )}
       </div>
       <div style={{ display: "flex", minHeight: 0, flex: 1 }}>
         <div style={{ width: 84, flexShrink: 0, borderRight: "1px solid var(--c-line)" }}>

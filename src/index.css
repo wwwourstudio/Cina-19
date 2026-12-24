@@ -159,9 +159,9 @@ header nav button,
   border-radius: 0 !important;
 }
 
-/* ─── Safe-Area Clearance for Scrollable Watch Pages ───────────────────── */
+/* ─── Clean Bottom Clearance for Scrollable Watch Pages ────────────────── */
 body[data-surface="watch"]:not([data-immersive-route="1"]) #main-content {
-  padding-bottom: 5.25rem;
+  padding-bottom: 0;
 }
 
 /* ─── Pure Animated Corner Orb & Expanded Drawer ──────────────────────── */

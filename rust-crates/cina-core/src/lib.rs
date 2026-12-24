@@ -23,6 +23,23 @@ pub struct WaterfallSplitResult {
     pub platform_cents: i64,
 }
 
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq)]
+pub struct LetterboxBars {
+    pub bar_px: u32,
+    pub active_height_px: u32,
+    pub ratio: f32,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq)]
+pub struct ColorGradeParams {
+    pub grain: f32,
+    pub halation: f32,
+    pub vignette: f32,
+    pub contrast: f32,
+    pub warmth: f32,
+    pub saturation: f32,
+}
+
 #[wasm_bindgen]
 pub fn usd_to_eth_x10000(usd_cents: i64) -> i64 {
     if usd_cents <= 0 {
@@ -40,6 +57,11 @@ pub fn eth_x10000_to_usd_cents(eth_x10000: i64) -> i64 {
     }
     let eth = (eth_x10000 as f64) / 10000.0;
     (eth * CINA_ETH_USD_RATE * 100.0).round() as i64
+}
+
+#[wasm_bindgen]
+pub fn clamp_i32(val: i32, min_val: i32, max_val: i32) -> i32 {
+    val.max(min_val).min(max_val)
 }
 
 /// Deterministic integer-cent split calculation matching CinaSplitRouter.sol basis points.
@@ -84,6 +106,103 @@ pub fn compute_waterfall_splits(
         cast_cents: cast as i64,
         platform_cents: platform as i64,
     }
+}
+
+/// Formats elapsed milliseconds into deterministic 24fps SMPTE timecode (HH:MM:SS:FF).
+#[wasm_bindgen]
+pub fn format_timecode_24fps(ms: u32) -> String {
+    let total_frames = (ms as u64 * 24) / 1000;
+    let frames = total_frames % 24;
+    let total_secs = total_frames / 24;
+    let secs = total_secs % 60;
+    let total_mins = total_secs / 60;
+    let mins = total_mins % 60;
+    let hours = total_mins / 60;
+    format!("{:02}:{:02}:{:02}:{:02}", hours, mins, secs, frames)
+}
+
+/// Computes symmetric anamorphic letterbox bar height for a viewport rectangle.
+pub fn compute_letterbox_bars(width_px: u32, height_px: u32, target_ratio: f32) -> LetterboxBars {
+    if width_px == 0 || height_px == 0 || !target_ratio.is_finite() || target_ratio <= 0.0 {
+        return LetterboxBars {
+            bar_px: 0,
+            active_height_px: height_px,
+            ratio: 1.7777778,
+        };
+    }
+    let current_ratio = (width_px as f32) / (height_px as f32);
+    if current_ratio >= target_ratio {
+        return LetterboxBars {
+            bar_px: 0,
+            active_height_px: height_px,
+            ratio: target_ratio,
+        };
+    }
+    let active_h = ((width_px as f32) / target_ratio).round().max(1.0) as u32;
+    let bar = height_px.saturating_sub(active_h) / 2;
+    LetterboxBars {
+        bar_px: bar,
+        active_height_px: height_px.saturating_sub(bar * 2),
+        ratio: target_ratio,
+    }
+}
+
+#[wasm_bindgen]
+pub fn compute_letterbox_bars_js(width_px: u32, height_px: u32, target_ratio: f32) -> JsValue {
+    let bars = compute_letterbox_bars(width_px, height_px, target_ratio);
+    serde_wasm_bindgen::to_value(&bars).unwrap_or(JsValue::NULL)
+}
+
+/// Returns canonical color-grade parameters for Cina 35mm film stock presets.
+pub fn grade_preset_params(preset_id: &str) -> ColorGradeParams {
+    match preset_id.trim().to_ascii_lowercase().as_str() {
+        "kodak5219" | "5219" => ColorGradeParams {
+            grain: 0.24,
+            halation: 0.34,
+            vignette: 0.38,
+            contrast: 1.08,
+            warmth: 0.14,
+            saturation: 1.04,
+        },
+        "noir" | "silver" => ColorGradeParams {
+            grain: 0.36,
+            halation: 0.18,
+            vignette: 0.56,
+            contrast: 1.28,
+            warmth: -0.02,
+            saturation: 0.0,
+        },
+        "bleach" | "bleach-bypass" => ColorGradeParams {
+            grain: 0.30,
+            halation: 0.22,
+            vignette: 0.44,
+            contrast: 1.24,
+            warmth: -0.06,
+            saturation: 0.52,
+        },
+        "amber" | "tungsten" => ColorGradeParams {
+            grain: 0.20,
+            halation: 0.46,
+            vignette: 0.40,
+            contrast: 1.06,
+            warmth: 0.28,
+            saturation: 1.08,
+        },
+        _ => ColorGradeParams {
+            grain: 0.0,
+            halation: 0.0,
+            vignette: 0.0,
+            contrast: 1.0,
+            warmth: 0.0,
+            saturation: 1.0,
+        },
+    }
+}
+
+#[wasm_bindgen]
+pub fn grade_preset_params_js(preset_id: &str) -> JsValue {
+    let params = grade_preset_params(preset_id);
+    serde_wasm_bindgen::to_value(&params).unwrap_or(JsValue::NULL)
 }
 
 /// Normalizes heterogeneous role JSON (`string` or `{filmId, as, lead, episodes}`) into display text.
@@ -146,7 +265,6 @@ pub fn remove_bg_chroma_luma_rgba(rgba: &mut [u8], width: u32, height: u32, tole
         return;
     }
 
-    // Average 4 corner pixels as background matte reference.
     let corners = [
         0usize,
         (w - 1) * 4,
@@ -189,8 +307,8 @@ mod tests {
 
     #[test]
     fn converts_usd_to_eth_deterministically() {
-        assert_eq!(usd_to_eth_x10000(320000), 10000); // $3,200.00 -> 1.0000 ETH
-        assert_eq!(usd_to_eth_x10000(25000), 781); // $250.00 -> 0.0781 ETH
+        assert_eq!(usd_to_eth_x10000(320000), 10000);
+        assert_eq!(usd_to_eth_x10000(25000), 781);
     }
 
     #[test]
@@ -207,5 +325,18 @@ mod tests {
             r.creator_cents + r.investors_cents + r.cast_cents + r.platform_cents,
             10001
         );
+    }
+
+    #[test]
+    fn formats_24fps_timecode() {
+        assert_eq!(format_timecode_24fps(0), "00:00:00:00");
+        assert_eq!(format_timecode_24fps(65_500), "00:01:05:12");
+    }
+
+    #[test]
+    fn computes_anamorphic_letterbox_bars() {
+        let bars = compute_letterbox_bars(1920, 1080, 2.39);
+        assert!(bars.bar_px > 130 && bars.bar_px < 145);
+        assert_eq!(bars.bar_px * 2 + bars.active_height_px, 1080);
     }
 }

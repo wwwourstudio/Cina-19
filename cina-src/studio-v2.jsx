@@ -25,9 +25,55 @@ const { useState: useStateWS, useEffect: useEffectWS, useRef: useRefWS, useMemo:
 .ws-k{font-family:var(--f-mono);font-size:var(--fs-label);letter-spacing:.16em;color:var(--c-ink-3);text-transform:uppercase}
 .ws-scroll::-webkit-scrollbar{width:8px;height:8px}.ws-scroll::-webkit-scrollbar-thumb{background:var(--c-line-2);border-radius:4px}
 .ws-chip{height:28px;padding:0 11px;border-radius:14px;border:1px solid var(--c-line-2);background:transparent;color:var(--c-ink-2);cursor:pointer;font-size:var(--fs-body);font-family:var(--f-sans);white-space:nowrap}
-.ws-chip:hover{border-color:var(--c-amber);color:var(--c-ink)}`;
+.ws-chip:hover{border-color:var(--c-amber);color:var(--c-ink)}
+.ws-split-v{width:6px;cursor:col-resize;background:transparent;position:relative;flex-shrink:0;touch-action:none;user-select:none;z-index:8}
+.ws-split-v::after{content:"";position:absolute;top:0;bottom:0;left:2.5px;width:1px;background:var(--c-line);transition:background .12s,width .12s,left .12s}
+.ws-split-v:hover::after,.ws-split-v[data-drag="1"]::after{left:2px;width:2px;background:var(--c-amber)}
+.ws-split-h{height:6px;cursor:row-resize;background:transparent;position:relative;flex-shrink:0;touch-action:none;user-select:none;z-index:8}
+.ws-split-h::after{content:"";position:absolute;left:0;right:0;top:2.5px;height:1px;background:var(--c-line);transition:background .12s,height .12s,top .12s}
+.ws-split-h:hover::after,.ws-split-h[data-drag="1"]::after{top:2px;height:2px;background:var(--c-amber)}
+.ws-restore-btn{height:26px;padding:0 9px;border:1px solid var(--c-line-2);border-radius:2px;background:var(--c-panel-2);color:var(--c-ink-2);cursor:pointer;font-family:var(--f-mono);font-size:var(--fs-label);letter-spacing:.08em;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.ws-restore-btn:hover{border-color:var(--c-amber);color:var(--c-ink)}
+.ws-grade-btn{height:26px;padding:0 8px;border:1px solid var(--c-line);border-radius:2px;background:transparent;color:var(--c-ink-3);cursor:pointer;font-family:var(--f-mono);font-size:var(--fs-label);letter-spacing:.06em;white-space:nowrap}
+.ws-grade-btn:hover{color:var(--c-ink);border-color:var(--c-line-3)}
+.ws-grade-btn[data-on="1"]{color:var(--c-amber);border-color:var(--c-amber);background:rgba(var(--accent-rgb),.1)}`;
   document.head.appendChild(s);
 })();
+
+const WS_LAYOUT_KEY = "cina:studio-layout-v1";
+const WS_DEFAULT_LAYOUT = {
+  dockWidth: 300,
+  inspectorWidth: 310,
+  timelineHeight: 262,
+  inspectorCollapsed: false,
+  timelineCollapsed: false,
+  gradePreset: "kodak5219",
+};
+
+function wsClamp(val, min, max) {
+  if (window.CinaEngines && typeof window.CinaEngines.clampInt === "function") {
+    return window.CinaEngines.clampInt(val, min, max);
+  }
+  return Math.max(min, Math.min(max, Math.round(val)));
+}
+
+function wsLoadLayout() {
+  try {
+    const raw = localStorage.getItem(WS_LAYOUT_KEY);
+    if (!raw) return { ...WS_DEFAULT_LAYOUT };
+    const parsed = JSON.parse(raw);
+    return {
+      dockWidth: wsClamp(Number(parsed.dockWidth) || WS_DEFAULT_LAYOUT.dockWidth, 220, 480),
+      inspectorWidth: wsClamp(Number(parsed.inspectorWidth) || WS_DEFAULT_LAYOUT.inspectorWidth, 240, 480),
+      timelineHeight: wsClamp(Number(parsed.timelineHeight) || WS_DEFAULT_LAYOUT.timelineHeight, 140, 440),
+      inspectorCollapsed: Boolean(parsed.inspectorCollapsed),
+      timelineCollapsed: Boolean(parsed.timelineCollapsed),
+      gradePreset: typeof parsed.gradePreset === "string" ? parsed.gradePreset : WS_DEFAULT_LAYOUT.gradePreset,
+    };
+  } catch {
+    return { ...WS_DEFAULT_LAYOUT };
+  }
+}
 
 // Rail: grouped by stage. dock = compact panel in workspace; otherwise opens the full legacy view.
 function wsRail(kind) {
@@ -122,9 +168,107 @@ function StudioWorkspace({ kind, activeView, setActiveView }) {
   const [fidOverride, setFidOverride] = useStateWS({});
   const [takes, setTakes] = useStateWS({});
   const [history, setHistory] = useStateWS([]);
+  const [layout, setLayout] = useStateWS(wsLoadLayout);
+  const [dragKind, setDragKind] = useStateWS(null);
+  const layoutRef = useRefWS(layout);
+  layoutRef.current = layout;
+  const saveTimerRef = useRefWS(null);
+
   const total = wsTotal(tracks);
   const sheet = activeView && activeView !== "chat" ? activeView : null;
   const [directorFull, setDirectorFull] = useStateWS(false);
+
+  const persistLayout = (next) => {
+    try {
+      localStorage.setItem(WS_LAYOUT_KEY, JSON.stringify(next));
+    } catch {}
+    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    saveTimerRef.current = setTimeout(() => {
+      if (window.CinaCloudDB && typeof window.CinaCloudDB.saveStudioLayout === "function") {
+        window.CinaCloudDB.saveStudioLayout(next);
+      }
+    }, 1400);
+  };
+
+  const updateLayout = (patch) => {
+    setLayout(prev => {
+      const next = { ...prev, ...patch };
+      persistLayout(next);
+      return next;
+    });
+  };
+
+  // Load any cloud-synced Studio layout on sign-in
+  useEffectWS(() => {
+    const onCloudLayout = (ev) => {
+      const remote = ev?.detail;
+      if (!remote || typeof remote !== "object") return;
+      setLayout(prev => ({
+        ...prev,
+        dockWidth: remote.dockWidth ? wsClamp(Number(remote.dockWidth), 220, 480) : prev.dockWidth,
+        inspectorWidth: remote.inspectorWidth ? wsClamp(Number(remote.inspectorWidth), 240, 480) : prev.inspectorWidth,
+        timelineHeight: remote.timelineHeight ? wsClamp(Number(remote.timelineHeight), 140, 440) : prev.timelineHeight,
+        inspectorCollapsed: typeof remote.inspectorCollapsed === "boolean" ? remote.inspectorCollapsed : prev.inspectorCollapsed,
+        timelineCollapsed: typeof remote.timelineCollapsed === "boolean" ? remote.timelineCollapsed : prev.timelineCollapsed,
+        gradePreset: typeof remote.gradePreset === "string" ? remote.gradePreset : prev.gradePreset,
+      }));
+    };
+    window.addEventListener("cina:studio-layout-synced", onCloudLayout);
+    return () => {
+      window.removeEventListener("cina:studio-layout-synced", onCloudLayout);
+      if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    };
+  }, []);
+
+  // Pick up any inline prompt forwarded from openCinaAiChat
+  useEffectWS(() => {
+    try {
+      const pending = sessionStorage.getItem("cina:pending-studio-prompt");
+      if (pending) {
+        sessionStorage.removeItem("cina:pending-studio-prompt");
+        setTimeout(() => {
+          const el = document.getElementById("ws-director-input");
+          if (el) { el.value = pending; el.focus(); }
+        }, 120);
+      }
+    } catch {}
+  }, []);
+
+  // Drag-resize handler with pointer capture
+  const startResize = (which, e) => {
+    e.preventDefault();
+    const target = e.currentTarget;
+    if (target && target.setPointerCapture) {
+      try { target.setPointerCapture(e.pointerId); } catch {}
+    }
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const snap = { ...layoutRef.current };
+    setDragKind(which);
+
+    const onMove = (ev) => {
+      if (which === "dock") {
+        const w = wsClamp(snap.dockWidth + (ev.clientX - startX), 220, 480);
+        setLayout(prev => ({ ...prev, dockWidth: w }));
+      } else if (which === "inspector") {
+        const w = wsClamp(snap.inspectorWidth - (ev.clientX - startX), 240, 480);
+        setLayout(prev => ({ ...prev, inspectorWidth: w }));
+      } else if (which === "timeline") {
+        const h = wsClamp(snap.timelineHeight - (ev.clientY - startY), 140, 440);
+        setLayout(prev => ({ ...prev, timelineHeight: h }));
+      }
+    };
+
+    const onUp = () => {
+      setDragKind(null);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      persistLayout(layoutRef.current);
+    };
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+  };
 
   const fidelity = (c) => {
     if (fidOverride[c.id]) return fidOverride[c.id];
@@ -237,10 +381,18 @@ function StudioWorkspace({ kind, activeView, setActiveView }) {
   }
 
   const selClip = (tracks[sel.track] || []).find(c => c.id === sel.id) || tracks.V1[0];
+  const cols = [
+    "56px",
+    dock ? `${layout.dockWidth}px` : null,
+    dock ? "6px" : null,
+    "minmax(0, 1fr)",
+    layout.inspectorCollapsed ? null : "6px",
+    layout.inspectorCollapsed ? null : `${layout.inspectorWidth}px`,
+  ].filter(Boolean).join(" ");
 
   return (
-    <div style={{ flex: 1, minHeight: 0, display: "grid", gridTemplateRows: "minmax(0, 1fr) auto", background: "var(--c-bg)" }}>
-      <div style={{ display: "grid", gridTemplateColumns: `56px ${dock ? "300px " : ""}minmax(0, 1fr) clamp(280px, 24vw, 340px)`, minHeight: 0 }}>
+    <div style={{ flex: 1, minHeight: 0, display: "grid", gridTemplateRows: layout.timelineCollapsed ? "minmax(0, 1fr) auto" : `minmax(0, 1fr) 6px ${layout.timelineHeight}px`, background: "var(--c-bg)" }}>
+      <div style={{ display: "grid", gridTemplateColumns: cols, minHeight: 0 }}>
         {/* Rail */}
         <div className="ws-scroll" style={{ borderRight: "1px solid var(--c-line)", display: "flex", flexDirection: "column", alignItems: "center", padding: "10px 0", gap: 2, overflowY: "auto", overflowX: "hidden" }}>
           {railGroups.map((g, gi) => (
@@ -257,17 +409,115 @@ function StudioWorkspace({ kind, activeView, setActiveView }) {
         </div>
         {/* Dock */}
         {dock && <WsDock id={dock} onClose={() => setDock(null)} onFull={() => setActiveView(dock)} tracks={tracks} setTracks={setTracks} sel={selClip} onSelect={onSelect} time={time} fidelity={fidelity} onRender={startRender} setProposal={setProposal}/>}
+        {dock && (
+          <div
+            className="ws-split-v"
+            data-drag={dragKind === "dock" ? "1" : "0"}
+            onPointerDown={(e) => startResize("dock", e)}
+            onDoubleClick={() => updateLayout({ dockWidth: WS_DEFAULT_LAYOUT.dockWidth })}
+            title="Drag to resize dock · double-click to reset"
+            role="separator"
+            aria-orientation="vertical"
+          />
+        )}
         {/* Center: player + Director */}
-        <div style={{ display: "flex", flexDirection: "column", minHeight: 0, minWidth: 0, padding: "14px 18px 12px", gap: 12, position: "relative" }}>
-          <WsPlayer tracks={viewTracks} time={time} total={wsTotal(viewTracks)} playing={playing} onToggle={() => setPlaying(p => !p)} onSeek={seek} fidelity={fidelity}/>
+        <div style={{ display: "flex", flexDirection: "column", minHeight: 0, minWidth: 0, padding: "12px 16px 10px", gap: 10, position: "relative" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 26 }}>
+            <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-4)", letterSpacing: ".12em" }}>
+              {dock ? WS_VIEW_TITLES[dock]?.toUpperCase() || dock.toUpperCase() : "MONITOR"}
+            </span>
+            <span style={{ flex: 1 }} />
+            {!dock && (
+              <button type="button" className="ws-restore-btn" onClick={() => setDock("script")} title="Show tool dock">
+                + Tools
+              </button>
+            )}
+            {layout.timelineCollapsed && (
+              <button type="button" className="ws-restore-btn" onClick={() => updateLayout({ timelineCollapsed: false })} title="Show timeline">
+                ↑ Timeline
+              </button>
+            )}
+            {layout.inspectorCollapsed && (
+              <button type="button" className="ws-restore-btn" onClick={() => updateLayout({ inspectorCollapsed: false })} title="Show inspector">
+                Inspector →
+              </button>
+            )}
+          </div>
+          <WsPlayer
+            tracks={viewTracks}
+            time={time}
+            total={wsTotal(viewTracks)}
+            playing={playing}
+            onToggle={() => setPlaying(p => !p)}
+            onSeek={seek}
+            fidelity={fidelity}
+            gradePreset={layout.gradePreset}
+            onGradePreset={(gradePreset) => updateLayout({ gradePreset })}
+          />
           <WsDirectorBar proposal={proposal} onPropose={(txt) => setProposal(wsPropose(txt, tracks, sel.track === "V1" ? sel.id : null))} onAccept={accept} onReject={() => setProposal(null)} onOpenFull={() => setDirectorFull(true)} canUndo={history.length > 0} onUndo={undo} lastChange={history[0]?.text}/>
         </div>
-        {/* Inspector */}
-        <WsInspector clip={selClip} track={sel.track} tracks={tracks} fidelity={fidelity} takes={takes[selClip?.id] || []} onRender={startRender} onOpen={setActiveView} setDock={setDock}/>
+        {/* Inspector divider + panel */}
+        {!layout.inspectorCollapsed && (
+          <div
+            className="ws-split-v"
+            data-drag={dragKind === "inspector" ? "1" : "0"}
+            onPointerDown={(e) => startResize("inspector", e)}
+            onDoubleClick={() => updateLayout({ inspectorWidth: WS_DEFAULT_LAYOUT.inspectorWidth })}
+            title="Drag to resize inspector · double-click to reset"
+            role="separator"
+            aria-orientation="vertical"
+          />
+        )}
+        {!layout.inspectorCollapsed && (
+          <WsInspector
+            clip={selClip}
+            track={sel.track}
+            tracks={tracks}
+            fidelity={fidelity}
+            takes={takes[selClip?.id] || []}
+            onRender={startRender}
+            onOpen={setActiveView}
+            setDock={setDock}
+            onCollapse={() => updateLayout({ inspectorCollapsed: true })}
+          />
+        )}
       </div>
-      <div style={{ height: 262, display: "flex", flexDirection: "column", minHeight: 0 }}>
-        <WsTimeline tracks={viewTracks} total={wsTotal(viewTracks)} time={Math.min(time, wsTotal(viewTracks))} onSeek={seek} selectedId={sel.id} onSelect={onSelect} zoom={zoom} setZoom={setZoom} proposal={proposal} fidelity={fidelity} kind={kind} onTracks={setTracks}/>
-      </div>
+      {/* Timeline divider + panel */}
+      {layout.timelineCollapsed ? (
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "6px 14px", borderTop: "1px solid var(--c-line)", background: "var(--c-panel)" }}>
+          <span className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".14em", color: "var(--c-ink-4)" }}>TIMELINE COLLAPSED · {wsFmt(time)} / {wsFmt(total)}</span>
+          <button type="button" className="ws-restore-btn" onClick={() => updateLayout({ timelineCollapsed: false })}>Expand Timeline ↑</button>
+        </div>
+      ) : (
+        <>
+          <div
+            className="ws-split-h"
+            data-drag={dragKind === "timeline" ? "1" : "0"}
+            onPointerDown={(e) => startResize("timeline", e)}
+            onDoubleClick={() => updateLayout({ timelineHeight: WS_DEFAULT_LAYOUT.timelineHeight })}
+            title="Drag to resize timeline · double-click to reset"
+            role="separator"
+            aria-orientation="horizontal"
+          />
+          <div style={{ display: "flex", flexDirection: "column", minHeight: 0, overflow: "hidden" }}>
+            <WsTimeline
+              tracks={viewTracks}
+              total={wsTotal(viewTracks)}
+              time={Math.min(time, wsTotal(viewTracks))}
+              onSeek={seek}
+              selectedId={sel.id}
+              onSelect={onSelect}
+              zoom={zoom}
+              setZoom={setZoom}
+              proposal={proposal}
+              fidelity={fidelity}
+              kind={kind}
+              onTracks={setTracks}
+              onCollapse={() => updateLayout({ timelineCollapsed: true })}
+            />
+          </div>
+        </>
+      )}
     </div>
   );
 }
