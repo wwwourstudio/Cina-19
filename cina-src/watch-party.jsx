@@ -411,7 +411,7 @@ function WatchPartyPage({ filmId }) {
             <div className="t-mono" style={{ fontSize: "0.64rem", letterSpacing: ".15em", color: "var(--c-ink-3)", textTransform: "uppercase" }}>
               {visLabel} · Room {roomSlug.slice(0, 18)}
             </div>
-            <div style={{ fontFamily: "var(--f-display)", fontStyle: "italic", fontSize: "clamp(1.1rem, 1.5vw, 1.4rem)", color: "var(--c-ink)", lineHeight: 1.15 }}>
+            <div style={{ fontFamily: "var(--f-display)", fontStyle: "italic", fontSize: "clamp(1.1rem, min(1.5vw, 19.5px), 1.4rem)", color: "var(--c-ink)", lineHeight: 1.15 }}>
               {partyName}
             </div>
           </div>
@@ -558,7 +558,7 @@ function WatchPartyPage({ filmId }) {
                   <span className="t-mono" style={{ fontSize: "0.65rem", letterSpacing: ".14em", color: "var(--c-amber)", textTransform: "uppercase" }}>
                     Now Screening · {film.year} · {film.runtime}
                   </span>
-                  <div style={{ fontFamily: "var(--f-display)", fontStyle: "italic", fontSize: "clamp(1.35rem, 2.3vw, 2.2rem)", lineHeight: 1.05, color: "var(--c-ink)" }}>
+                  <div style={{ fontFamily: "var(--f-display)", fontStyle: "italic", fontSize: "clamp(1.35rem, min(2.3vw, 29.9px), 2.2rem)", lineHeight: 1.05, color: "var(--c-ink)" }}>
                     {film.title}
                   </div>
                 </div>
@@ -911,7 +911,7 @@ function WatchPartyPage({ filmId }) {
         <div className="pm-dossier">
           <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
             <span className="pm-k"><b>Screening Dossier</b> · {creatorName}</span>
-            <h1 className="pm-xl" style={{ fontSize: "clamp(2.1rem, 3.6vw, 3.35rem)" }}>{film.title}</h1>
+            <h1 className="pm-xl" style={{ fontSize: "clamp(2.1rem, min(3.6vw, 46.8px), 3.35rem)" }}>{film.title}</h1>
             <div className="pm-hero__meta">
               <span>{film.year}</span>
               {(film.genre || [])[0] && <span>{film.genre[0]}</span>}
@@ -923,7 +923,7 @@ function WatchPartyPage({ filmId }) {
 
             {directorNote && (
               <div className="pm-quote" style={{ marginTop: "0.35rem" }}>
-                <blockquote style={{ fontSize: "clamp(0.98rem, 1.2vw, 1.16rem)" }}>“{directorNote}”</blockquote>
+                <blockquote style={{ fontSize: "clamp(0.98rem, min(1.2vw, 15.6px), 1.16rem)" }}>“{directorNote}”</blockquote>
                 <span className="pm-k"><b>Cina Programmer’s Note</b> · Curated Screening</span>
               </div>
             )}

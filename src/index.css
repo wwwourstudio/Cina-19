@@ -3,10 +3,15 @@
 @import "./styles/pro-mobile.css";
 @import "./styles/watch-skin.css";
 
-/* ─── Fluid Viewport Root & Percentage Governance ──────────────────────── */
+/* ─── Fluid Viewport Root & Percentage Governance (maxed at 1300px wide) ─── */
 html {
-  font-size: clamp(87.5%, 0.42vw + 0.68rem, 118%);
+  font-size: clamp(87.5%, calc(min(0.42vw, 5.46px) + 0.68rem), 102.125%);
   width: 100%;
+}
+@media (min-width: 1300px) {
+  html {
+    font-size: 102.125%;
+  }
 }
 
 /* ─── Surface Scroll & Viewport Governance ─────────────────────────────── */

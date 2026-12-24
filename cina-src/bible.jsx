@@ -221,7 +221,7 @@ function EditableHeadline({ value, onChange }) {
       style={{
         width: "100%", padding: "2px 0 4px", background: "transparent", borderTop: "none", borderLeft: "none", borderRight: "none",
         outline: "none", color: "var(--c-ink)",
-        fontFamily: "var(--f-display)", fontSize: "clamp(1.75rem, 3vw, 2.5rem)", fontWeight: 400,
+        fontFamily: "var(--f-display)", fontSize: "clamp(1.75rem, min(3vw, 39px), 2.5rem)", fontWeight: 400,
         letterSpacing: "-0.02em", lineHeight: 1.05, textTransform: "uppercase",
       }}/>
   );

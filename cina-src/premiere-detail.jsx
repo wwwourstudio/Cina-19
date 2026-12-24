@@ -218,7 +218,7 @@ function PmStudioProfile({ id }) {
               return (
                 <button key={u.id} onClick={() => pmToggleReminder(`up:${studio.id}:${u.id}`, { label: u.title, sub: studio.name, date: u.date, to: `/studios/${studio.id}` })}>
                   <span className="pm-k"><b>{u.date.slice(5).replace("-", "/")}</b></span>
-                  <span className="pm-index__name" style={{ fontSize: "clamp(24px, 2.6vw, 38px)" }}>{u.title}</span>
+                  <span className="pm-index__name" style={{ fontSize: "clamp(24px, min(2.6vw, 33.8px), 38px)" }}>{u.title}</span>
                   <span className="pm-k">{pmHasReminder(`up:${studio.id}:${u.id}`) ? <b>✓ Reminder set · </b> : null}{u.kind}{d ? ` · ${d.name}` : ""}</span>
                 </button>
               );

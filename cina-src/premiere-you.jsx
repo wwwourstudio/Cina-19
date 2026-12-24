@@ -304,7 +304,7 @@ function PmSearch() {
             {others.map(o => (
               <button key={o.id} onClick={() => pmGo(o.to)}>
                 <span className="pm-k"><b>{o.cls}</b></span>
-                <span className="pm-index__name" style={{ fontSize: "clamp(22px, 2.2vw, 32px)" }}>{o.label}</span>
+                <span className="pm-index__name" style={{ fontSize: "clamp(22px, min(2.2vw, 28.6px), 32px)" }}>{o.label}</span>
                 <span className="pm-k">{o.hint} →</span>
               </button>
             ))}

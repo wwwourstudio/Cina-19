@@ -87,7 +87,7 @@ function StudioTokenPage({ studioId }) {
             <span style={{ width: 56, height: 56, borderRadius: "var(--r-2)", background: t.color, display: "grid", placeItems: "center", color: tkc("white"), fontFamily: "var(--f-display)", fontStyle: "italic", fontSize: "var(--fs-title)", flex: "0 0 auto" }}>{s.name[0]}</span>
             <div style={{ minWidth: 0 }}>
               <div className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "var(--c-ink-3)", marginBottom: 7 }}>STUDIO EQUITY · {t.chain.toUpperCase()}</div>
-              <h1 className="t-display" style={{ fontStyle: "italic", fontWeight: 400, fontSize: "clamp(32px,4vw,50px)", margin: 0, letterSpacing: "-0.02em", lineHeight: 1 }}>
+              <h1 className="t-display" style={{ fontStyle: "italic", fontWeight: 400, fontSize: "clamp(32px,min(4vw, 52px),50px)", margin: 0, letterSpacing: "-0.02em", lineHeight: 1 }}>
                 {t.ticker}
               </h1>
             </div>

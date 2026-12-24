@@ -162,7 +162,7 @@ function CompanyBlogPage() {
         </div>
         <div style={{ padding: "clamp(20px, 3vw, 36px)", display: "flex", flexDirection: "column", justifyContent: "center" }}>
           <div className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-4)", letterSpacing: ".16em", marginBottom: 12 }}>{feat.date.toUpperCase()} · {feat.read.toUpperCase()}</div>
-          <div className="t-display" style={{ fontStyle: "italic", fontSize: "clamp(22px, 2.6vw, 30px)", lineHeight: 1.12, letterSpacing: "-0.01em", marginBottom: 12, textWrap: "balance" }}>{feat.title}</div>
+          <div className="t-display" style={{ fontStyle: "italic", fontSize: "clamp(22px, min(2.6vw, 33.8px), 30px)", lineHeight: 1.12, letterSpacing: "-0.01em", marginBottom: 12, textWrap: "balance" }}>{feat.title}</div>
           <div style={{ fontSize: "var(--fs-body)", color: "var(--c-ink-3)", lineHeight: 1.6 }}>{feat.excerpt}</div>
           <div className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-amber)", letterSpacing: ".16em", marginTop: 18 }}>READ →</div>
         </div>
@@ -231,7 +231,7 @@ function CompanyBlogPostPage({ slug }) {
 
       {/* Masthead */}
       <div className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "var(--c-amber)", marginBottom: 16 }}>{post.tag}</div>
-      <h1 className="t-display" style={{ fontSize: "clamp(30px, 5vw, 46px)", fontStyle: "italic", fontWeight: 400, lineHeight: 1.08, margin: "0 0 22px", letterSpacing: "-0.02em", color: "var(--c-ink)", textWrap: "balance" }}>{post.title}</h1>
+      <h1 className="t-display" style={{ fontSize: "clamp(30px, min(5vw, 65px), 46px)", fontStyle: "italic", fontWeight: 400, lineHeight: 1.08, margin: "0 0 22px", letterSpacing: "-0.02em", color: "var(--c-ink)", textWrap: "balance" }}>{post.title}</h1>
       <div style={{ display: "flex", alignItems: "center", gap: 10, paddingBottom: 26, marginBottom: 4, borderBottom: "1px solid var(--c-line-2)" }} className="t-mono">
         <span style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-2)", letterSpacing: ".08em" }}>{post.author}</span>
         <span style={{ color: "var(--c-line-3)" }}>·</span>
@@ -247,10 +247,10 @@ function CompanyBlogPostPage({ slug }) {
       <article>
         {(post.body || []).map((block, i) => {
           const [kind, text] = block;
-          if (kind === "h") return <h2 key={i} className="t-display" style={{ fontStyle: "italic", fontWeight: 500, fontSize: "clamp(22px, 3vw, 28px)", letterSpacing: "-0.01em", color: "var(--c-ink)", margin: "40px 0 14px", lineHeight: 1.2 }}>{text}</h2>;
+          if (kind === "h") return <h2 key={i} className="t-display" style={{ fontStyle: "italic", fontWeight: 500, fontSize: "clamp(22px, min(3vw, 39px), 28px)", letterSpacing: "-0.01em", color: "var(--c-ink)", margin: "40px 0 14px", lineHeight: 1.2 }}>{text}</h2>;
           if (kind === "quote") return (
             <blockquote key={i} style={{ margin: "32px 0", padding: "4px 0 4px 24px", borderLeft: "2px solid var(--c-amber)" }}>
-              <span className="t-display" style={{ fontStyle: "italic", fontSize: "clamp(20px, 2.6vw, 25px)", lineHeight: 1.4, color: "var(--c-ink)", textWrap: "pretty" }}>{text}</span>
+              <span className="t-display" style={{ fontStyle: "italic", fontSize: "clamp(20px, min(2.6vw, 33.8px), 25px)", lineHeight: 1.4, color: "var(--c-ink)", textWrap: "pretty" }}>{text}</span>
             </blockquote>
           );
           return <p key={i} style={{ fontSize: "var(--fs-lead)", lineHeight: 1.72, color: "var(--c-ink-2)", margin: "0 0 22px", textWrap: "pretty" }}>{text}</p>;

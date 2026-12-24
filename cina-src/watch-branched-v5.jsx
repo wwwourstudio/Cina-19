@@ -270,7 +270,7 @@ function BranchCutWatchV5({ tree, cut, film, accent, onClose, onEnter }) {
             <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: accent, letterSpacing: ".16em", fontWeight: 700, padding: "4px 9px", border: `1px solid ${accent}77`, borderRadius: "var(--r-1)", background: "rgba(8,8,10,.4)" }}>⑂ A BRANCH OF {tree.title.toUpperCase()}</span>
             <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-2)", letterSpacing: ".16em" }}>{cut.tag} · {pctLabel} OF ROOMS</span>
           </div>
-          <h1 className="t-display" style={{ fontStyle: "italic", fontSize: "clamp(44px,6vw,88px)", lineHeight: 0.95, margin: "0 0 16px", letterSpacing: "-0.02em", textShadow: "0 4px 30px rgba(0,0,0,.6)" }}>{cut.name}</h1>
+          <h1 className="t-display" style={{ fontStyle: "italic", fontSize: "clamp(44px,min(6vw, 78px),88px)", lineHeight: 0.95, margin: "0 0 16px", letterSpacing: "-0.02em", textShadow: "0 4px 30px rgba(0,0,0,.6)" }}>{cut.name}</h1>
           {/* glyph path */}
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 16, flexWrap: "wrap" }}>
             {cut.opts.map((o, k) => (
@@ -476,7 +476,7 @@ function BranchedWatchV5({ filmId }) {
               {(film && film.year) ? `${film.year} · ` : ""}{tree.totalRuntimeMin} MIN · {genres.join(" / ").toUpperCase() || "ONE STORY, MANY CUTS"}
             </span>
           </div>
-          <h1 className="t-display" style={{ fontStyle: "italic", fontSize: "clamp(56px, 7vw, 104px)", lineHeight: 0.95, margin: "0 0 18px", letterSpacing: "-0.02em", textShadow: "0 4px 30px rgba(0,0,0,.6)" }}>{tree.title}</h1>
+          <h1 className="t-display" style={{ fontStyle: "italic", fontSize: "clamp(56px, min(7vw, 91px), 104px)", lineHeight: 0.95, margin: "0 0 18px", letterSpacing: "-0.02em", textShadow: "0 4px 30px rgba(0,0,0,.6)" }}>{tree.title}</h1>
           <p style={{ fontSize: "var(--fs-lead)", lineHeight: 1.5, color: "var(--c-ink)", margin: "0 0 8px", maxWidth: 580, textShadow: "0 2px 12px rgba(0,0,0,.7)" }}>{synopsis}</p>
           <div style={{ display: "flex", gap: 14, fontSize: "var(--fs-body)", color: "var(--c-ink-2)", marginBottom: 28, alignItems: "center", flexWrap: "wrap" }}>
             <span className="t-mono">{tree.director}</span>

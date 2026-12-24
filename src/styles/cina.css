@@ -536,7 +536,7 @@ button:disabled, [aria-disabled="true"] {
   .m-stack > aside { position: static !important; }
   .m-2col { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
   .m-wrap { flex-wrap: wrap !important; row-gap: 10px; }
-  .m-h1 { font-size: clamp(40px, 11vw, 76px) !important; }
+  .m-h1 { font-size: clamp(40px, min(11vw, 143px), 76px) !important; }
   .m-pad { padding-left: 16px !important; padding-right: 16px !important; }
   .m-stack > * { border-right: none !important; }
   .sv-toolbar__note { display: none; }

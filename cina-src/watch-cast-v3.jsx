@@ -246,7 +246,7 @@ function ActorProfilePageV3({ id }) {
           {/* Identity */}
           <div style={{ display: "flex", flexDirection: "column", gap: 12, paddingBottom: 4 }}>
             <span style={{ fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", color: accent, letterSpacing: ".16em", textTransform: "uppercase" }}>{actor.archetype} · {actor.handle}</span>
-            <h1 className="m-h1" style={{ fontFamily: "var(--f-display)", fontStyle: "italic", fontSize: "clamp(44px, 5.4vw, 88px)", fontWeight: 500, letterSpacing: "-0.03em", margin: 0, lineHeight: 0.94, overflowWrap: "break-word", minWidth: 0 }}>{actor.name}</h1>
+            <h1 className="m-h1" style={{ fontFamily: "var(--f-display)", fontStyle: "italic", fontSize: "clamp(44px, min(5.4vw, 70.2px), 88px)", fontWeight: 500, letterSpacing: "-0.03em", margin: 0, lineHeight: 0.94, overflowWrap: "break-word", minWidth: 0 }}>{actor.name}</h1>
             <p style={{ fontSize: "var(--fs-lead)", color: "var(--c-ink-2)", maxWidth: 580, lineHeight: 1.5, margin: "2px 0 0" }}>{actor.bio}</p>
 
             {V3_PRODUCTION[actor.id] && (

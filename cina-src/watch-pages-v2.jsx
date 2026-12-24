@@ -259,7 +259,7 @@ function SearchResultsPage() {
           style={{
             flex: 1, minWidth: 0, background: "transparent", border: "none", outline: "none",
             color: "var(--c-ink)", fontFamily: "var(--f-display)", fontStyle: "italic",
-            fontSize: "clamp(22px, 6vw, 34px)", letterSpacing: "-0.02em",
+            fontSize: "clamp(22px, min(6vw, 78px), 34px)", letterSpacing: "-0.02em",
           }}
         />
         {q && (

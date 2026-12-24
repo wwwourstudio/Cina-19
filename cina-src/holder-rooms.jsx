@@ -1039,7 +1039,7 @@ function HolderRoomsPage() {
                         color: "var(--c-ink)",
                         fontFamily: "var(--f-display)",
                         fontStyle: "italic",
-                        fontSize: "clamp(1.15rem, 1.7vw, 1.55rem)",
+                        fontSize: "clamp(1.15rem, min(1.7vw, 22.1px), 1.55rem)",
                         cursor: "pointer",
                       }}
                     >

@@ -204,7 +204,7 @@ function SponsorAd({ s, isMobile }) {
       <span aria-hidden="true" className="t-display" style={{
         position: "absolute", right: isMobile ? -20 : "-2%", bottom: isMobile ? 44 : 18,
         fontStyle: "italic", fontWeight: 400, lineHeight: 0.8, letterSpacing: "-0.02em",
-        fontSize: isMobile ? 130 : "clamp(180px, 24vw, 320px)", whiteSpace: "nowrap",
+        fontSize: isMobile ? 130 : "clamp(180px, min(24vw, 312px), 320px)", whiteSpace: "nowrap",
         color: "transparent", WebkitTextStroke: `1px color-mix(in oklab, ${acc} 34%, transparent)`,
         userSelect: "none", pointerEvents: "none",
       }}>{sp.name}</span>
@@ -230,7 +230,7 @@ function SponsorAd({ s, isMobile }) {
           {/* Split wordmark: solid name over its role, set like a lens barrel engraving */}
           <div className="t-display" style={{
             fontStyle: "italic", fontWeight: 400, color: "var(--c-ink)",
-            fontSize: isMobile ? "clamp(46px, 12vw, 62px)" : "clamp(44px, 6vw, 96px)",
+            fontSize: isMobile ? "clamp(46px, min(12vw, 156px), 62px)" : "clamp(44px, min(6vw, 78px), 96px)",
             lineHeight: 0.92, letterSpacing: "-0.02em", marginBottom: 12, textWrap: "balance", overflowWrap: "break-word",
           }}>{sp.name}</div>
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 18 }}>
@@ -413,7 +413,7 @@ function PromoSlideshow() {
                   {isSponsor && <div aria-hidden="true" style={{ width: 54, height: 2, borderRadius: "var(--r-1)", background: `color-mix(in oklab, ${s.accent} 70%, transparent)`, margin: "0 auto 20px" }}></div>}
                   <div className="t-display" style={{
                     fontStyle: "italic", fontWeight: 400, color: "var(--c-ink)",
-                    fontSize: isMobile ? "clamp(36px, 9.5vw, 48px)" : "clamp(44px, 4.4vw, 68px)",
+                    fontSize: isMobile ? "clamp(36px, min(9.5vw, 123.5px), 48px)" : "clamp(44px, min(4.4vw, 57.2px), 68px)",
                     lineHeight: 0.97, letterSpacing: "-0.02em", marginBottom: 16, textWrap: "balance",
                   }}>{s.title}{fullBleed ? "." : ""}</div>
                   <p style={{

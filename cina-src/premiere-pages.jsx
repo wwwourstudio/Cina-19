@@ -72,7 +72,7 @@ function PmFilm({ filmId }) {
           <div id="player-anchor" style={{ background: tkc("black") }}><div style={{ maxWidth: "var(--w-page)", margin: "0 auto" }}><Player film={film} autoplay={!film.free}/></div></div>
           <header className="pm-wrap" style={{ paddingTop: 28, display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: 20 }}>
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              <h1 className="pm-xl" style={{ fontSize: "clamp(32px,3.6vw,52px)" }}>{film.title}</h1>
+              <h1 className="pm-xl" style={{ fontSize: "clamp(32px,min(3.6vw, 46.8px),52px)" }}>{film.title}</h1>
               <div className="pm-hero__meta">{meta.map((v, i) => <span key={i}>{v}</span>)}</div>
             </div>
             <PmActionRow>{actions}</PmActionRow>
@@ -94,7 +94,7 @@ function PmFilm({ filmId }) {
           <div className="pm-dossier">
             <div style={{ display: "flex", flexDirection: "column", gap: "1.1rem" }}>
               <span className="pm-k"><b>Synopsis</b></span>
-              <p style={{ margin: 0, fontFamily: "var(--f-display)", fontStyle: "italic", fontSize: "clamp(1.35rem, 2.05vw, 1.9rem)", lineHeight: 1.28, letterSpacing: "-0.01em", textWrap: "pretty", color: "var(--c-ink)" }}>
+              <p style={{ margin: 0, fontFamily: "var(--f-display)", fontStyle: "italic", fontSize: "clamp(1.35rem, min(2.05vw, 26.65px), 1.9rem)", lineHeight: 1.28, letterSpacing: "-0.01em", textWrap: "pretty", color: "var(--c-ink)" }}>
                 {first}{rest.length ? "." : ""}
               </p>
               {rest.length > 0 && (
@@ -102,7 +102,7 @@ function PmFilm({ filmId }) {
               )}
               {pNote && (
                 <div className="pm-quote" style={{ marginTop: "0.35rem" }}>
-                  <blockquote style={{ fontSize: "clamp(1rem, 1.25vw, 1.2rem)" }}>“{pNote}”</blockquote>
+                  <blockquote style={{ fontSize: "clamp(1rem, min(1.25vw, 16.25px), 1.2rem)" }}>“{pNote}”</blockquote>
                   <span className="pm-k"><b>{(window.PROGRAMMER && PROGRAMMER.name) || "Ada Beresford"}</b> · Programmer's Dossier</span>
                 </div>
               )}

@@ -136,7 +136,7 @@ function StatusRail({ kind = "movie" }) {
               onMouseLeave={e => e.currentTarget.style.color = "var(--c-ink-2)"}
             >
               <div className="t-mono" style={{ fontSize: "9.5px", letterSpacing: ".14em", color: "var(--c-amber)", marginBottom: 4 }}>{s.tag}</div>
-              <div style={{ fontSize: "clamp(12px, .85vw, 13px)", lineHeight: 1.45, color: "var(--c-ink-2)", fontFamily: "var(--f-display)", fontStyle: "italic" }}>{s.text}</div>
+              <div style={{ fontSize: "clamp(12px, min(.85vw, 11.05px), 13px)", lineHeight: 1.45, color: "var(--c-ink-2)", fontFamily: "var(--f-display)", fontStyle: "italic" }}>{s.text}</div>
             </button>
           ))}
         </div>
@@ -195,7 +195,7 @@ function PulseRail() {
           {comments.map((c, i) => (
             <button key={i} className="dh-card"
               onClick={() => window.dispatchEvent(new CustomEvent("cina:setView", { detail: "memory" }))}>
-              <div style={{ fontSize: "clamp(12px, .85vw, 13px)", lineHeight: 1.45, color: "var(--c-ink-2)", marginBottom: 4, fontStyle: "italic", fontFamily: "var(--f-display)" }}>
+              <div style={{ fontSize: "clamp(12px, min(.85vw, 11.05px), 13px)", lineHeight: 1.45, color: "var(--c-ink-2)", marginBottom: 4, fontStyle: "italic", fontFamily: "var(--f-display)" }}>
                 "{c.text}"
               </div>
               <div className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-4)", letterSpacing: ".08em" }}>

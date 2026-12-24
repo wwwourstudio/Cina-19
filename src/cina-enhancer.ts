@@ -547,7 +547,7 @@ export function initCinaEnhancer(surface: CinaSurface) {
       'flex flex-wrap items-center justify-between gap-4 border-b border-[var(--c-line)] px-[3%] py-4';
     head.innerHTML = `
       <div class="flex items-baseline gap-3">
-        <span class="font-[family-name:var(--f-display)] italic text-[clamp(1.25rem,1.6vw,1.6rem)]">Cina</span>
+        <span class="font-[family-name:var(--f-display)] italic text-[clamp(1.25rem,min(1.6vw,20.8px),1.6rem)]">Cina</span>
         <span class="font-[family-name:var(--f-mono)] text-[0.68rem] tracking-[0.16em] uppercase text-[var(--c-ink-3)]">Workspace Atlas · All Surfaces &amp; Tools</span>
       </div>
     `;

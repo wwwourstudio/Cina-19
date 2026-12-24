@@ -378,7 +378,7 @@ function PitchCommercial({ commercial, podPosition = "1 of 2", onComplete, onPay
           color: "rgba(255,255,255,.55)", marginBottom: 18,
         }}>{commercial.product.toUpperCase()}</div>
         <div className="t-display" style={{
-          fontStyle: "italic", fontSize: "clamp(38px, 5.2vw, 78px)",
+          fontStyle: "italic", fontSize: "clamp(38px, min(5.2vw, 67.6px), 78px)",
           lineHeight: 1.05, color: tkc("white"), letterSpacing: "-0.02em",
           maxWidth: 900, margin: "0 0 16px",
           textShadow: "0 4px 30px rgba(0,0,0,.7)",

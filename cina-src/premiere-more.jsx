@@ -16,13 +16,13 @@
 .pm-faq{border-top:1px solid var(--c-line)}
 .pm-faq:last-child{border-bottom:1px solid var(--c-line)}
 .pm-faq>button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:2rem minmax(0,1fr) auto;gap:0.9rem;align-items:baseline;padding:1.1rem 0}
-.pm-faq__q{font-family:var(--f-display);font-size:clamp(1.15rem,1.65vw,1.5rem);line-height:1.25;color:var(--c-ink);transition:color .15s}
+.pm-faq__q{font-family:var(--f-display);font-size:clamp(1.15rem,min(1.65vw, 21.45px),1.5rem);line-height:1.25;color:var(--c-ink);transition:color .15s}
 .pm-faq>button:hover .pm-faq__q{color:var(--c-amber-x)}
 .pm-faq__x{font-family:var(--f-mono);font-size:var(--fs-lead);color:var(--c-amber);transition:transform .2s;display:inline-block}
 .pm-faq[data-open="1"] .pm-faq__x{transform:rotate(45deg)}
 .pm-faq p{margin:0 0 1.4rem 2.9rem;max-width:64ch;font-size:var(--fs-body);line-height:1.65;color:var(--c-ink-2)}
 .pm-cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,28%),1fr));gap:2.5%;width:100%}
-.pm-bignum{font-family:var(--f-display);font-style:italic;font-size:clamp(3.2rem,5.5vw,5.8rem);line-height:.9;letter-spacing:-0.04em;color:var(--c-ink)}
+.pm-bignum{font-family:var(--f-display);font-style:italic;font-size:clamp(3.2rem,min(5.5vw, 71.5px),5.8rem);line-height:.9;letter-spacing:-0.04em;color:var(--c-ink)}
 @media (max-width:56em){.pm-acct{grid-template-columns:1fr}.pm-acct__nav{position:static;flex-direction:row;flex-wrap:wrap;gap:0.5rem}.pm-acct__nav button{border:1px solid var(--c-line-2)!important;padding:0.5rem 0.9rem;font-size:var(--fs-lead);border-radius:0!important}.pm-acct__nav button[data-on="1"]{border-color:var(--c-amber)!important}.pm-faq p{margin-left:0}.pm-cols3{grid-template-columns:1fr}}
 `;
   document.head.appendChild(s);
@@ -128,7 +128,7 @@ function PmFestival() {
               <div key={i} className="pm-row" style={{ gridTemplateColumns: "88px minmax(0,1fr) auto", cursor: "default" }}>
                 <span className="pm-k"><b>{r.t}</b></span>
                 <span style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
-                  <span className="pm-index__name" style={{ fontSize: "clamp(22px, 2.2vw, 32px)" }}>{r.label}</span>
+                  <span className="pm-index__name" style={{ fontSize: "clamp(22px, min(2.2vw, 28.6px), 32px)" }}>{r.label}</span>
                   <span style={{ fontSize: "var(--fs-body)", color: "var(--c-ink-3)" }}>{r.sub}</span>
                 </span>
                 <span className="pm-k">{r.phase}{r.dur > 0 ? ` · ${r.dur} min` : ""}</span>
@@ -203,7 +203,7 @@ function PmFestival() {
               <div key={p.number} className="pm-row" style={{ gridTemplateColumns: "72px minmax(0,1fr) auto", cursor: "default" }}>
                 <span className="pm-k"><b>Vol. {String(p.number).padStart(2, "0")}</b></span>
                 <span style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
-                  <span className="pm-index__name" style={{ fontSize: "clamp(20px, 2vw, 30px)" }}>{p.headline}</span>
+                  <span className="pm-index__name" style={{ fontSize: "clamp(20px, min(2vw, 26px), 30px)" }}>{p.headline}</span>
                   <span className="pm-k">{new Date(p.date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</span>
                 </span>
                 <span className="pm-k" style={{ textAlign: "right" }}>{p.attended.toLocaleString()} attended<br/>${(p.sales / 1e6).toFixed(2)}M in sales</span>
@@ -261,7 +261,7 @@ function PmAccount({ initial }) {
                     {subs.map(s => (
                       <div key={s.id} className="pm-row" style={{ gridTemplateColumns: "minmax(0,1fr) auto auto" }}>
                         <button className="pm-card" onClick={() => pmGo(s.to || `/studios/${s.id}`)} style={{ gap: 4 }}>
-                          <span className="pm-index__name" style={{ fontSize: "clamp(22px, 2.2vw, 30px)" }}>{s.name}</span>
+                          <span className="pm-index__name" style={{ fontSize: "clamp(22px, min(2.2vw, 28.6px), 30px)" }}>{s.name}</span>
                           <span className="pm-k">{s.plan} plan · since {new Date(s.at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}</span>
                         </button>
                         <span className="pm-stat__v" style={{ fontSize: "var(--fs-title)" }}>{`$${s.price}/mo`}</span>
@@ -312,7 +312,7 @@ function PmHelp() {
         </div>
         <label className="pm-search" style={{ marginTop: "clamp(28px, 3.5vw, 48px)" }}>
           <Icon name="search" size={24}/>
-          <input value={q} onChange={e => { setQ(e.target.value); setOpen(null); }} placeholder="Refunds, royalties, watch parties…" style={{ fontSize: "clamp(26px, 3vw, 44px)" }}/>
+          <input value={q} onChange={e => { setQ(e.target.value); setOpen(null); }} placeholder="Refunds, royalties, watch parties…" style={{ fontSize: "clamp(26px, min(3vw, 39px), 44px)" }}/>
           {q && <button className="pm-arrow" aria-label="Clear" onClick={(e) => { e.preventDefault(); setQ(""); }}><Icon name="x" size={14}/></button>}
         </label>
         {!results && <div className="pm-mast__tools"><PmChips options={T.map(t => ({ value: t.id, label: t.label }))} value={topic} onChange={(v) => { setTopic(v); setOpen(null); }}/></div>}

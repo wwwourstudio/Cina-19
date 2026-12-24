@@ -51,7 +51,7 @@ body[data-cina-voice="loud"] [data-cina-hero] {
   min-height: 92vh !important;
 }
 body[data-cina-voice="loud"] [data-cina-hero] h1 {
-  font-size: clamp(3.5rem, 9vw, 8.5rem) !important;
+  font-size: clamp(3.5rem, min(9vw, 117px), 8.5rem) !important;
   letter-spacing: -0.045em !important;
   line-height: .88 !important;
 }

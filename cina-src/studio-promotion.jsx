@@ -52,7 +52,7 @@ function StudioPromotionPage({ onOpenVault }) {
               <span style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--c-amber)", boxShadow: "0 0 8px var(--c-amber)" }}/>
               PROMOTION · THE ROOM AROUND YOUR WORK
             </div>
-            <h1 className="t-display" style={{ fontStyle: "italic", fontWeight: 400, fontSize: "clamp(38px,5.5vw,68px)", letterSpacing: "-0.02em", margin: 0, lineHeight: .95 }}>
+            <h1 className="t-display" style={{ fontStyle: "italic", fontWeight: 400, fontSize: "clamp(38px,min(5.5vw, 71.5px),68px)", letterSpacing: "-0.02em", margin: 0, lineHeight: .95 }}>
               Where it comes back.
             </h1>
             <p style={{ fontSize: "var(--fs-body)", color: "var(--c-ink-2)", maxWidth: 560, marginTop: 14, lineHeight: 1.55 }}>
@@ -570,7 +570,7 @@ function PitchNightStudioStrip({ onSubmit }) {
             <span className="rec-dot" style={{ background: "var(--c-blood-l)" }}/>
             PITCH NIGHT · EP 14 LIVE NOW
           </div>
-          <div className="t-display" style={{ fontStyle: "italic", fontSize: "clamp(22px,2.6vw,30px)", color: "var(--c-ink)", letterSpacing: "-0.01em", lineHeight: 1.08 }}>
+          <div className="t-display" style={{ fontStyle: "italic", fontSize: "clamp(22px,min(2.6vw, 33.8px),30px)", color: "var(--c-ink)", letterSpacing: "-0.01em", lineHeight: 1.08 }}>
             Films on the stage tonight.
           </div>
         </div>
@@ -844,7 +844,7 @@ const PROMO_CSS = `
 .pr-ribbon { display: grid; grid-template-columns: repeat(4,1fr); gap: 1px; background: var(--c-line); border: 1px solid var(--c-line); border-radius: 12px; overflow: hidden; }
 .pr-ribbon__cell { background: var(--c-panel); padding: 16px 20px; display: flex; flex-direction: column; gap: 5px; }
 .pr-ribbon__k { font-family: var(--f-mono); font-size:var(--fs-label); letter-spacing: .18em; color: var(--c-ink-4); text-transform: uppercase; display: flex; align-items: center; gap: 6px; }
-.pr-ribbon__v { font-family: var(--f-display); font-style: italic; font-size: clamp(26px,3.2vw,38px); line-height: 1; letter-spacing: -0.02em; }
+.pr-ribbon__v { font-family: var(--f-display); font-style: italic; font-size: clamp(26px,min(3.2vw, 41.6px),38px); line-height: 1; letter-spacing: -0.02em; }
 .pr-ribbon__s { font-size:var(--fs-label); color: var(--c-ink-3); }
 @media (max-width: 820px) { .pr-ribbon { grid-template-columns: repeat(2,1fr); } }
 
@@ -883,7 +883,7 @@ const PROMO_CSS = `
 @keyframes prxPulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
 .prx__status { font-family: var(--f-mono); font-size:var(--fs-label); letter-spacing: .1em; text-transform: uppercase; color: var(--c-amber); border: 1px solid rgba(var(--accent-rgb),.4); border-radius: 999px; padding: 3px 9px; }
 .prx__hero { appearance: none; background: none; border: none; cursor: pointer; width: 100%; text-align: left; display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; padding: 0 0 14px; }
-.prx__big { font-family: var(--f-display); font-style: italic; font-weight: 400; font-size: clamp(30px,4vw,40px); letter-spacing: -0.025em; color: var(--c-ink); line-height: .95; }
+.prx__big { font-family: var(--f-display); font-style: italic; font-weight: 400; font-size: clamp(30px,min(4vw, 52px),40px); letter-spacing: -0.025em; color: var(--c-ink); line-height: .95; }
 .prx__sub { font-size:var(--fs-label); color: var(--c-ink-3); margin-top: 6px; }
 .prx__spark { width: 96px; height: 34px; flex-shrink: 0; overflow: visible; }
 .prx__bar { display: flex; height: 9px; border-radius: 5px; overflow: hidden; gap: 2px; background: var(--c-line); }

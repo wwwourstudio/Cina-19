@@ -145,7 +145,7 @@ function FestHead({ kicker, title, sub, kickerColor, right }) {
     <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 24, marginBottom: 28, flexWrap: "wrap" }}>
       <div style={{ minWidth: 0 }}>
         <div className="t-mono" style={{ fontSize: "var(--fs-label)", color: kickerColor || tkc("amber"), letterSpacing: ".16em", fontWeight: 700, marginBottom: 14 }}>{kicker}</div>
-        <h2 className="t-display" style={{ fontStyle: "italic", fontSize: "clamp(30px, 4vw, 46px)", margin: 0, fontWeight: 400, letterSpacing: "-0.02em", color: "var(--c-ink)", lineHeight: 1 }}>{title}</h2>
+        <h2 className="t-display" style={{ fontStyle: "italic", fontSize: "clamp(30px, min(4vw, 52px), 46px)", margin: 0, fontWeight: 400, letterSpacing: "-0.02em", color: "var(--c-ink)", lineHeight: 1 }}>{title}</h2>
         {sub && <div style={{ color: "var(--c-ink-3)", marginTop: 13, maxWidth: 580, lineHeight: 1.55, fontSize: "12px" }}>{sub}</div>}
       </div>
       {right && <div style={{ flexShrink: 0 }}>{right}</div>}
@@ -244,10 +244,10 @@ function FestivalPage() {
             <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-4)", letterSpacing: ".16em" }}>4H 12M · LIVE + ON DEMAND</span>
           </div>
 
-          <h1 className="t-display" style={{ fontStyle: "italic", lineHeight: 0.9, fontWeight: 400, margin: 0, letterSpacing: "-0.02em", color: "var(--c-ink)", textWrap: "balance", maxWidth: "var(--w-mid)", fontSize: "clamp(46px, 11vw, 100px)" }}>
+          <h1 className="t-display" style={{ fontStyle: "italic", lineHeight: 0.9, fontWeight: 400, margin: 0, letterSpacing: "-0.02em", color: "var(--c-ink)", textWrap: "balance", maxWidth: "var(--w-mid)", fontSize: "clamp(46px, min(11vw, 143px), 100px)" }}>
             A film festival,<br /><span style={{ color: "var(--c-amber)" }}>once a month,</span> on the internet.
           </h1>
-          <p className="t-display" style={{ fontStyle: "italic", fontSize: "clamp(16px,2vw,22px)", color: "var(--c-ink-2)", maxWidth: 640, margin: "clamp(20px,3vw,30px) 0 0", lineHeight: 1.5 }}>
+          <p className="t-display" style={{ fontStyle: "italic", fontSize: "clamp(16px,min(2vw, 26px),22px)", color: "var(--c-ink-2)", maxWidth: 640, margin: "clamp(20px,3vw,30px) 0 0", lineHeight: 1.5 }}>
             Three guest curators pick twelve films you couldn’t see anywhere else. We screen them once, live, in order — then the room turns into voice channels with the directors.
           </p>
 
@@ -425,7 +425,7 @@ function FestivalPage() {
         <div style={{ padding: "clamp(28px,3vw,40px)", background: "linear-gradient(120deg, rgba(201,85,72,.10), rgba(var(--accent-rgb),.04) 58%, transparent)", border: "1px solid var(--c-line-2)", borderRadius: "var(--r-3)", display: "flex", gap: 32, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}>
           <div style={{ flex: "1 1 380px", minWidth: 0 }}>
             <div className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-blood-l)", letterSpacing: ".16em", fontWeight: 700, marginBottom: 12 }}>HOLDER ROOMS · 9:30 PM</div>
-            <h3 className="t-display" style={{ fontStyle: "italic", fontSize: "clamp(26px,3vw,34px)", margin: 0, color: "var(--c-ink)", fontWeight: 400 }}>The afterparty is yours.</h3>
+            <h3 className="t-display" style={{ fontStyle: "italic", fontSize: "clamp(26px,min(3vw, 39px),34px)", margin: 0, color: "var(--c-ink)", fontWeight: 400 }}>The afterparty is yours.</h3>
             <p style={{ fontSize: "var(--fs-body)", color: "var(--c-ink-2)", margin: "12px 0 0", maxWidth: 560, lineHeight: 1.6 }}>Voice rooms with every director who premiered tonight. Secondary listings unlock instantly. One holder per room is randomly drawn for a director audit-call the next morning.</p>
           </div>
           <button className="btn-primary fest-cta" onClick={() => isHolder ? navigate("/wallet") : window.openSignIn?.()} style={{ minHeight: 48, padding: "0 26px", fontSize: "var(--fs-body)", borderRadius: "8px" }}>{isHolder ? "Pick a room" : "Sign in to enter"}</button>

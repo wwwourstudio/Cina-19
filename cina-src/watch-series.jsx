@@ -61,7 +61,7 @@ function SeriesPage({ seriesId }) {
 
           <h1 className="t-display" style={{
             fontStyle: "italic",
-            fontSize: "clamp(56px, 7vw, 104px)",
+            fontSize: "clamp(56px, min(7vw, 91px), 104px)",
             lineHeight: 0.95,
             margin: "0 0 18px",
             letterSpacing: "-0.02em",

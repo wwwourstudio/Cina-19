@@ -491,10 +491,10 @@ function ActorCareerJourney({ id }) {
               <span className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".16em", color: accent }}>CAREER JOURNEY</span>
               {typeof window.TrendChip === "function" && <window.TrendChip actor={actor} />}
             </div>
-            <h1 className="t-display" style={{ fontStyle: "italic", fontWeight: 400, fontSize: "clamp(56px, 7.5vw, 140px)", lineHeight: 0.86, letterSpacing: "-0.02em", margin: 0, textShadow: "0 6px 40px rgba(0,0,0,.6)" }}>
+            <h1 className="t-display" style={{ fontStyle: "italic", fontWeight: 400, fontSize: "clamp(56px, min(7.5vw, 97.5px), 140px)", lineHeight: 0.86, letterSpacing: "-0.02em", margin: 0, textShadow: "0 6px 40px rgba(0,0,0,.6)" }}>
               {actor.name}
             </h1>
-            {actor.archetype && <div className="t-display" style={{ fontStyle: "italic", fontSize: "clamp(20px,2vw,30px)", color: accent, marginTop: 12 }}>“{actor.archetype}.”</div>}
+            {actor.archetype && <div className="t-display" style={{ fontStyle: "italic", fontSize: "clamp(20px,min(2vw, 26px),30px)", color: accent, marginTop: 12 }}>“{actor.archetype}.”</div>}
             <p style={{ fontSize: "var(--fs-lead)", color: "var(--c-ink-2)", marginTop: 18, maxWidth: 520, lineHeight: 1.62, textWrap: "pretty" }}>{actor.bio}</p>
             <div style={{ display: "flex", gap: 0, marginTop: 30, flexWrap: "wrap", borderTop: "1px solid var(--c-line)", borderBottom: "1px solid var(--c-line)" }}>
               {[["RANK", "#" + myRank], ["SCORE", score.toLocaleString()], ["LEADS", leads], ["TITLES", films.length], ["FOLLOWING", (actor.followers / 1000).toFixed(0) + "K"]].map(([k, v], i) =>
@@ -539,7 +539,7 @@ function ActorCareerJourney({ id }) {
       <VSection label="THE BIOGRAPHY" accent={accent} tone="panel" fit bgActor={actor} bgShot="face" bgOpacity={0.16} bgBlur={3}>
         <div style={{ padding: AJ_PAD, maxWidth: "var(--w-page)", margin: "0 auto", width: "100%" }}>
           <RevealItem delay={0.04}>
-            <h2 className="t-display" style={{ fontStyle: "italic", fontWeight: 400, fontSize: "clamp(34px, 5vw, 76px)", lineHeight: 1.04, letterSpacing: "-0.02em", margin: "0 0 28px", maxWidth: "var(--w-mid)", textWrap: "balance" }}>
+            <h2 className="t-display" style={{ fontStyle: "italic", fontWeight: 400, fontSize: "clamp(34px, min(5vw, 65px), 76px)", lineHeight: 1.04, letterSpacing: "-0.02em", margin: "0 0 28px", maxWidth: "var(--w-mid)", textWrap: "balance" }}>
               {actor.bio}
             </h2>
           </RevealItem>
@@ -631,7 +631,7 @@ function ActorCareerJourney({ id }) {
           <VSection accent={accent} tone="panel" w="auto" bgActor={actor} bgShot="wide" bgOpacity={0.1} bgBlur={5}>
           <div style={{ padding: AJ_PAD, marginBottom: 26, textAlign: "center" }}>
             <RevealItem>
-              <h2 className="t-display" style={{ fontStyle: "italic", fontSize: "clamp(34px,4.4vw,64px)", fontWeight: 400, margin: 0, letterSpacing: "-0.02em", lineHeight: 1 }}>Festival seals</h2>
+              <h2 className="t-display" style={{ fontStyle: "italic", fontSize: "clamp(34px,min(4.4vw, 57.2px),64px)", fontWeight: 400, margin: 0, letterSpacing: "-0.02em", lineHeight: 1 }}>Festival seals</h2>
               <div style={{ marginTop: 8, maxWidth: 420, marginLeft: "auto", marginRight: "auto", fontSize: "12px", width: "425px", color: "rgb(247, 173, 0)" }}>Hardware {actor.name.split(" ")[0]} has earned — each seal minted into the film that won it.</div>
             </RevealItem>
           </div>
@@ -692,7 +692,7 @@ function ActorCareerJourney({ id }) {
                 {retired ? autoRetired ? "AUTO-RETIRED" : "ENSHRINED" : "LEGACY"}
                 {typeof window.TrendHologram === "function" && <window.TrendHologram actor={actor} size={18} withScore />}
               </div>
-              <div className="t-display" style={{ fontStyle: "italic", fontSize: "clamp(28px,3.4vw,46px)", color: "var(--c-ink)", lineHeight: 1.06 }}>
+              <div className="t-display" style={{ fontStyle: "italic", fontSize: "clamp(28px,min(3.4vw, 44.2px),46px)", color: "var(--c-ink)", lineHeight: 1.06 }}>
                 {retired ?
                   autoRetired ? `${actor.name} cooled off the active roster.` : `${actor.name} has retired into the Hall of Fame.` :
                   `Retire ${actor.name} at the top.`}
@@ -798,7 +798,7 @@ function AboutActor({ actor, accent, films, leads }) {
             <span style={{ width: 26, height: 1, background: ac }} />
             <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: ac, letterSpacing: ".16em" }}>ABOUT</span>
           </div>
-          <h2 className="t-display" style={{ fontStyle: "italic", fontWeight: 400, fontSize: "clamp(34px,4.4vw,68px)", lineHeight: 1, margin: "0 0 6px", letterSpacing: "-0.02em" }}>
+          <h2 className="t-display" style={{ fontStyle: "italic", fontWeight: 400, fontSize: "clamp(34px,min(4.4vw, 57.2px),68px)", lineHeight: 1, margin: "0 0 6px", letterSpacing: "-0.02em" }}>
             About {firstName}
           </h2>
           {actor.archetype && <div className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".16em", color: ac, marginBottom: 22 }}>{actor.archetype.toUpperCase()}</div>}
@@ -826,7 +826,7 @@ function AboutActor({ actor, accent, films, leads }) {
         {/* signature pull quote */}
         <RevealItem delay={0.14}>
           <div style={{ borderLeft: `2px solid ${ac}`, paddingLeft: 18, margin: "0 0 26px" }}>
-            <div className="t-display" style={{ fontStyle: "italic", fontSize: "clamp(20px,2vw,26px)", color: "var(--c-ink)", lineHeight: 1.3 }}>
+            <div className="t-display" style={{ fontStyle: "italic", fontSize: "clamp(20px,min(2vw, 26px),26px)", color: "var(--c-ink)", lineHeight: 1.3 }}>
               “{actor.quote || `I don't play the line — I play the second before it.`}”
             </div>
             <div className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "var(--c-ink-4)", marginTop: 10 }}>— {actor.name.toUpperCase()}</div>
@@ -910,7 +910,7 @@ function FollowHero({ actor, accent }) {
           </div>
         </RevealItem>
         <RevealItem delay={0.08}>
-          <h2 className="t-display" style={{ fontStyle: "italic", fontWeight: 400, fontSize: "clamp(38px, 4.6vw, 76px)", lineHeight: 0.98, letterSpacing: "-0.02em", margin: "0 0 22px", maxWidth: 620, textWrap: "balance" }}>
+          <h2 className="t-display" style={{ fontStyle: "italic", fontWeight: 400, fontSize: "clamp(38px, min(4.6vw, 59.8px), 76px)", lineHeight: 0.98, letterSpacing: "-0.02em", margin: "0 0 22px", maxWidth: 620, textWrap: "balance" }}>
             Stand behind {first}'s next move.
           </h2>
         </RevealItem>
@@ -955,7 +955,7 @@ function FollowHero({ actor, accent }) {
 
           {/* the big living number + momentum line */}
           <div style={{ position: "relative", display: "flex", alignItems: "flex-end", gap: 20, marginBottom: 8 }}>
-            <div className="t-display t-num" style={{ fontStyle: "italic", fontSize: "clamp(72px, 10vw, 148px)", lineHeight: 0.78, letterSpacing: "-0.02em", color: "var(--c-ink)" }}>{fmt(count)}</div>
+            <div className="t-display t-num" style={{ fontStyle: "italic", fontSize: "clamp(72px, min(10vw, 130px), 148px)", lineHeight: 0.78, letterSpacing: "-0.02em", color: "var(--c-ink)" }}>{fmt(count)}</div>
             <svg width="120" height="56" viewBox="0 0 120 56" style={{ marginBottom: 14, overflow: "visible" }}>
               <defs>
                 <linearGradient id={`flGrad-${actor.id}`} x1="0" y1="0" x2="0" y2="1">
@@ -1025,7 +1025,7 @@ function PressWall({ actor, films, accent }) {
       {/* intro panel rides the rack as its first card — keeps the section wide, not tall */}
       <RevealItem style={{ alignSelf: "stretch", flexShrink: 0 }}>
         <div style={{ width: "min(30vw, 380px)", height: "100%", display: "flex", flexDirection: "column", justifyContent: "center", paddingRight: 26 }}>
-          <h2 className="t-display" style={{ fontStyle: "italic", fontWeight: 400, fontSize: "clamp(34px, 3.6vw, 64px)", margin: 0, letterSpacing: "-0.02em", lineHeight: 1.02 }}>{actor.name} in the press</h2>
+          <h2 className="t-display" style={{ fontStyle: "italic", fontWeight: 400, fontSize: "clamp(34px, min(3.6vw, 46.8px), 64px)", margin: 0, letterSpacing: "-0.02em", lineHeight: 1.02 }}>{actor.name} in the press</h2>
           <div style={{ fontSize: "var(--fs-body)", color: "var(--c-ink-2)", marginTop: 14, maxWidth: 340, lineHeight: 1.6, textWrap: "pretty" }}>Coverage the publicist has cleared — reviews, interviews and features, newest on the left.</div>
           <div className="t-mono" style={{ fontSize: "var(--fs-label)", color: accent, letterSpacing: ".16em", marginTop: 20 }}>{String(articles.length).padStart(2, "0")} CLEARED CLIPPINGS →</div>
         </div>
@@ -1070,7 +1070,7 @@ function PressPoster({ a, accent, featured }) {
       </div>
       {/* headline + standfirst */}
       <div style={{ position: "absolute", left: 20, right: 20, bottom: 18 }}>
-        <div className="t-display" style={{ fontStyle: "italic", fontSize: featured ? "clamp(26px,2.5vw,40px)" : 23, color: tkc("white"), lineHeight: 1.06, textShadow: "0 2px 16px rgba(0,0,0,.72)" }}>{a.headline}</div>
+        <div className="t-display" style={{ fontStyle: "italic", fontSize: featured ? "clamp(26px,min(2.5vw, 32.5px),40px)" : 23, color: tkc("white"), lineHeight: 1.06, textShadow: "0 2px 16px rgba(0,0,0,.72)" }}>{a.headline}</div>
         <div style={{ maxHeight: hover ? 90 : 0, opacity: hover ? 1 : 0, overflow: "hidden", transition: "max-height .4s ease, opacity .3s ease, margin .3s ease", marginTop: hover ? 10 : 0 }}>
           <p style={{ margin: 0, fontSize: "var(--fs-body)", color: "rgba(255,255,255,.84)", lineHeight: 1.5 }}>{a.excerpt}</p>
         </div>
@@ -1099,7 +1099,7 @@ function AgentContact({ actor, agent, accent, retired }) {
       {/* Left — representation */}
       <div>
         <div className="t-mono" style={{ fontSize: "var(--fs-label)", color: accent, letterSpacing: ".16em", marginBottom: 14 }}>REPRESENTATION</div>
-        <h2 className="t-display" style={{ fontStyle: "italic", fontWeight: 400, fontSize: "clamp(30px, 3.4vw, 46px)", lineHeight: 1.05, letterSpacing: "-0.02em", margin: "0 0 8px" }}>
+        <h2 className="t-display" style={{ fontStyle: "italic", fontWeight: 400, fontSize: "clamp(30px, min(3.4vw, 44.2px), 46px)", lineHeight: 1.05, letterSpacing: "-0.02em", margin: "0 0 8px" }}>
           Work with {actor.name.split(" ")[0]}.
         </h2>
         <p style={{ fontSize: "var(--fs-body)", color: "var(--c-ink-3)", lineHeight: 1.6, maxWidth: 420, margin: "0 0 22px" }}>

@@ -282,7 +282,7 @@ export function CinemaSearchPanel({
           <div className="font-[family-name:var(--f-mono)] text-[0.68rem] tracking-[0.18em] uppercase text-[var(--c-amber)]">
             Live Web Grounding · Real-Time Cinema Desk
           </div>
-          <h3 className="mt-1 font-[family-name:var(--f-display)] italic text-[clamp(1.3rem,2.1vw,1.85rem)] leading-tight text-[var(--c-ink)]">
+          <h3 className="mt-1 font-[family-name:var(--f-display)] italic text-[clamp(1.3rem,min(2.1vw,27.3px),1.85rem)] leading-tight text-[var(--c-ink)]">
             {filmTitle ? `Cinema Intelligence · ${filmTitle}` : 'Cinema News, Reviews & Film Data'}
           </h3>
         </div>

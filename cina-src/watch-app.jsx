@@ -433,7 +433,7 @@ function SimplePortfolio() {
   return (
     <div style={{ padding: "32px var(--gutter) 64px", maxWidth: "var(--w-page)", margin: "0 auto" }}>
       <div className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-ink-3)", letterSpacing: ".16em", marginBottom: 6 }}>YOUR PORTFOLIO</div>
-      <h1 className="t-display" style={{ fontStyle: "italic", fontSize: "clamp(32px, 8vw, 44px)", margin: "0 0 24px", letterSpacing: "-0.02em" }}>
+      <h1 className="t-display" style={{ fontStyle: "italic", fontSize: "clamp(32px, min(8vw, 104px), 44px)", margin: "0 0 24px", letterSpacing: "-0.02em" }}>
         Films you've backed
       </h1>
 

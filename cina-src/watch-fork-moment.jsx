@@ -239,7 +239,7 @@
             <span style={{ flex: 1 }}></span>
             <span className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".16em", color: left <= 5 ? "var(--c-amber)" : "rgba(255,255,255,.6)" }}>AUTO-CONTINUES WITH THE ROOM · {left}s</span>
           </div>
-          <div className="t-display" style={{ fontStyle: "italic", fontSize: "clamp(20px, 2.4vw, 30px)", color: tkc("white"), letterSpacing: "-0.02em", marginBottom: 16 }}>{fork.question}</div>
+          <div className="t-display" style={{ fontStyle: "italic", fontSize: "clamp(20px, min(2.4vw, 31.2px), 30px)", color: tkc("white"), letterSpacing: "-0.02em", marginBottom: 16 }}>{fork.question}</div>
 
           {/* options */}
           <div style={{ display: "grid", gridTemplateColumns: `repeat(${fork.options.length}, 1fr)`, gap: 12 }}>

@@ -1200,7 +1200,7 @@ function StudioSitePanel() {
         <header className="sp-masthead">
           <div style={{ minWidth: 0, flex: "1 1 320px" }}>
             <div style={{ ...spLabelStyle, color: "var(--c-amber)", marginBottom: 8 }}>PUBLIC SITE COMMAND CENTER</div>
-            <h1 className="t-display" style={{ fontStyle: "italic", fontWeight: 400, fontSize: "clamp(1.9rem, 3.2vw, 2.75rem)", margin: 0, lineHeight: 1.04, letterSpacing: "-0.02em", color: "var(--c-ink)" }}>
+            <h1 className="t-display" style={{ fontStyle: "italic", fontWeight: 400, fontSize: "clamp(1.9rem, min(3.2vw, 41.6px), 2.75rem)", margin: 0, lineHeight: 1.04, letterSpacing: "-0.02em", color: "var(--c-ink)" }}>
               {page.studioName || "Your Studio"}
             </h1>
             <div className="t-mono" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, marginTop: 10, fontSize: "10.5px", letterSpacing: "0.14em", color: "var(--c-ink-3)", fontVariantNumeric: "tabular-nums" }}>

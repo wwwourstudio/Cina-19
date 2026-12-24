@@ -48,7 +48,7 @@ const DASH_CSS = `
 }
 .dsh-lockup__title {
   font-family: var(--f-display); font-style: italic; font-weight: 400;
-  font-size: clamp(38px, 5vw, 72px); line-height: .94; letter-spacing: -0.03em;
+  font-size: clamp(38px, min(5vw, 65px), 72px); line-height: .94; letter-spacing: -0.03em;
   margin: 10px 0 0; color: var(--c-ink); text-wrap: balance;
   text-shadow: 0 2px 26px rgba(0,0,0,.65);
 }
@@ -88,7 +88,7 @@ button.dsh-ribbon__cell:hover { background: rgba(var(--accent-rgb),.07); }
 }
 .dsh-ribbon__v {
   font-family: var(--f-display); font-style: italic;
-  font-size: clamp(22px, 2.6vw, 32px); line-height: 1; letter-spacing: -0.02em;
+  font-size: clamp(22px, min(2.6vw, 33.8px), 32px); line-height: 1; letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 .dsh-ribbon__s { font-size: var(--fs-label); color: var(--c-ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -155,7 +155,7 @@ button.dsh-ribbon__cell:hover { background: rgba(var(--accent-rgb),.07); }
 .dsh-zone { display: flex; align-items: baseline; gap: 12px; margin: clamp(28px,3.2vw,42px) 0 18px; padding-bottom: 10px; border-bottom: 1px solid var(--c-line); }
 .dsh-zone__bar { display: none; }
 .dsh-zone__n { font-family: var(--f-mono); font-size:var(--fs-label); color: var(--c-amber); letter-spacing: .24em; font-weight: 600; flex-shrink: 0; }
-.dsh-zone__t { font-family: var(--f-display); font-style: italic; font-weight: 400; font-size: clamp(22px,2.5vw,30px); letter-spacing: -0.018em; color: var(--c-ink); line-height: 1; white-space: nowrap; }
+.dsh-zone__t { font-family: var(--f-display); font-style: italic; font-weight: 400; font-size: clamp(22px,min(2.5vw, 32.5px),30px); letter-spacing: -0.018em; color: var(--c-ink); line-height: 1; white-space: nowrap; }
 .dsh-zone__s { font-family: var(--f-mono); font-size:var(--fs-label); color: var(--c-ink-4); letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .dsh-zone__sp { flex: 1; min-width: 8px; }
 @media (max-width: 600px) { .dsh-zone__s, .dsh-zone__walk { display: none !important; } .dsh-zone { flex-wrap: wrap; row-gap: 10px; } }
@@ -186,7 +186,7 @@ button.dsh-ribbon__cell:hover { background: rgba(var(--accent-rgb),.07); }
 
 /* Performance digest */
 .dsh-perf-stats { display: grid; grid-template-columns: repeat(4,1fr); }
-.dsh-perf-num { font-size: clamp(36px, 5vw, clamp(20px, 4vw, 56px)) !important; }
+.dsh-perf-num { font-size: clamp(36px, min(5vw, 65px), clamp(20px, min(4vw, 52px), 56px)) !important; }
 @media (max-width: 720px) { .dsh-perf-stats { grid-template-columns: repeat(2,1fr); row-gap: 26px; } }
 .dsh-perf-charts { display: grid; grid-template-columns: 1.4fr 1fr; gap: 36px; }
 @media (max-width: 780px) { .dsh-perf-charts { grid-template-columns: 1fr; gap: 30px; } }
@@ -978,8 +978,8 @@ function HeroCommand({ films, inProduction, onNewFilm, onOpenFilm, onOpenAnalyti
     : "director";
 
   const nameLen = (greeting + who).length;
-  const titleSize = nameLen > 26 ? "clamp(28px, 3.8vw, 52px)"
-                  : nameLen > 20 ? "clamp(32px, 4.4vw, 62px)"
+  const titleSize = nameLen > 26 ? "clamp(28px, min(3.8vw, 49.4px), 52px)"
+                  : nameLen > 20 ? "clamp(32px, min(4.4vw, 57.2px), 62px)"
                   : undefined;
 
   const inProd = films.filter(f => f.status === "in production" || f.status === "storyboard").length;
@@ -1174,7 +1174,7 @@ function NowInTheRoom({ film, onOpenFilm }) {
             letterSpacing: ".16em", textTransform: "uppercase",
           }}>Scene 14 · The Darkroom · Shot 14E</div>
           <div className="t-display" style={{
-            fontStyle: "italic", fontSize: "clamp(40px, 6vw, 64px)",
+            fontStyle: "italic", fontSize: "clamp(40px, min(6vw, 78px), 64px)",
             lineHeight: .92, letterSpacing: "-0.02em",
             color: tkc("white"), textShadow: "0 2px 24px rgba(0,0,0,.8)",
           }}>{film.title}.</div>

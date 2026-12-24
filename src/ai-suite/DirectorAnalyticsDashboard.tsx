@@ -422,7 +422,7 @@ export function DirectorAnalyticsDashboard({
           <div className="font-[family-name:var(--f-mono)] text-[0.68rem] uppercase tracking-[0.18em] text-[var(--c-amber)]">
             Director Analytics · Telemetry &amp; Studio Performance
           </div>
-          <h2 className="mt-1 font-[family-name:var(--f-display)] italic text-[clamp(1.5rem,2.5vw,2.2rem)] leading-none tracking-tight text-[var(--c-ink)]">
+          <h2 className="mt-1 font-[family-name:var(--f-display)] italic text-[clamp(1.5rem,min(2.5vw,32.5px),2.2rem)] leading-none tracking-tight text-[var(--c-ink)]">
             Film Popularity &amp; Studio Metrics
           </h2>
         </div>

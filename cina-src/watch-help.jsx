@@ -57,7 +57,7 @@ function HelpCenterPage() {
   return (
     <div style={{ padding: "48px var(--gutter) 80px", maxWidth: "var(--w-mid)", margin: "0 auto" }}>
       <div className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-amber)", letterSpacing: ".16em", marginBottom: 14 }}>HELP CENTER</div>
-      <h1 className="t-display" style={{ fontStyle: "italic", fontWeight: 400, fontSize: "clamp(38px, 5vw, 56px)", margin: "0 0 10px", letterSpacing: "-0.02em" }}>How can we help?</h1>
+      <h1 className="t-display" style={{ fontStyle: "italic", fontWeight: 400, fontSize: "clamp(38px, min(5vw, 65px), 56px)", margin: "0 0 10px", letterSpacing: "-0.02em" }}>How can we help?</h1>
       <p style={{ fontSize: "var(--fs-lead)", color: "var(--c-ink-3)", margin: "0 0 28px", maxWidth: 560, lineHeight: 1.6 }}>Answers on watching, holding, royalties, and running a studio. Can't find it? <a href="#/about/contact" style={{ color: "var(--c-amber)" }}>Contact us</a> — a person answers within a day.</p>
       <input value={q} onChange={e => { setQ(e.target.value); setOpenId(null); }} placeholder="Search — refunds, royalties, watch parties…" className="input" style={{ width: "100%", maxWidth: 560, height: 48, fontSize: "var(--fs-body)", marginBottom: 34 }}/>
       {results ? (

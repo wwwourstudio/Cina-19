@@ -1059,7 +1059,7 @@ function WatchPage({ filmId, episodeNum }) {
 
             <h1 className="t-display" style={{
               fontStyle: "italic",
-              fontSize: "clamp(56px, 7vw, 104px)", lineHeight: 0.95,
+              fontSize: "clamp(56px, min(7vw, 91px), 104px)", lineHeight: 0.95,
               margin: "0 0 18px", letterSpacing: "-0.02em",
               textShadow: "0 4px 30px rgba(0,0,0,.6)",
             }}>{film.title}</h1>

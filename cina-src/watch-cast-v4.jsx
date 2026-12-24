@@ -258,7 +258,7 @@ function CastIndexPageV4() {
             </button>
             <div style={{ padding: "clamp(20px, 4vw, 32px) clamp(18px, 4vw, 36px)", display: "flex", flexDirection: "column", justifyContent: "center", gap: 14 }}>
               <div style={{ fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)", letterSpacing: ".16em", color: tkc("amber"), textTransform: "uppercase" }}>{spotlight.archetype}</div>
-              <h2 style={{ margin: 0, fontFamily: "var(--f-display)", fontStyle: "italic", fontWeight: 400, fontSize: "clamp(36px, 9vw, 56px)", lineHeight: 0.96, letterSpacing: "-0.02em", color: "var(--c-ink)" }}>{spotlight.name}</h2>
+              <h2 style={{ margin: 0, fontFamily: "var(--f-display)", fontStyle: "italic", fontWeight: 400, fontSize: "clamp(36px, min(9vw, 117px), 56px)", lineHeight: 0.96, letterSpacing: "-0.02em", color: "var(--c-ink)" }}>{spotlight.name}</h2>
               <p style={{ margin: 0, fontSize: "var(--fs-body)", color: "var(--c-ink-2)", maxWidth: 560, lineHeight: 1.5 }}>{spotlight.bio}</p>
               {/* Live career spine */}
               <div style={{ maxWidth: 560, margin: "2px 0 4px" }}>

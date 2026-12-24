@@ -191,7 +191,7 @@ Object.assign(window, { useIsMobile, MobileNavDrawer });
       #root section { padding-left: 20px !important; padding-right: 20px !important; }
 
       /* Oversized display type scales down */
-      #root h1 { font-size: clamp(30px, 9vw, 44px) !important; }
+      #root h1 { font-size: clamp(30px, min(9vw, 117px), 44px) !important; }
 
       /* Sticky side rails become normal flow */
       #root div[style*="position: sticky"], #root aside[style*="position: sticky"] {

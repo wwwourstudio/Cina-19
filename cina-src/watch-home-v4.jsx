@@ -99,7 +99,7 @@ function HeroV4() {
 
           <h1 className="t-display" style={{
             fontStyle: "italic", fontWeight: 400,
-            fontSize: isMobile ? "clamp(40px, 10vw, 56px)" : "clamp(44px, 4.6vw, 72px)",
+            fontSize: isMobile ? "clamp(40px, min(10vw, 130px), 56px)" : "clamp(44px, min(4.6vw, 59.8px), 72px)",
             lineHeight: 0.96, margin: "0 0 16px", color: "var(--c-ink)",
             letterSpacing: "-0.02em", textWrap: "balance"
           }}>{film.title}.</h1>

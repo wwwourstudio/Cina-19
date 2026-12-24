@@ -169,7 +169,7 @@ function PmLeaderboard() {
                   <span className="pm-k">{pmCreatorName(f)} · {f.views ? pmNum(f.views) + " views" : f.genre[0]}{f.project ? ` · floor ${f.project.floorPrice}Ξ` : ""}</span>
                 </span>
                 <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "0.25rem" }}>
-                  <span className="pm-stat__v" style={{ fontSize: "clamp(1.25rem,1.8vw,1.65rem)" }}>{pmCompact(f.earnings)}</span>
+                  <span className="pm-stat__v" style={{ fontSize: "clamp(1.25rem,min(1.8vw, 23.4px),1.65rem)" }}>{pmCompact(f.earnings)}</span>
                   <span className="pm-k" style={up(f.change)}>{pmPct(f.change)}</span>
                 </span>
               </div>
@@ -188,7 +188,7 @@ function PmLeaderboard() {
                   <span className="pm-k">{h.address} · {h.films} films · {pmCompact(h.earned)} earned</span>
                 </span>
                 <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "0.25rem" }}>
-                  <span className="pm-stat__v" style={{ fontSize: "clamp(1.25rem,1.8vw,1.65rem)" }}>{pmCompact(h.portfolio)}</span>
+                  <span className="pm-stat__v" style={{ fontSize: "clamp(1.25rem,min(1.8vw, 23.4px),1.65rem)" }}>{pmCompact(h.portfolio)}</span>
                   <span className="pm-k" style={up(h.change)}>{pmPct(h.change)}</span>
                 </span>
               </div>
@@ -210,7 +210,7 @@ function PmLeaderboard() {
               <div key={i} className="pm-row" style={{ cursor: "default", gridTemplateColumns: "4rem minmax(0,1fr) auto" }}>
                 <span className="pm-k">{t.d}</span>
                 <span style={{ display: "flex", flexDirection: "column", gap: "0.25rem", minWidth: 0 }}>
-                  <span className="pm-index__name" style={{ fontSize: "clamp(1.25rem,1.9vw,1.75rem)" }}>{t.film}</span>
+                  <span className="pm-index__name" style={{ fontSize: "clamp(1.25rem,min(1.9vw, 24.7px),1.75rem)" }}>{t.film}</span>
                   <span className="pm-k"><span style={{ color: t.action === "Mint" ? "var(--c-amber)" : t.action === "Royalty" ? "var(--c-good)" : "var(--c-ink-3)" }}>{t.action}</span> · {t.who}</span>
                 </span>
                 <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "0.25rem" }}>
@@ -299,7 +299,7 @@ function PmPayouts() {
                   <span className="pm-card__t" style={{ fontSize: "var(--fs-body)" }}>{l.label}</span>
                   <span className="pm-k">{l.sub}</span>
                 </span>
-                <span className="pm-stat__v" style={{ fontSize: "clamp(1.25rem,1.8vw,1.65rem)", color: l.live ? "var(--c-good)" : "var(--c-ink-3)" }}>{usd(l.amount)}</span>
+                <span className="pm-stat__v" style={{ fontSize: "clamp(1.25rem,min(1.8vw, 23.4px),1.65rem)", color: l.live ? "var(--c-good)" : "var(--c-ink-3)" }}>{usd(l.amount)}</span>
               </div>
             ))}
           </div>
@@ -318,7 +318,7 @@ function PmPayouts() {
                     <span className="pm-k">{r.kind === "series" ? "Series" : "Film"} · {pmNum(r.views)} views</span>
                     <span className="pm-card__m">Ads {pmCompact(r.adRev)} · Subs {pmCompact(r.subRev)} · Producers {r.nftRoyalty > 0 ? pmCompact(r.nftRoyalty) : "—"}</span>
                   </span>
-                  <span className="pm-stat__v" style={{ fontSize: "clamp(1.35rem,2vw,1.9rem)" }}>{usd(r.total)}</span>
+                  <span className="pm-stat__v" style={{ fontSize: "clamp(1.35rem,min(2vw, 26px),1.9rem)" }}>{usd(r.total)}</span>
                 </div>
               );
             })}
@@ -331,11 +331,11 @@ function PmPayouts() {
             {history.map((p, i) => (
               <div key={i} className="pm-row" style={{ cursor: "default", gridTemplateColumns: "minmax(0,1fr) auto auto" }}>
                 <span style={{ display: "flex", flexDirection: "column", gap: "0.25rem", minWidth: 0 }}>
-                  <span className="pm-index__name" style={{ fontSize: "clamp(1.25rem,1.9vw,1.75rem)" }}>{p.month}</span>
+                  <span className="pm-index__name" style={{ fontSize: "clamp(1.25rem,min(1.9vw, 24.7px),1.75rem)" }}>{p.month}</span>
                   <span className="pm-k">{p.d} · {p.method}</span>
                 </span>
                 {p.status === "scheduled" ? <span className="pm-k"><b>Scheduled</b></span> : <button className="pm-link" style={{ fontFamily: "var(--f-mono)", fontSize: "var(--fs-label)" }} onClick={() => window.toast && toast({ title: "TRANSACTION", text: p.txHash, kind: "good" })}>{p.txHash} ↗</button>}
-                <span className="pm-stat__v" style={{ fontSize: "clamp(1.25rem,1.8vw,1.65rem)", minWidth: "5ch", textAlign: "right" }}>{usd(p.amount)}</span>
+                <span className="pm-stat__v" style={{ fontSize: "clamp(1.25rem,min(1.8vw, 23.4px),1.65rem)", minWidth: "5ch", textAlign: "right" }}>{usd(p.amount)}</span>
               </div>
             ))}
           </div>
@@ -425,7 +425,7 @@ function PmAuctionDetail({ auctionId }) {
             {perks.map((p, i) => (
               <div key={p.title} className="pm-row" style={{ cursor: "default" }}>
                 <span className="pm-k">{String(i + 1).padStart(2, "0")}</span>
-                <span style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}><span className="pm-index__name" style={{ fontSize: "clamp(20px,1.9vw,28px)" }}>{p.title}</span><span className="pm-card__m">{p.desc}</span></span>
+                <span style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}><span className="pm-index__name" style={{ fontSize: "clamp(20px,min(1.9vw, 24.7px),28px)" }}>{p.title}</span><span className="pm-card__m">{p.desc}</span></span>
                 <span></span>
               </div>
             ))}
@@ -449,7 +449,7 @@ function PmAuctionDetail({ auctionId }) {
         <div onClick={() => setConfirm(false)} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.78)", backdropFilter: "blur(20px)", zIndex: 200, display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
           <div role="dialog" aria-modal="true" aria-label="Confirm bid" onClick={e => e.stopPropagation()} className="pm-panel" style={{ width: "min(460px,100%)", display: "flex", flexDirection: "column", gap: 16, background: "var(--c-panel-2)", padding: 28 }}>
             <span className="pm-k"><b>Confirm bid</b></span>
-            <h2 className="pm-xl" style={{ fontSize: "clamp(36px,4vw,52px)" }}>{bid} ETH</h2>
+            <h2 className="pm-xl" style={{ fontSize: "clamp(36px,min(4vw, 52px),52px)" }}>{bid} ETH</h2>
             <div>{lines.map(([k, v], i) => <div key={k} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "9px 0", borderTop: "1px solid var(--c-line)", fontSize: "var(--fs-body)" }}><span style={{ color: "var(--c-ink-3)" }}>{k}</span><span style={{ fontFamily: "var(--f-mono)", textAlign: "right", fontWeight: i === 4 ? 600 : 400 }}>{v}</span></div>)}</div>
             <p className="pm-card__m" style={{ whiteSpace: "normal", lineHeight: 1.5 }}>Funds are held in escrow until the auction ends. If you're outbid, you're refunded automatically.</p>
             <div className="pm-actions" style={{ justifyContent: "flex-end" }}>

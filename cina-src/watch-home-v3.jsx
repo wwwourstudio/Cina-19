@@ -452,7 +452,7 @@ function HeroRotator() {
           {/* title */}
           <h1 className="t-display" style={{
             fontStyle: "italic", fontWeight: 400,
-            fontSize: "clamp(44px, 5.6vw, 76px)",
+            fontSize: "clamp(44px, min(5.6vw, 72.8px), 76px)",
             lineHeight: 0.94, margin: "0 0 14px", color: "var(--c-ink)",
             letterSpacing: "-0.02em",
             textShadow: "0 4px 30px rgba(0,0,0,.6)", textWrap: "balance"

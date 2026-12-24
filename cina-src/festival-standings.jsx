@@ -66,7 +66,7 @@ function FestivalStandings() {
       <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 20, flexWrap: "wrap", paddingBottom: 13, borderBottom: "1px solid var(--c-line)", marginBottom: 22 }}>
         <div>
           <div className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".16em", color: FS2_ACCENT, fontWeight: 700, marginBottom: 8 }}>THE JURY BOARD · LIVE</div>
-          <h2 className="t-display" style={{ fontStyle: "italic", fontWeight: 400, fontSize: "clamp(28px,3.4vw,44px)", margin: 0, letterSpacing: "-0.02em", lineHeight: 1 }}>
+          <h2 className="t-display" style={{ fontStyle: "italic", fontWeight: 400, fontSize: "clamp(28px,min(3.4vw, 44.2px),44px)", margin: 0, letterSpacing: "-0.02em", lineHeight: 1 }}>
             Standings as the room votes.
           </h2>
         </div>

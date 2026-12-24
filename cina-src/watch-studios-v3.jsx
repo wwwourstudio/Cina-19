@@ -49,7 +49,7 @@ const SV3_CSS = `
 .sv-eyebrow { font-family: var(--f-mono); font-size:var(--fs-label); letter-spacing: .28em; color: var(--c-amber); font-weight: 700; text-transform: uppercase; display: flex; align-items: center; gap: 9px; }
 .sv-title {
   font-family: var(--f-display); font-style: italic; font-weight: 400;
-  font-size: clamp(48px, 7vw, 104px); line-height: .9; letter-spacing: -0.035em;
+  font-size: clamp(48px, min(7vw, 91px), 104px); line-height: .9; letter-spacing: -0.035em;
   margin: 14px 0 0; color: var(--c-ink); text-wrap: balance; text-shadow: 0 2px 30px rgba(0,0,0,.5);
 }
 .sv-title em { font-style: italic; color: var(--c-amber); }
@@ -62,7 +62,7 @@ const SV3_CSS = `
 .sv-ribbon__cell { padding: 16px clamp(14px,2.4vw,28px) 18px; border-left: 1px solid rgba(255,255,255,.08); display: flex; flex-direction: column; gap: 6px; }
 .sv-ribbon__cell:first-child { border-left: none; }
 .sv-ribbon__k { font-family: var(--f-mono); font-size:var(--fs-label); letter-spacing: .2em; color: var(--c-ink-4); text-transform: uppercase; display: flex; align-items: center; gap: 6px; }
-.sv-ribbon__v { font-family: var(--f-display); font-style: italic; font-size: clamp(26px,3.2vw,40px); line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--c-ink); }
+.sv-ribbon__v { font-family: var(--f-display); font-style: italic; font-size: clamp(26px,min(3.2vw, 41.6px),40px); line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--c-ink); }
 .sv-ribbon__s { font-size:var(--fs-label); color: var(--c-ink-3); }
 @media (max-width: 720px) {
   .sv-ribbon { grid-template-columns: repeat(2,1fr); }
@@ -473,7 +473,7 @@ function StudiosDirectoryV3() {
         }}>
           <div style={{ flex: 1, minWidth: 240 }}>
             <div className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-amber)", letterSpacing: ".16em", marginBottom: 10, fontWeight: 600 }}>FOR FILMMAKERS</div>
-            <div className="t-display" style={{ fontStyle: "italic", fontSize: "clamp(26px,3vw,34px)", letterSpacing: "-0.01em", lineHeight: 1.08, marginBottom: 8 }}>Open your own studio.</div>
+            <div className="t-display" style={{ fontStyle: "italic", fontSize: "clamp(26px,min(3vw, 39px),34px)", letterSpacing: "-0.01em", lineHeight: 1.08, marginBottom: 8 }}>Open your own studio.</div>
             <div style={{ fontSize: "var(--fs-body)", color: "var(--c-ink-3)", lineHeight: 1.55, maxWidth: "56ch" }}>
               A site in the page builder, a subscription you price yourself, and a revenue split you
               control. Solo, or invite your collective.

@@ -73,14 +73,14 @@
     },
   };
 
-  // Fluid viewport-responsive type scale — zero fixed pixel sizes.
+  // Fluid viewport-responsive type scale — capped at 1300px wide (1vw = 13px).
   const TYPE = {
-    label: "clamp(0.68rem, 0.72vw, 0.8rem)",
-    body: "clamp(0.84rem, 0.88vw, 1rem)",
-    lead: "clamp(1rem, 1.15vw, 1.32rem)",
-    title: "clamp(1.32rem, 1.78vw, 2.05rem)",
-    head: "clamp(1.85rem, 2.8vw, 3.35rem)",
-    display: "clamp(2.6rem, 6.2vw, 7rem)",
+    label: "clamp(0.68rem, min(0.72vw, 9.36px), 0.8rem)",
+    body: "clamp(0.84rem, min(0.88vw, 11.44px), 1rem)",
+    lead: "clamp(1rem, min(1.15vw, 14.95px), 1.32rem)",
+    title: "clamp(1.32rem, min(1.78vw, 23.14px), 2.05rem)",
+    head: "clamp(1.85rem, min(2.8vw, 36.4px), 3.35rem)",
+    display: "clamp(2.6rem, min(6.2vw, 80.6px), 7rem)",
   };
 
   // Crisp architectural radii in rem (scales proportionally with root percentage).

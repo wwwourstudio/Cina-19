@@ -71,7 +71,7 @@ const AN_CSS = `
 .an-zone { display: flex; align-items: center; gap: 13px; margin: clamp(30px,3.4vw,48px) 0 20px; }
 .an-zone__bar { width: 3px; height: 26px; border-radius: 2px; background: var(--c-amber); flex-shrink: 0; }
 .an-zone__n { font-family: var(--f-mono); font-size:var(--fs-label); color: var(--c-amber); letter-spacing: .24em; font-weight: 600; }
-.an-zone__t { font-family: var(--f-display); font-style: italic; font-weight: 400; font-size: clamp(22px,2.5vw,30px); letter-spacing: -0.018em; color: var(--c-ink); line-height: 1; white-space: nowrap; }
+.an-zone__t { font-family: var(--f-display); font-style: italic; font-weight: 400; font-size: clamp(22px,min(2.5vw, 32.5px),30px); letter-spacing: -0.018em; color: var(--c-ink); line-height: 1; white-space: nowrap; }
 .an-zone__s { font-family: var(--f-mono); font-size:var(--fs-label); color: var(--c-ink-4); letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .an-zone__sp { flex: 1; min-width: 8px; }
 
@@ -80,7 +80,7 @@ const AN_CSS = `
 .an-kpi { padding: 18px clamp(14px,2vw,24px) 16px; border-left: 1px solid var(--c-line); display: flex; flex-direction: column; gap: 7px; position: relative; }
 .an-kpi:first-child { border-left: none; }
 .an-kpi__k { font-family: var(--f-mono); font-size:var(--fs-label); letter-spacing: .2em; color: var(--c-ink-4); text-transform: uppercase; display: flex; align-items: center; gap: 6px; }
-.an-kpi__v { font-family: var(--f-display); font-style: italic; font-size: clamp(22px,2.4vw,34px); line-height: 1; letter-spacing: -0.025em; color: var(--c-ink); font-variant-numeric: tabular-nums; }
+.an-kpi__v { font-family: var(--f-display); font-style: italic; font-size: clamp(22px,min(2.4vw, 31.2px),34px); line-height: 1; letter-spacing: -0.025em; color: var(--c-ink); font-variant-numeric: tabular-nums; }
 .an-kpi__d { font-family: var(--f-mono); font-size:var(--fs-label); letter-spacing: .04em; display: flex; align-items: center; gap: 5px; }
 @media (max-width: 1180px) { .an-kpis { grid-template-columns: repeat(4,1fr); } .an-kpi:nth-child(4n+1) { border-left: none; } .an-kpi:nth-child(n+5) { border-top: 1px solid var(--c-line); } }
 @media (max-width: 920px) { .an-kpis { grid-template-columns: repeat(2,1fr); } .an-kpi { border-left: 1px solid var(--c-line); } .an-kpi:nth-child(odd) { border-left: none; } .an-kpi:nth-child(n+3) { border-top: 1px solid var(--c-line); } }
@@ -477,7 +477,7 @@ function StudioAnalyticsPage({ onOpenPromo, onOpenFilm }) {
             <div className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-amber)", letterSpacing: ".16em", display: "flex", alignItems: "center", gap: 9, marginBottom: 12 }}>
               DIRECTOR ANALYTICS · ALL SURFACES
             </div>
-            <h1 className="t-display" style={{ fontStyle: "italic", fontWeight: 400, fontSize: "clamp(38px,5.5vw,68px)", letterSpacing: "-0.02em", margin: 0, lineHeight: .92, color: "var(--c-ink)" }}>
+            <h1 className="t-display" style={{ fontStyle: "italic", fontWeight: 400, fontSize: "clamp(38px,min(5.5vw, 71.5px),68px)", letterSpacing: "-0.02em", margin: 0, lineHeight: .92, color: "var(--c-ink)" }}>
               How it's playing.
             </h1>
           </div>

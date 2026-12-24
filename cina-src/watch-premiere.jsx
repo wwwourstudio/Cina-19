@@ -366,7 +366,7 @@ function PremierePage({ filmId }) {
                       { v: secs, l: "SEC" },
                     ].map(c => (
                       <div key={c.l} className="pr-clock-cell">
-                        <div style={{ fontFamily: "var(--f-display)", fontStyle: "italic", fontSize: "clamp(1.5rem, 2.2vw, 2.15rem)", lineHeight: 1, color: "var(--c-ink)", fontVariantNumeric: "tabular-nums" }}>
+                        <div style={{ fontFamily: "var(--f-display)", fontStyle: "italic", fontSize: "clamp(1.5rem, min(2.2vw, 28.6px), 2.15rem)", lineHeight: 1, color: "var(--c-ink)", fontVariantNumeric: "tabular-nums" }}>
                           {String(c.v).padStart(2, "0")}
                         </div>
                         <div className="t-mono" style={{ fontSize: "0.6rem", letterSpacing: ".16em", color: "var(--c-ink-3)", marginTop: "0.25rem" }}>

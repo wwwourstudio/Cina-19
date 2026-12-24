@@ -58,7 +58,7 @@ const { useState: usVK, useEffect: ueVK, useMemo: umVK, useRef: urVK } = React;
     font-weight: 700; text-transform: uppercase; display: inline-flex; align-items: center; gap: 9px; }
   .vk-kicker__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--vk-amber); box-shadow: 0 0 7px var(--vk-amber); }
   .vk-title { font-family: var(--f-display); font-style: italic; font-weight: 400;
-    font-size: clamp(58px, 8.2vw, 124px); line-height: .86; letter-spacing: -0.04em; margin: 16px 0 0;
+    font-size: clamp(58px, min(8.2vw, 106.6px), 124px); line-height: .86; letter-spacing: -0.04em; margin: 16px 0 0;
     color: var(--c-ink); text-wrap: balance; text-shadow: 0 2px 30px rgba(0,0,0,.5); }
   .vk-title em { font-style: italic; color: var(--vk-amber); }
   .vk-lede { font-size:var(--fs-lead); color: var(--c-ink-2); max-width: 58ch; line-height: 1.62; margin: 18px 0 0; text-wrap: pretty; }
@@ -72,7 +72,7 @@ const { useState: usVK, useEffect: ueVK, useMemo: umVK, useRef: urVK } = React;
   .vk-ribbon__cell:first-child { border-left: none; }
   .vk-ribbon__k { font-family: var(--f-mono); font-size:var(--fs-label); letter-spacing: .2em; color: var(--c-ink-4);
     text-transform: uppercase; display: flex; align-items: center; gap: 6px; }
-  .vk-ribbon__v { font-family: var(--f-display); font-style: italic; font-size: clamp(24px,3vw,38px); line-height: 1;
+  .vk-ribbon__v { font-family: var(--f-display); font-style: italic; font-size: clamp(24px,min(3vw, 39px),38px); line-height: 1;
     letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--c-ink); }
   .vk-ribbon__s { font-size:var(--fs-label); color: var(--c-ink-3); }
   @media (max-width: 720px) { .vk-ribbon { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: 1fr 1fr; }
@@ -94,7 +94,7 @@ const { useState: usVK, useEffect: ueVK, useMemo: umVK, useRef: urVK } = React;
     color: rgba(255,255,255,.92); background: rgba(0,0,0,.5); backdrop-filter: blur(6px);
     border: 1px solid rgba(255,255,255,.14); border-radius: 999px; padding: 3px 9px; }
   .vk-card__body { position: absolute; left: 16px; right: 16px; bottom: 14px; }
-  .vk-card__name { font-family: var(--f-display); font-style: italic; font-weight: 500; font-size: clamp(23px, 2vw, 30px); line-height: 1.02;
+  .vk-card__name { font-family: var(--f-display); font-style: italic; font-weight: 500; font-size: clamp(23px, min(2vw, 26px), 30px); line-height: 1.02;
     color: var(--c-white); letter-spacing: -.02em; text-shadow: 0 2px 14px rgba(0,0,0,.55); }
   .vk-card__role { font-family: var(--f-mono); font-size:var(--fs-label); letter-spacing: .22em; text-transform: uppercase; margin-top: 6px; font-weight: 600; }
   .vk-card__meta { font-family: var(--f-mono); font-size:var(--fs-label); letter-spacing: .12em; text-transform: uppercase;

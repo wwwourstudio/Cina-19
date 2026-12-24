@@ -160,7 +160,7 @@
                   )}
                   {studio.home && <button onClick={() => navigate(`/studios/${studio.home.id}`)} className="t-mono" style={{ background: "transparent", border: "1px solid var(--c-line-2)", borderRadius: "var(--r-1)", color: "var(--c-ink-3)", fontSize: "var(--fs-label)", letterSpacing: ".16em", padding: "1px 7px", cursor: "pointer" }}>MEMBER OF {studio.home.name.toUpperCase()}</button>}
                 </div>
-                <h1 className="t-display" style={{ fontStyle: "italic", fontSize: "clamp(40px, 5vw, 60px)", margin: "8px 0 6px", letterSpacing: "-0.02em", lineHeight: .98 }}>{studio.name}</h1>
+                <h1 className="t-display" style={{ fontStyle: "italic", fontSize: "clamp(40px, min(5vw, 65px), 60px)", margin: "8px 0 6px", letterSpacing: "-0.02em", lineHeight: .98 }}>{studio.name}</h1>
                 <div style={{ fontSize: "var(--fs-body)", color: "var(--c-ink-2)", maxWidth: 560, lineHeight: 1.5 }}>{studio.description || studio.tagline}</div>
               </div>
 
@@ -208,7 +208,7 @@
                 </div>
                 <div style={{ padding: "clamp(16px, 2.5vw, 32px)", display: "flex", flexDirection: "column", justifyContent: "center", gap: 10 }}>
                   <span className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "var(--c-amber)" }}>{latest.kind === "series" ? `SERIES · SEASON ${latest.season || 1}` : "FEATURE FILM"}</span>
-                  <span className="t-display" style={{ fontStyle: "italic", fontSize: "clamp(24px, 3vw, 38px)", letterSpacing: "-0.02em", lineHeight: 1.02, color: "var(--c-ink)" }}>{latest.title}</span>
+                  <span className="t-display" style={{ fontStyle: "italic", fontSize: "clamp(24px, min(3vw, 39px), 38px)", letterSpacing: "-0.02em", lineHeight: 1.02, color: "var(--c-ink)" }}>{latest.title}</span>
                   <span className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "var(--c-ink-4)" }}>{String(Array.isArray(latest.genre) ? latest.genre[0] : latest.genre || "").toUpperCase()} · {latest.year} · ★ {latest.rating}</span>
                   {(window.PROGRAMMER_NOTES || {})[latest.id] && (
                     <span style={{ fontSize: "var(--fs-body)", color: "var(--c-ink-2)", lineHeight: 1.6, maxWidth: 460 }}>{PROGRAMMER_NOTES[latest.id]}</span>

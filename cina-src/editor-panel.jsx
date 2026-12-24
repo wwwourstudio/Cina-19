@@ -392,7 +392,7 @@
               ) : cur && (
                 <div style={{ position: "absolute", inset: 0, opacity: alpha }}><EdStill thumb={cur.thumb} photo={cur.photo} dim={false}/></div>
               )}
-              {title && <div style={{ position: "absolute", left: 0, right: 0, bottom: "12%", textAlign: "center", fontFamily: "var(--f-display)", fontStyle: "italic", fontSize: "clamp(20px, 3vw, 40px)", color: tkc("white"), textShadow: "0 2px 18px rgba(0,0,0,.8)" }}>{title.label.replace(/^TITLE:\s*/, "")}</div>}
+              {title && <div style={{ position: "absolute", left: 0, right: 0, bottom: "12%", textAlign: "center", fontFamily: "var(--f-display)", fontStyle: "italic", fontSize: "clamp(20px, min(3vw, 39px), 40px)", color: tkc("white"), textShadow: "0 2px 18px rgba(0,0,0,.8)" }}>{title.label.replace(/^TITLE:\s*/, "")}</div>}
               {!cur && <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}><span className="ep-k">{v1.clips.length ? "Black" : "Drop a shot on V1 to start the cut"}</span></div>}
               <span className="t-mono" style={{ position: "absolute", left: 10, top: 8, fontSize: "var(--fs-label)", color: "rgba(255,255,255,.7)", letterSpacing: ".1em" }}>{cur ? cur.label : "—"}</span>
             </div>

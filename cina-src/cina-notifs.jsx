@@ -220,7 +220,7 @@ function CinaNotifPage() {
               <span style={{ width: 38, height: 38, borderRadius: "50%", background: _nColor(n.kind) + "1c", color: _nColor(n.kind), display: "flex", alignItems: "center", justifyContent: "center" }}><Icon name={_nIcon(n.kind)} size={16}/></span>
               <span style={{ display: "flex", flexDirection: "column", gap: 5, minWidth: 0 }}>
                 <span className="pm-k" style={{ color: _nColor(n.kind) }}>{n.kind || "alert"}</span>
-                <span style={{ fontFamily: "var(--f-display)", fontStyle: "italic", fontSize: "clamp(19px,1.6vw,24px)", lineHeight: 1.2, color: n.read ? "var(--c-ink-2)" : "var(--c-ink)" }}>{n.title}</span>
+                <span style={{ fontFamily: "var(--f-display)", fontStyle: "italic", fontSize: "clamp(19px,min(1.6vw, 20.8px),24px)", lineHeight: 1.2, color: n.read ? "var(--c-ink-2)" : "var(--c-ink)" }}>{n.title}</span>
                 {n.sub && <span style={{ fontSize: "var(--fs-body)", color: "var(--c-ink-3)", lineHeight: 1.5 }}>{n.sub}</span>}
               </span>
               <span style={{ display: "flex", alignItems: "center", gap: 10 }}>

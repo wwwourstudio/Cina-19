@@ -506,7 +506,7 @@ function PmExpandableTrailerModal({ film, studioLabel, onClose }) {
                 margin: 0,
                 fontFamily: "var(--f-display)",
                 fontStyle: "italic",
-                fontSize: "clamp(1.65rem, 2.5vw, 2.3rem)",
+                fontSize: "clamp(1.65rem, min(2.5vw, 32.5px), 2.3rem)",
                 fontWeight: 500,
                 lineHeight: 1.05,
                 letterSpacing: "-0.02em",
