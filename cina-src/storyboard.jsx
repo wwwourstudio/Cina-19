@@ -286,80 +286,11 @@ function StoryboardPanel() {
     openGenerator({ mode: "series", prompt: "" });
   }
 
-  // ─── Real Gemini image generation for storyboard shots & beats ──────
+  // Retain manual board and generator controls without invented media.
   async function runGeneration() {
     if (!generator) return;
-    const { mode, prompt, style, shotType, lens, refId } = generator;
-    if (mode !== "series" && !prompt.trim()) return;
-    setGenerator(g => ({ ...g, busy: true, variants: [] }));
-
-    const refFrame = frames.find(f => f.id === refId);
-    const sourceImageDataUrl = refFrame?.img && String(refFrame.img).startsWith("data:") ? refFrame.img : undefined;
-    const styleNote = STYLE_PRESETS.find(p => p.id === style)?.hint || "35mm cinema still";
-
-    try {
-      if (mode === "series") {
-        const beats = [
-          { type: "WS",  lens: "35mm", duration: "0:05", thumb: "wide-rain", descPrefix: "Wide establishing shot" },
-          { type: "MS",  lens: "50mm", duration: "0:04", thumb: "medium-bench", descPrefix: "Medium shot, character beat" },
-          { type: "CU",  lens: "85mm", duration: "0:03", thumb: "close-hands", descPrefix: "Intimate close-up" },
-        ];
-        const calls = await Promise.allSettled(
-          beats.map(b =>
-            fetch("/api/ai/image", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                prompt: `${b.descPrefix}, ${b.lens} lens, ${prompt || scene?.title || "rainy street night scene"}, ${styleNote}, 35mm film photography`,
-                aspectRatio: "16:9",
-              }),
-            }).then(r => r.json())
-          )
-        );
-        const out = beats.map((b, i) => {
-          const r = calls[i];
-          const img = r?.status === "fulfilled" ? r.value?.imageDataUrl || null : null;
-          return {
-            id: `s${Date.now()}_${i}`,
-            type: b.type, lens: b.lens, duration: b.duration, thumb: b.thumb, img,
-            seed: 8800 + i * 17,
-            prompt: prompt || scene?.title || b.descPrefix,
-          };
-        });
-        setGenerator(g => g && ({ ...g, variants: out, busy: false }));
-      } else {
-        const framings = ["left-of-frame composition", "low-angle atmospheric lighting"];
-        const calls = await Promise.allSettled(
-          framings.map(framing =>
-            fetch("/api/ai/image", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                prompt: `${shotType} shot on ${lens}, ${prompt}, ${framing}, ${styleNote}, 35mm cinema frame`,
-                sourceImageDataUrl,
-                aspectRatio: "16:9",
-              }),
-            }).then(r => r.json())
-          )
-        );
-        const out = framings.map((_, i) => {
-          const r = calls[i];
-          const img = r?.status === "fulfilled" ? r.value?.imageDataUrl || null : null;
-          return {
-            id: `v${Date.now()}_${i}`,
-            thumb: THUMB_POOL[i % THUMB_POOL.length],
-            img,
-            seed: 8800 + i * 29,
-            prompt,
-            style,
-          };
-        });
-        setGenerator(g => g && ({ ...g, variants: out, busy: false }));
-      }
-    } catch (e) {
-      setGenerator(g => g && ({ ...g, busy: false }));
-      toast.push({ kind: "warn", agent: "visual", title: "Generation error", message: String(e?.message || e) });
-    }
+    setGenerator(g => g && ({ ...g, busy: false, variants: [] }));
+    toast.push({ kind: "warn", agent: "visual", title: "Dojo image unavailable", message: "No frame was generated. Add or edit frames manually." });
   }
 
   // ─── Variant acceptance (mode-aware) ────────────────────────────
@@ -428,18 +359,7 @@ function StoryboardPanel() {
 
   // ─── Render to video — the real handoff into the Render step ────
   function renderShot(frameId) {
-    const sceneId = activeSceneId;
-    const f = (framesByScene[sceneId] || []).find(x => x.id === frameId);
-    if (!f) return;
-    const mark = (status) => patchFrames(sceneId, l => l.map(x => x.id === frameId ? { ...x, status } : x));
-    mark("queued");
-    setTimeout(() => mark("rendering"), 500);
-    setTimeout(() => {
-      mark("rendered");
-      const P = window.CinaProject;
-      if (P) P.handoff({ id: frameId, step: "board", kind: "shot", label: `${f.scene}${f.shot} · ${f.type} · ${f.lens}`, scene: f.sceneId }, "render", { navigate: false });
-      toast.push({ kind: "good", agent: "visual", title: `Shot ${f.scene}${f.shot} rendered`, message: "Take handed to Render → open the Editor to cut it in." });
-    }, 2300);
+    toast.push({ kind: "warn", agent: "visual", title: "Dojo video unavailable", message: "No take was rendered. Continue manually." });
   }
 
   function approveFrame(id) {
@@ -1978,7 +1898,7 @@ function CinaCopilot({ open, onToggle, scene, frames, coverage, selected, onAsk,
   }
 
   const auto = [
-    { icon: "sparkles", title: "4K Frame Lab (Gemini)", sub: "Generate real 4K still on selected card", onClick: onFrameLab },
+    { icon: "sparkles", title: "Frame Lab · Dojo unavailable", sub: "Manual frames available; AI image generation unavailable", onClick: onFrameLab },
     { icon: "film",   title: "Auto-board scene",   sub: "Draft a wide → medium → close beat", onClick: onAutoBoard },
     { icon: "grid",   title: "Fill coverage gaps", sub: "Add the shot sizes you're missing", onClick: onFillGaps },
     { icon: "wand",   title: "Suggest next shot",  sub: "Cina proposes the cut that follows", onClick: onSuggestNext },

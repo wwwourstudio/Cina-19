@@ -596,6 +596,17 @@ export const CinaConciergeWidget: React.FC<{
       return;
     }
 
+    try {
+      const response = await fetch('/api/ai/status', { cache: 'no-store' });
+      const status = await response.json();
+      if (!(response.ok && status.provider === 'dojo' && status.available === true && status.qualified === true)) {
+        throw new Error('Dojo voice is not available. Continue manually.');
+      }
+    } catch {
+      window.toast?.({ title: 'Dojo unavailable', text: 'Dojo voice is not available. Continue manually.', kind: 'bad' });
+      return;
+    }
+
     window.CinaVoice?.stop?.();
     setSyncedState('connecting');
 

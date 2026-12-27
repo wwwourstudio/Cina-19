@@ -197,41 +197,12 @@ function BirthPerformer({ onClose, onCreate }) {
     }, 1300);
   };
 
-  // ── Cina drafts the brief
+  // Unqualified Dojo cannot create a brief or persona; keep manual form intact.
   const cinaBrief = async () => {
-    setCinaDrafting(true);
-    try {
-      const r = await window.claude.complete(`You are Cina, a casting director. Write a vivid one-to-two sentence physical casting brief for an original film performer. Be specific about age, face, build, and presence. No name. Under 40 words. Return ONLY the brief, no quotes.`);
-      setBrief(r.trim().replace(/^["']|["']$/g, ""));
-    } catch (e) {
-      setBrief(BRIEF_PRESETS[Math.floor(Math.random() * BRIEF_PRESETS.length)]);
-    } finally { setCinaDrafting(false); }
+    toast.push({ kind: "info", agent: "director", title: "Dojo unavailable", message: "Enter the casting brief manually." });
   };
-
-  // ── Cina writes the persona from brief + face
   const writePersona = async () => {
-    setCinaPersona(true);
-    try {
-      const r = await window.claude.complete(`You are Cina, a casting director naming a new film performer based on this brief: "${brief}".
-Respond with VALID JSON only, no fences:
-{
-  "name": "A two-word invented stage name, memorable, not a real celebrity",
-  "archetype": "one of: The Watcher, The Captain, The Almost-Sayer, The Holder of Lines, The Witness, The Bright One, The Signal",
-  "range": ["2-3 of: Drama, Sci-fi, Horror, Comedy, Western, Romance, Action, Period, Thriller, Noir"],
-  "voice": "one of: Soprano · Bright, Alto · Salt, Mezzo · Smoke, Tenor · Warm, Baritone · Quiet, Bass · Resonant",
-  "bio": "one evocative sentence about what's in their face"
-}`);
-      const j = JSON.parse(r.match(/\{[\s\S]*\}/)?.[0] || "{}");
-      setIdentity(prev => ({
-        name: j.name || prev.name,
-        archetype: j.archetype || prev.archetype,
-        range: Array.isArray(j.range) ? j.range : prev.range,
-        voice: j.voice || prev.voice,
-        bio: j.bio || prev.bio,
-      }));
-    } catch (e) {
-      toast.push({ kind: "info", agent: "director", title: "Cina is offline", message: "Fill the persona manually." });
-    } finally { setCinaPersona(false); }
+    toast.push({ kind: "info", agent: "director", title: "Dojo unavailable", message: "Fill the persona manually." });
   };
 
   const born = () => {

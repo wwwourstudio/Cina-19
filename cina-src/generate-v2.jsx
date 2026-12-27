@@ -16,18 +16,11 @@ const { useState: useStateGv, useEffect: useEffectGv, useMemo: useMemoGv, useRef
 // ─── Engine catalog (extends the existing GEN_PRESETS w/ richer info) ────
 
 const GV_ENGINES = [
-  { id: "veo-3",       vendor: "Google",   name: "Veo 3",       blurb: "Cinema · audio · 8s · 4K",  cr: 12, sec: 14, recommended: true,
-    strengths: ["cinema", "audio", "4K"], best: "wide shots, atmosphere, dialogue" },
-  { id: "gemini-omni", vendor: "Google DeepMind", name: "Gemini Omni 1.2", blurb: "Real AI video · 8s · live MP4", cr: 12, sec: 18,
-    strengths: ["real", "cinema", "motion"], best: "real playable camera shots" },
-  { id: "sora-2",      vendor: "OpenAI",   name: "Sora 2",      blurb: "Narrative · 20s · multi-shot", cr: 14, sec: 16,
-    strengths: ["narrative", "long"], best: "story beats, faces, composition" },
-  { id: "kling-2.5",   vendor: "Kuaishou", name: "Kling 2.5",   blurb: "I2V · best character motion", cr: 8, sec: 10,
-    strengths: ["I2V", "motion", "identity"], best: "character pickups, body motion" },
-  { id: "runway-gen4", vendor: "Runway",   name: "Gen-4 Turbo", blurb: "Fast iteration · stylized",  cr: 6,  sec: 6,
-    strengths: ["fast", "VFX"], best: "inserts, B-roll, quick variants" },
-  { id: "pika-2",      vendor: "Pika",     name: "Pika 2.0",    blurb: "Quick teasers · cheap",       cr: 3,  sec: 5,
-    strengths: ["fast", "cheap"], best: "draft passes, look dev" },
+  // Retain legacy selector identities for saved drafts; no external engines are available.
+  ...["veo-3", "gemini-omni", "sora-2", "kling-2.5", "runway-gen4", "pika-2"].map(id => ({
+    id, vendor: "Axiom / Dojo", name: "Dojo · unavailable", blurb: "No external provider; manual editing remains available",
+    cr: 0, sec: 0, strengths: [], best: "Manual draft",
+  })),
 ];
 
 const GV_IDENTITIES = [
@@ -164,82 +157,14 @@ function GeneratePanelV2() {
     return true;
   }
 
-  // Render — dispatches real Gemini Omni /api/ai/video when Gemini Omni engine is active
+  // Dojo video has not been qualified. Preserve setup/prompt/editor controls.
   useEffectGv(() => {
     if (!rendering) return;
     setProgress(0);
     setVariants([]);
-    let cancelled = false;
-    const isRealOmni = engineId === "gemini-omni";
-
-    if (isRealOmni) {
-      let realProgress = 0.08;
-      const timer = setInterval(() => {
-        if (cancelled) return;
-        realProgress = Math.min(0.92, realProgress + 0.04);
-        setProgress(realProgress);
-      }, 600);
-      const fetcher = window.CinaStudioAI?.authFetch || fetch;
-      fetcher("/api/ai/video", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          prompt: prompt.trim(),
-          aspectRatio: aspect === "9:16" ? "9:16" : "16:9",
-          resolution: "720p",
-          persist: Boolean(window.CinaCloudAuth?.currentUser),
-        }),
-      })
-        .then(r => r.json().then(d => ({ ok: r.ok, d })))
-        .then(({ ok, d }) => {
-          if (cancelled) return;
-          clearInterval(timer);
-          setProgress(1);
-          const videoUrl = ok ? (d?.videoDataUrl || d?.videoUri) : null;
-          const built = [0, 1, 2, 3].map(i => ({
-            ...makeVariant(i),
-            ...(i === 0 && videoUrl ? { videoUrl, cina: "Gemini Omni 1.2 live master clip ready." } : {}),
-          }));
-          setVariants(built);
-          setChosen(built[0]);
-          setRendering(false);
-          setStep("pick");
-          toast({
-            kind: ok ? "ok" : "warn",
-            agent: "visual",
-            title: ok ? `${shot} · Gemini Omni clip ready` : `${shot} · Fallback preview ready`,
-            message: ok ? "Real AI video rendered." : (d?.error || "Check API access for live clip"),
-          });
-        })
-        .catch(() => {
-          if (cancelled) return;
-          clearInterval(timer);
-          setProgress(1);
-          setVariants([0, 1, 2, 3].map(makeVariant));
-          setRendering(false);
-          setStep("pick");
-        });
-      return () => { cancelled = true; clearInterval(timer); };
-    }
-
-    const start = Date.now();
-    const dur = engine.sec * 1000 + 1500;
-    let raf;
-    const tick = () => {
-      const p = Math.min(1, (Date.now() - start) / dur);
-      setProgress(p);
-      // Stream 4 variants, one every 25% complete
-      const count = Math.min(4, Math.floor(p * 5));
-      setVariants(prev => prev.length < count ? Array.from({ length: count }).map((_, i) => prev[i] || makeVariant(i)) : prev);
-      if (p < 1) raf = requestAnimationFrame(tick);
-      else {
-        setRendering(false);
-        setStep("pick");
-        toast({ kind: "ok", agent: "visual", title: `${shot} · 4 variants ready`, message: `${engine.name} · ${engine.cr}cr each · ${duration}s` });
-      }
-    };
-    raf = requestAnimationFrame(tick);
-    return () => { cancelled = true; cancelAnimationFrame(raf); };
+    setRendering(false);
+    setStep("engine");
+    toast({ kind: "warn", agent: "visual", title: "Dojo video unavailable", message: "No clip was rendered. Continue manually." });
   }, [rendering, engineId]);
 
   // If the user jumps straight to Pick with nothing rendered, kick a render.
@@ -258,26 +183,7 @@ function GeneratePanelV2() {
   });
 
   const cinaRewrite = async () => {
-    setRewriting(true);
-    const sysPrompt = "You are Cina, a film director's prompt editor. Rewrite the user's AI-video prompt to be more specific (camera, lens, lighting, action) in under 80 words. Return ONLY the rewritten prompt.";
-    try {
-      const fetcher = window.CinaStudioAI?.authFetch || fetch;
-      const resp = await fetcher("/api/ai/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ model: "gemini-3-flash-preview", system: sysPrompt, messages: [{ role: "user", content: prompt }] }),
-      });
-      if (resp.ok) {
-        const d = await resp.json();
-        if (d?.text) { setPrompt(d.text.trim().replace(/^["']|["']$/g, "")); return; }
-      }
-      const r = await window.claude.complete(`You are Cina, a film director's prompt editor. Rewrite this AI-video prompt to be more specific (camera, lens, lighting, action), and keep it under 80 words. No fluff. Return ONLY the rewrite:\n\n"${prompt}"`);
-      setPrompt(r.trim().replace(/^["']|["']$/g, ""));
-    } catch (e) {
-      // ignore
-    } finally {
-      setRewriting(false);
-    }
+    toast({ kind: "warn", agent: "visual", title: "Dojo unavailable", message: "Edit your prompt manually." });
   };
 
   const stepIdx = ["setup", "prompt", "engine", "render", "pick"].indexOf(step);

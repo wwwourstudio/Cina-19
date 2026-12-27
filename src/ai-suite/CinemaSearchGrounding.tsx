@@ -288,7 +288,7 @@ export function CinemaSearchPanel({
         </div>
         <div className="flex items-center gap-3">
           <span className="font-[family-name:var(--f-mono)] text-[0.65rem] tracking-[0.14em] uppercase text-[var(--c-ink-4)]">
-            Google Search Grounded
+            Dojo research · unavailable
           </span>
           {onClose && (
             <button

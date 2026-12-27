@@ -226,7 +226,7 @@ function DirectorHub({ kind = "movie", sub: controlledSub, setSub: setControlled
   }, [controlledSub]);
 
   const TABS = [
-    { id: "room", label: "Writers' Room · Gemini" },
+    { id: "room", label: "Writers' Room · Dojo unavailable" },
     { id: "live", label: "Live Voice Rehearsal" },
     { id: "vault", label: "Cloud Slate Vault" },
   ];

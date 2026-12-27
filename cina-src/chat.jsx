@@ -256,60 +256,10 @@ function ChatPanel() {
     const newMsg = { id: `m${Date.now()}`, who: "user", time: now(), text };
     setMessages(prev => [...prev, newMsg]);
     setInput("");
-    setThinking(true);
-    setActiveAgents(["director"]);
-    // Drive the Cina orb: thinking while the reply is composed.
-    if (window.CinaVoice) window.CinaVoice.think();
-
-    setTimeout(() => setActiveAgents(["director", "writer"]), 600);
-    setTimeout(() => setActiveAgents(["director", "writer", "visual"]), 1200);
-
-    let settled = false;
-    const finish = (reply) => {
-      if (settled) return; settled = true;
-      reply.onSuggestion = (s) => sendText(s);
-      setMessages(prev => [...prev, reply]);
-      setThinking(false);
-      setActiveAgents([]);
-      // Orb speaks the reply aloud (if voice is enabled) or returns to idle.
-      if (window.CinaVoice) { if (window.CinaVoice.enabled) window.CinaVoice.speak(reply.text || ""); else window.CinaVoice.idle(); }
-    };
-
-    // Try real Gemini Writers' Room /api/ai/chat; fall back to local director voice if unavailable.
-    const canned = generateReply(text);
-    // Clip/render replies are structured — never route them through the model.
-    if (canned.clip || canned.render) { finish(canned); return; }
-    const ctx = directorContext();
-    const aiFetch = window.CinaStudioAI && window.CinaStudioAI.authFetch ? window.CinaStudioAI.authFetch : fetch;
-    aiFetch("/api/ai/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        message: text,
-        tier: "argon",
-        systemInstruction: `You are Cina, the AI co-director inside Cina Studio. Speak like a seasoned, concrete film director in 2-3 crisp sentences. ${ctx}`,
-        history: messages.slice(-8).map(m => ({ role: m.who === "user" ? "user" : "model", content: m.text || "" })),
-      }),
-    })
-      .then(r => r.ok ? r.json() : Promise.reject(new Error("AI chat offline")))
-      .then(data => {
-        const replyText = (data && (data.reply || data.text || "")).trim();
-        finish(replyText ? { ...canned, id: `m${Date.now() + 1}`, text: replyText } : canned);
-      })
-      .catch(() => {
-        if (window.claude && window.claude.complete) {
-          const prompt = `You are Cina, the AI director inside a filmmaking studio. You speak like a seasoned, spare film director — concrete, a little poetic, never corporate. ${ctx}\n\nThe filmmaker says: "${text}"\n\nReply in 2-3 sentences with a specific creative call (a cut, a lighting move, a casting or render decision). No preamble, no lists.`;
-          Promise.race([
-            window.claude.complete(prompt),
-            new Promise((_, rej) => setTimeout(() => rej(0), 9000)),
-          ]).then(r => {
-            const t2 = (typeof r === "string" ? r : (r && r.text) || "").trim();
-            finish(t2 ? { ...canned, id: `m${Date.now() + 1}`, text: t2 } : canned);
-          }).catch(() => finish(canned));
-        } else {
-          finish(canned);
-        }
-      });
+    setMessages(prev => [...prev, { id: `m${Date.now() + 1}`, who: "cina", time: now(), text: "Dojo is not available. Continue manually; no AI answer was generated." }]);
+    setThinking(false);
+    setActiveAgents([]);
+    window.CinaVoice?.idle?.();
   };
 
   const send = () => sendText(input);
@@ -435,7 +385,7 @@ function ChatPanel() {
             <button onClick={() => sendText("/cast")} style={{ background: "none", border: "none", color: "var(--c-ink-3)", cursor: "pointer", padding: 0, fontFamily: "inherit", fontSize: "inherit" }}>/cast</button>
             <button onClick={() => sendText("/render")} style={{ background: "none", border: "none", color: "var(--c-ink-3)", cursor: "pointer", padding: 0, fontFamily: "inherit", fontSize: "inherit" }}>/render</button>
             <button onClick={() => sendText("/score")} style={{ background: "none", border: "none", color: "var(--c-ink-3)", cursor: "pointer", padding: 0, fontFamily: "inherit", fontSize: "inherit" }}>/score</button>
-            <span style={{ marginLeft: "auto", color: "var(--c-amber)" }}>GEMINI WRITERS' ROOM</span>
+            <span style={{ marginLeft: "auto", color: "var(--c-amber)" }}>DOJO WRITERS' ROOM · UNAVAILABLE</span>
           </div>
         </div>
       </div>

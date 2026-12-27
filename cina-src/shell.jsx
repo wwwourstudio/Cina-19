@@ -1017,7 +1017,7 @@ function CreditsSlidePanel({ open, onClose }) {
         subtitle: "Cina Studio · Instant Render Currency",
         priceUSD: priceNum,
         perks: [
-          "Powers 4K Nano Banana stills, Omni Flash video & Lyria Score",
+          "AI creation unavailable until isolated Dojo is qualified",
           "Added to your Studio balance immediately on confirmation",
           "15% routed back to the cited Director DNA pool",
         ],

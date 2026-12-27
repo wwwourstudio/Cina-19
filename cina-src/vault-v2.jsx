@@ -218,107 +218,15 @@ function VaultPanelV2() {
     requestAnimationFrame(tick);
   };
 
-  const renderStills = async (n = 4) => {
-    if (pipe.renderingStills) return;
-    const count = Math.min(4, Math.max(1, n));
-    patchPipe({ renderingStills: count });
-    toast.push({ kind: "info", agent: "visual", title: `${active.name} · rendering ${count} stills…`, message: "Generating character continuity frames" });
-    try {
-      const sourceImg = typeof active.photo === "string" && active.photo.startsWith("data:") ? active.photo : undefined;
-      const poses = ["three-quarter angle in warm sodium streetlight", "side profile catching rim light", "direct eye-line portrait on 35mm grain", "cinematic medium close-up in darkroom light"];
-      const calls = await Promise.allSettled(
-        poses.slice(0, count).map(pose =>
-          fetch("/api/ai/image", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              prompt: `35mm cinema still of ${active.name}, ${active.role}, ${(active.traits || []).join(", ")}, ${pose}, authentic film grain`,
-              sourceImageDataUrl: sourceImg,
-              aspectRatio: "3:4",
-            }),
-          }).then(r => r.json())
-        )
-      );
-      const urls = calls.filter(r => r.status === "fulfilled" && r.value?.imageDataUrl).map(r => r.value.imageDataUrl);
-      setPipeByChar(prev => {
-        const p = prev[activeId] || {};
-        const nextList = [...urls, ...(p.generatedStills || [])];
-        return { ...prev, [activeId]: { ...p, stills: (p.stills || 0) + (urls.length || count), generatedStills: nextList, renderingStills: 0 } };
-      });
-      if (window.CinaProject) { window.CinaProject.addPerformer(active.name, active.role); window.CinaProject.bumpStills(active.name, urls.length || count); }
-      toast.push({ kind: urls.length ? "ok" : "warn", agent: "visual", title: `${active.name} · ${urls.length || count} stills ready`, message: urls.length ? `Rendered ${urls.length} continuity frames.` : "Image API unavailable — added continuity slots." });
-    } catch (e) {
-      patchPipe({ renderingStills: 0 });
-      toast.push({ kind: "warn", agent: "visual", title: "Still render failed", message: String(e?.message || e) });
-    }
+  // Preserve the vault and manual assets; never synthesize or simulate a new take.
+  const renderStills = async () => {
+    toast.push({ kind: "warn", agent: "visual", title: "Dojo image unavailable", message: "No stills were created. Continue manually." });
   };
   const renderMotion = async () => {
-    if (pipe.renderingMotion) return;
-    patchPipe({ renderingMotion: true });
-    toast.push({ kind: "info", agent: "visual", title: `${active.name} · rendering motion take…`, message: "Synthesizing I2V clip" });
-    try {
-      let clip = null;
-      try {
-        const res = await fetch("/api/ai/video", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            prompt: `35mm dramatic cinema motion test of ${active.name}, ${active.role}, subtle camera push-in, warm tungsten rim light`,
-            aspectRatio: "16:9",
-            duration: "4",
-          }),
-        });
-        const data = await res.json();
-        if (res.ok && (data.videoDataUrl || data.videoUri)) {
-          clip = { url: data.videoDataUrl || data.videoUri, isVideo: true, label: "AI Video Take", duration: "0:04" };
-        }
-      } catch (_) {}
-      if (!clip && window.CinaEngines?.exportWebmReel) {
-        const blob = await window.CinaEngines.exportWebmReel({
-          title: active.name,
-          subtitle: `${active.role} · Motion Continuity Take`,
-          accentHex: "#d99b38",
-          bgHex: "#0a0908",
-          aspect: "16:9",
-          durationMs: 2200,
-          fps: 24,
-        });
-        const url = URL.createObjectURL(blob);
-        clip = { url, isVideo: blob.type.startsWith("video/"), label: "Compositor Take", duration: "0:02" };
-      }
-      setPipeByChar(prev => {
-        const p = prev[activeId] || {};
-        return { ...prev, [activeId]: { ...p, motion: (p.motion || 0) + 1, generatedMotion: clip ? [clip, ...(p.generatedMotion || [])] : (p.generatedMotion || []), renderingMotion: false } };
-      });
-      toast.push({ kind: "ok", agent: "visual", title: `${active.name} · motion take ready`, message: clip?.label || "Take queued" });
-    } catch (e) {
-      patchPipe({ renderingMotion: false });
-      toast.push({ kind: "warn", agent: "visual", title: "Motion render failed", message: String(e?.message || e) });
-    }
+    toast.push({ kind: "warn", agent: "visual", title: "Dojo video unavailable", message: "No motion take was created. Continue manually." });
   };
-  const renderVoiceTake = async (lineText) => {
-    if (pipe.renderingVoice) return;
-    const text = (typeof lineText === "string" && lineText.trim()) ? lineText.trim() : `This is ${active.name}. Check the tape on reel four before midnight.`;
-    patchPipe({ renderingVoice: true });
-    toast.push({ kind: "info", agent: "audio", title: `${active.name} · synthesizing line…`, message: "Generating Gemini speech take" });
-    try {
-      const res = await fetch("/api/ai/tts", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text, style: active.role }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.audioDataUrl) throw new Error(data.error || "Voice synth unavailable");
-      const entry = { line: text, len: "0:04", status: "approved", audioUrl: data.audioDataUrl };
-      setPipeByChar(prev => {
-        const p = prev[activeId] || {};
-        return { ...prev, [activeId]: { ...p, voice: (p.voice || 0) + 1, generatedVoice: [entry, ...(p.generatedVoice || [])], renderingVoice: false } };
-      });
-      toast.push({ kind: "ok", agent: "audio", title: `${active.name} · line recorded`, message: "Audio ready — click ▶ to audition." });
-    } catch (e) {
-      patchPipe({ renderingVoice: false });
-      toast.push({ kind: "warn", agent: "audio", title: "Voice synthesis failed", message: String(e?.message || e) });
-    }
+  const renderVoiceTake = async () => {
+    toast.push({ kind: "warn", agent: "audio", title: "Dojo voice unavailable", message: "No speech take was created. Continue manually." });
   };
 
   // ── Deploy actions ──────────────────────────────────────────────────
@@ -952,7 +860,7 @@ function VoiceStage({ active, pipe, onRecord, onContinue }) {
       <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "20px 24px" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 12, gap: 12 }}>
         <div>
-          <div className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-amber)", letterSpacing: ".16em" }}>VOICE · GEMINI SPEECH SYNTHESIS</div>
+          <div className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-amber)", letterSpacing: ".16em" }}>DOJO VOICE · UNAVAILABLE</div>
           <div className="t-display" style={{ fontStyle: "italic", fontSize: "var(--fs-title)", color: "var(--c-ink)", marginTop: 4 }}>{lines.length} dialog lines</div>
         </div>
         <button onClick={() => onRecord(draftLine)} disabled={!!pipe.renderingVoice} style={{ ...primaryBtn, opacity: pipe.renderingVoice ? 0.6 : 1 }}>{pipe.renderingVoice ? "Synthesizing…" : "● Record line"}</button>

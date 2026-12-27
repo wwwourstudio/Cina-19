@@ -8,7 +8,7 @@
 //   03 · Audience & retention — who's watching, where, and where they drop.
 //   04 · Revenue — what being watched actually pays.
 // A persistent AI analyst rail reads the live numbers and suggests the next
-// move (real window.claude when present, graceful canned insight otherwise).
+// move (local analytics view).
 //
 // Mounted by shell.jsx at route "analytics". Reads window.PROJECTS.
 

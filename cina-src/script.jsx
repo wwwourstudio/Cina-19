@@ -132,42 +132,8 @@ function ScriptPanel() {
 
   // Cina ask handler — uses real Gemini server proxy (/api/ai/chat) with graceful fallback & synced Film DNA
   async function askCina(prompt) {
-    setAskingState("thinking");
-    const sceneText = scene.elements.map(e => `[${e.kind.toUpperCase()}] ${e.text}`).join("\n");
-    const bible = window.FILM_BIBLE || {};
-    const dnaRules = Array.isArray(bible.rules) && bible.rules.length ? `World rules: ${bible.rules.slice(0, 4).join(" | ")}.` : "";
-    const sys = `You are Cina, a script doctor for "${bible.title || window.PROJECTS?.[0]?.title || "the film"}". Tone: ${bible.tone || "cinematic"}. ${dnaRules} The user is editing scene ${scene.number} (${scene.slug}). Be terse, specific, and direct — like a working writer's room note. Two paragraphs max. No preamble.`;
-    try {
-      const fetcher = window.CinaStudioAI?.authFetch || fetch;
-      const resp = await fetcher("/api/ai/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: "gemini-3.1-pro-preview",
-          system: sys,
-          messages: [{ role: "user", content: `SCENE:\n${sceneText}\n\n---\n\nQUESTION:\n${prompt}` }],
-        }),
-      });
-      if (resp.ok) {
-        const d = await resp.json();
-        if (d?.text) {
-          setCinaReply({ q: prompt, a: d.text });
-          setAskingState("done");
-          return;
-        }
-      }
-      const reply = await window.claude.complete({
-        messages: [
-          { role: "user", content: `SCENE:\n${sceneText}\n\n---\n\nQUESTION:\n${prompt}` },
-        ],
-        system: sys,
-      });
-      setCinaReply({ q: prompt, a: reply });
-      setAskingState("done");
-    } catch (e) {
-      setCinaReply({ q: prompt, a: "Cina is thinking offline today. Try again — or rephrase." });
-      setAskingState("done");
-    }
+    setCinaReply({ q: prompt, a: "Dojo is not available. Use the manual script editor; no revision was generated." });
+    setAskingState("done");
   }
 
   function applyCinaSuggest(noteId, replacementText) {

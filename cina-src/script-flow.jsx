@@ -82,20 +82,7 @@ function IdeaStage({ data, setData, onAdvance }) {
   const [busy, setBusy] = useStateSf(false);
 
   async function critique() {
-    if (!data.logline) return;
-    setBusy(true);
-    try {
-      const text = await window.claude.complete({
-        messages: [{
-          role: "user",
-          content: `You are Cina, a sharp story editor. The director's logline: "${data.logline}". In two short paragraphs (terse, working-room tone, no preamble), tell them: (1) what's working, (2) the one fix that would sharpen it most.`
-        }]
-      });
-      setData(d => ({ ...d, cinaIdeaNote: text }));
-    } catch (e) {
-      setData(d => ({ ...d, cinaIdeaNote: "The premise is strong; the antagonist is implied but not present. Make the sea itself the second character — give it a want." }));
-    }
-    setBusy(false);
+    setData(d => ({ ...d, cinaIdeaNote: "Dojo unavailable. Continue with manual notes." }));
   }
 
   return (
@@ -219,20 +206,7 @@ function OutlineStage({ data, setData, onAdvance, onBack }) {
   const [busy, setBusy] = useStateSf(false);
 
   async function critique() {
-    setBusy(true);
-    try {
-      const outlineText = Object.entries(data.outline).map(([k, v]) => `${v.title}\n${v.text}`).join("\n\n");
-      const text = await window.claude.complete({
-        messages: [{
-          role: "user",
-          content: `You are Cina, a story editor. The film's logline: "${data.logline}". The outline:\n\n${outlineText}\n\nIn two short paragraphs (terse, working-room tone), tell the writer: (1) where the structure is solid, (2) the one act-level move that would deepen it most.`
-        }]
-      });
-      setData(d => ({ ...d, cinaOutlineNote: text }));
-    } catch (e) {
-      setData(d => ({ ...d, cinaOutlineNote: "Act II reads observational. Find a midpoint cost — what does Voss have to give up to keep Mira longer? That cost is the engine of Act III." }));
-    }
-    setBusy(false);
+    setData(d => ({ ...d, cinaOutlineNote: "Dojo unavailable. Continue with manual notes." }));
   }
 
   const o = data.outline || DEFAULT_OUTLINE;
@@ -368,18 +342,7 @@ function BeatsStage({ data, setData, onAdvance, onBack }) {
   }
 
   async function critique() {
-    setBusy(true);
-    try {
-      const beatText = beats.map(b => `${b.act} • ${b.title} — ${b.body}`).join("\n");
-      const audLine = audience ? `\n\nAudience data (real recorded fork choices): they choose the ${audience.word} option ${audience.domPct}% of the time; ${audience.contrarian}% vote against the room. Suggest ONE beat to fork with options tuned to that.` : "";
-      const text = await window.claude.complete({
-        messages: [{ role: "user", content: `You are Cina, a story editor. The beats:\n\n${beatText}${audLine}\n\nIn two short paragraphs, name the beat that's pulling its weight and the one that's missing. Working-room tone.` }]
-      });
-      setData(d => ({ ...d, cinaBeatsNote: text }));
-    } catch (e) {
-      setData(d => ({ ...d, cinaBeatsNote: "The 'shared silence' beat is doing the heaviest lift; trust it. Missing: a beat where Mira asks Voss for something specific, so the cost in Act III lands." }));
-    }
-    setBusy(false);
+    setData(d => ({ ...d, cinaBeatsNote: "Dojo unavailable. Continue with manual notes." }));
   }
 
   const acts = ["I", "II", "III"];
@@ -577,20 +540,7 @@ function RevisionsStage({ data, setData, onBack }) {
   const dim = COACHING_DIMENSIONS.find(d => d.id === activeDim);
 
   async function passOf(dimId) {
-    setBusy(true);
-    const dimMeta = COACHING_DIMENSIONS.find(d => d.id === dimId);
-    try {
-      const text = await window.claude.complete({
-        messages: [{
-          role: "user",
-          content: `You are Cina, doing a ${dimMeta.title.toLowerCase()} pass on a screenplay. Logline: "${data.logline}". In two short paragraphs (working-room tone, terse, no preamble), give the writer: (1) the strongest pattern to keep, (2) the most surgical fix.`
-        }]
-      });
-      setData(d => ({ ...d, [`coaching_${dimId}`]: text }));
-    } catch (e) {
-      setData(d => ({ ...d, [`coaching_${dimId}`]: `${dimMeta.title} pass: keep the restraint; cut every line that names the theme. Trust the audience to read silence.` }));
-    }
-    setBusy(false);
+    setData(d => ({ ...d, [`coaching_${dimId}`]: "Dojo unavailable. Continue with manual revisions." }));
   }
 
   return (

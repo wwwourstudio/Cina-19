@@ -2,7 +2,7 @@
 //
 // 01 DNA → 02 Script → 03 Cast → 04 Stills → 05 Video → 06 Edit → 07 Ship
 // Plus unified internal hubs for:
-//   • 06 Edit (Timeline NLE | Score & Lyria | Titles | Cuts & Trailers | Quick Dock)
+//   • 06 Edit (Timeline NLE | Score | Titles | Cuts & Trailers | Quick Dock)
 //   • 07 Ship (Splits & Mint | Deliver & Export | Live Premiere)
 //   • Director AI (Copilot | Pipeline | Memory | Autopilot)
 
@@ -216,7 +216,7 @@
     );
   }
 
-  // ─── Unified 06 EDIT Hub (Timeline | Score & Lyria | Titles | Cuts | Quick Dock) ──
+  // ─── Unified 06 EDIT Hub (Timeline | Score | Titles | Cuts | Quick Dock) ──
   function UnifiedEditHub({ activeView, setActiveView, kind, activeFilmId }) {
     const [, setTick] = usSF(0);
     ueSF(() => {
@@ -228,7 +228,7 @@
     const editInfo = summary.edit || {};
     const TABS = [
       { id: "editor", label: "Timeline NLE", badge: editInfo.v1Count ? `${editInfo.v1Count}v` : null },
-      { id: "score",  label: "Score & Lyria", badge: editInfo.a3Count ? `${editInfo.a3Count}a` : null },
+      { id: "score",  label: "Score", badge: editInfo.a3Count ? `${editInfo.a3Count}a` : null },
       { id: "titles", label: "Titles",        badge: editInfo.v2Count ? `${editInfo.v2Count}t` : null },
       { id: "cuts",   label: "Trailers & Cuts" },
       ...(window.StudioWorkspace ? [{ id: "dock", label: "Quick NLE Dock" }] : []),
@@ -383,7 +383,7 @@
       { id: "autopilot", label: "Autopilot" },
     ];
     const ROOM_MODES = [
-      { id: "room",  label: "Writers' Room · Gemini" },
+      { id: "room",  label: "Writers' Room · Dojo unavailable" },
       { id: "live",  label: "Live Voice Rehearsal" },
       { id: "vault", label: "Cloud Slate Vault" },
     ];

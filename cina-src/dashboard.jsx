@@ -292,7 +292,7 @@ const STUDIO_DESTS = [
   { kind: "go", label: "04 Stills & Board", view: "board", hint: "Storyboard & 4K frame lab" },
   { kind: "go", label: "05 Video",    view: "generate", hint: "Render motion shots" },
   { kind: "go", label: "06 Editor",   view: "editor",   hint: "Cut the timeline" },
-  { kind: "go", label: "Score & Lyria", view: "score",  hint: "Compose & mix score" },
+  { kind: "go", label: "Score", view: "score",  hint: "Compose & mix score" },
   { kind: "go", label: "07 Splits & Mint", view: "mint", hint: "Producer passes" },
   { kind: "go", label: "Site Builder", route: "site",   hint: "Public website & store" },
   { kind: "go", label: "Director Analytics", route: "analytics", hint: "Recharts views, money, audience" },

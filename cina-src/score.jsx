@@ -171,43 +171,10 @@ function ScorePanel() {
     setCues(p => p.map(c => c.id === selectedCue ? { ...c, brief, status: c.status === "empty" ? "draft" : c.status } : c));
   };
 
-  // generate / upload / reroll / use — includes real Lyria AI score generation
+  // Keep score brief and manual editing without synthesizing or simulating new media.
   const onGenerate = () => {
     saveBrief();
-    const moodLabel = MOOD_PRESETS.find(m=>m.id===mood)?.label || "—";
-    const lyriaId = newId("v");
-    const newOnes = [
-      { id: lyriaId, cueId: selectedCue, model: "Lyria 3", bpm, key: keySig, duration: cue.dur, waveSeed: 0.48+Math.random()*0.35, status: "rendering", progress: 0.1, description: `${moodLabel} · ${ensemble} · Gemini Lyria`, edit: defaultEdit(cue.dur) },
-      { id: newId("v"), cueId: selectedCue, model: "Suno v4",  bpm: bpm+4, key: keySig, duration: cue.dur, waveSeed: 0.45+Math.random()*0.4, status: "rendering", progress: 0, description: `${moodLabel} · ${ensemble} · alt`, edit: defaultEdit(cue.dur) },
-    ];
-    setVariants(prev => [...newOnes, ...prev]);
-    setCues(p => p.map(c => c.id === selectedCue ? { ...c, status: "generating" } : c));
-    toastSc(`Generating Lyria 3 score for ${cue.label}…`);
-
-    const fetcher = window.CinaStudioAI?.authFetch || fetch;
-    const scorePrompt = `${brief || cue.label}. Mood: ${moodLabel}. Instrumentation: ${ensemble}. Key: ${keySig}.`;
-    fetcher("/api/ai/music", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        mode: "clip",
-        prompt: scorePrompt,
-        bpm: Number(bpm) || 84,
-        density: Math.min(1, Math.max(0.15, (Number(intensity) || 60) / 100)),
-        brightness: 0.45,
-        durationSec: Math.min(30, Math.max(8, Number(cue.dur) || 20)),
-        persist: Boolean(window.CinaCloudAuth?.currentUser),
-      }),
-    })
-      .then(r => r.json().then(d => ({ ok: r.ok, d })))
-      .then(({ ok, d }) => {
-        if (ok && d?.audioDataUrl) {
-          setVariants(prev => prev.map(v => v.id === lyriaId ? { ...v, status: "ready", progress: 1, audioUrl: d.audioDataUrl } : v));
-          setActiveTake(lyriaId);
-          toastSc(`Lyria 3 audio ready · ${cue.label}`);
-        }
-      })
-      .catch(() => {});
+    toastSc("Dojo music unavailable. No audio was generated.");
   };
   const uploadTrack = () => {
     const v = { id: newId("v"), cueId: selectedCue, model: "Upload", bpm: 60, key: "—", duration: cue.dur, waveSeed: 0.55, status: "ready", description: "Imported · external_track.wav", edit: defaultEdit(cue.dur) };
@@ -215,10 +182,7 @@ function ScorePanel() {
     toastSc("Track uploaded");
   };
   const reroll = () => {
-    if (!take) return;
-    const nv = { ...take, id: newId("v"), status: "rendering", progress: 0, model: take.model === "Suno v4" ? "Udio 1.5" : "Suno v4", description: take.description + " · re-roll", edit: defaultEdit(take.duration) };
-    setVariants(p => [nv, ...p]); setActiveTake(nv.id);
-    toastSc("Re-rolling…");
+    toastSc("Dojo music unavailable. No audio was generated.");
   };
   const deleteTake = () => {
     if (!take) return;
@@ -748,7 +712,7 @@ function Transport({ take, scrub, setScrub, playing, setPlaying, loop, setLoop, 
       <button className="btn btn-ghost" onClick={onSplit}><Icon name="x" size={11}/>Split</button>
       {take?.audioUrl && (
         <div style={{ width: "100%", marginTop: 8, paddingTop: 8, borderTop: "1px solid var(--c-line)", display: "flex", alignItems: "center", gap: 10 }}>
-          <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-amber)", letterSpacing: ".14em" }}>LYRIA AUDIO MASTER</span>
+          <span className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-amber)", letterSpacing: ".14em" }}>MANUAL AUDIO MASTER · DOJO UNAVAILABLE</span>
           <audio src={take.audioUrl} controls style={{ flex: 1, height: 32 }}/>
         </div>
       )}

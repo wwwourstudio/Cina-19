@@ -21,6 +21,15 @@
     return fetch(url, { ...options, headers });
   }
 
+  // Never request microphone access until the isolated site runtime is qualified.
+  async function hasQualifiedDojo() {
+    try {
+      const response = await fetch("/api/ai/status", { cache: "no-store" });
+      const status = await response.json();
+      return response.ok && status.provider === "dojo" && status.available === true && status.qualified === true;
+    } catch (_) { return false; }
+  }
+
   function float32ToPcm16Base64(float32, inputSampleRate = 16000) {
     let samples = float32;
     if (inputSampleRate !== 16000 && inputSampleRate > 0) {
@@ -96,6 +105,10 @@
 
     const startSession = async () => {
       if (status !== "idle") { stopSession(); return; }
+      if (!(await hasQualifiedDojo())) {
+        setErr("Dojo voice is not available. Continue manually.");
+        return;
+      }
       setErr("");
       setStatus("connecting");
       try {
@@ -184,7 +197,7 @@
         <div style={{ maxWidth: "46rem", margin: "0 auto", display: "flex", flexDirection: "column", gap: "1.25rem" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: "1rem", borderBottom: "1px solid var(--c-line)", paddingBottom: "1rem" }}>
             <div>
-              <div className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "var(--c-amber)" }}>GEMINI LIVE · REAL-TIME AUDIO</div>
+              <div className="t-mono" style={{ fontSize: "var(--fs-label)", letterSpacing: ".16em", color: "var(--c-amber)" }}>DOJO VOICE · UNAVAILABLE</div>
               <h2 className="t-display" style={{ fontStyle: "italic", fontSize: "var(--fs-head)", fontWeight: 400, margin: "0.25rem 0 0" }}>Live Rehearsal &amp; Pitch Room</h2>
             </div>
             <button onClick={startSession} className={status === "live" ? "btn" : "btn btn-primary"} style={{ height: "2.35rem", padding: "0 1.2rem" }}>
@@ -432,6 +445,10 @@
         setRecording(false);
         return;
       }
+      if (!(await hasQualifiedDojo())) {
+        window.toast?.({ title: "Dojo unavailable", text: "Use the manual script editor to enter your lines.", kind: "bad" });
+        return;
+      }
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         const mr = new MediaRecorder(stream);
@@ -530,7 +547,7 @@
         <div onClick={e => e.stopPropagation()} style={{ width: "min(48rem, 96%)", background: "var(--c-panel)", border: "1px solid var(--c-line-2)", padding: "1.4rem 1.6rem", display: "flex", flexDirection: "column", gap: "1rem", maxHeight: "90vh", overflowY: "auto" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid var(--c-line)", paddingBottom: "0.75rem" }}>
             <div>
-              <div className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-amber)", letterSpacing: ".16em" }}>GEMINI NANO BANANA 2.1 · 4K FRAME LAB</div>
+              <div className="t-mono" style={{ fontSize: "var(--fs-label)", color: "var(--c-amber)", letterSpacing: ".16em" }}>DOJO IMAGE · UNAVAILABLE</div>
               <div className="t-display" style={{ fontStyle: "italic", fontSize: "var(--fs-lead)" }}>Generate Storyboard Still</div>
             </div>
             <button onClick={onClose} className="btn btn-icon btn-ghost">✕</button>

@@ -103,15 +103,7 @@ function CinaPlayerIntel({ film, t, dur, seek, playing, setPlaying, onClose, top
       answer(`Jumping to “${target.label}” at ${fmtT(target.t)}. (Your spot at ${fmtT(t)} is bookmarked.)`);
       return;
     }
-    if (window.claude && window.claude.complete) {
-      try {
-        const r = await window.claude.complete(
-          `You are Cina, the in-player film companion. Film: "${film.title}" — ${film.logline} Viewer is at ${fmtT(t)} of ${fmtT(dur)}. Beats seen so far: ${seen.map(s => s.label).join("; ")}. Answer in 1-2 sentences, NEVER reveal anything past the current timecode. Question: ${text}`);
-        answer(r.slice(0, 400));
-        return;
-      } catch {}
-    }
-    answer(`So far: ${seen.map(s => s.label.toLowerCase()).join(" → ")}. ${film.logline} Within what you've seen — ${current.blurb} Anything past ${fmtT(t)} stays sealed.`);
+    answer(`Local catalog summary (Dojo unavailable). So far: ${seen.map(s => s.label.toLowerCase()).join(" → ")}. ${film.logline} Within what you've seen — ${current.blurb} Anything past ${fmtT(t)} stays sealed.`);
   };
 
   // Shopping chat — Cina finds clothes & objects from the scene's look.
@@ -126,15 +118,7 @@ function CinaPlayerIntel({ film, t, dur, seek, playing, setPlaying, onClose, top
       return words.some(w => hay.includes(w));
     });
     const say = (body, found) => setShopThread(th => [...th, { who: "cina", text: body, items: found || [] }]);
-    if (window.claude && window.claude.complete) {
-      try {
-        const r = await window.claude.complete(
-          `You are Cina, an in-player shopping assistant for the film "${film.title}". The scene's shoppable items are: ${items.map(i => `${i.name} by ${i.brand} ($${i.price})`).join("; ")}. The viewer asked: "${text}". In 1-2 sentences, answer their shopping question — recommend matching items from the list by name if any fit, or say nothing in this scene matches and suggest the closest thing.`);
-        say(r.slice(0, 350), hits.slice(0, 3));
-        return;
-      } catch {}
-    }
-    if (hits.length) say(`Found ${hits.length === 1 ? "it" : hits.length + " pieces"} in this scene — here${hits.length === 1 ? " it is" : " they are"}. Every purchase supports the director.`, hits.slice(0, 3));
+    if (hits.length) say(`Local catalog result (Dojo unavailable). Found ${hits.length === 1 ? "it" : hits.length + " pieces"} in this scene — here${hits.length === 1 ? " it is" : " they are"}. Every purchase supports the director.`, hits.slice(0, 3));
     else say(`Nothing on screen matches “${text}” right now — the scene's look is ${items.slice(0, 3).map(i => i.name.toLowerCase()).join(", ")}. Ask me again in another scene.`);
   };
 

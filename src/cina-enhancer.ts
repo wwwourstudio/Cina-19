@@ -24,7 +24,7 @@ const ATLAS_ITEMS: AtlasItem[] = [
   {
     id: 'ai-writers-room',
     label: 'AI Writers’ Room · Screenplay & Beats',
-    desc: 'Multi-turn Gemini Carbon / Argon / Hydrogen screenplay & directing table',
+    desc: 'Dojo unavailable · use the manual screenplay and directing table',
     href: '#ai-chat',
     aiStation: 'chat',
     category: 'create',
@@ -33,7 +33,7 @@ const ATLAS_ITEMS: AtlasItem[] = [
   {
     id: 'ai-live-voice',
     label: 'Live Voice Rehearsal & Pitch Room',
-    desc: 'Real-time bidirectional voice table read & co-directing (Gemini Live)',
+    desc: 'Dojo voice unavailable · continue with manual rehearsal',
     href: '#ai-live',
     aiStation: 'live',
     category: 'actors',
@@ -42,7 +42,7 @@ const ATLAS_ITEMS: AtlasItem[] = [
   {
     id: 'ai-frame-lab',
     label: '4K Frame Lab · Stills & Continuity Edit',
-    desc: 'Generate & edit 1K–4K storyboards with optional Search & Image grounding',
+    desc: 'Dojo image creation unavailable · continue with manual storyboards',
     href: '#ai-image',
     aiStation: 'image',
     category: 'create',
@@ -51,7 +51,7 @@ const ATLAS_ITEMS: AtlasItem[] = [
   {
     id: 'ai-motion-lab',
     label: 'Motion Lab · Animate Stills to Video',
-    desc: 'Animate photos into 16:9 or 9:16 cinema shots & multi-turn extensions',
+    desc: 'Dojo video creation unavailable · use the manual timeline',
     href: '#ai-video',
     aiStation: 'video',
     category: 'create',
@@ -59,8 +59,8 @@ const ATLAS_ITEMS: AtlasItem[] = [
   },
   {
     id: 'ai-score-lab',
-    label: 'Lyria Film Score & Cue Composer',
-    desc: 'Compose 30s cues (Lyria Clip) & full tracks (Lyria Pro) to picture',
+    label: 'Film Score & Cue Composer',
+    desc: 'Dojo music unavailable · continue with manual score editing',
     href: '#ai-music',
     aiStation: 'music',
     category: 'create',
@@ -69,7 +69,7 @@ const ATLAS_ITEMS: AtlasItem[] = [
   {
     id: 'ai-voice-slate',
     label: 'Voice Slate & Audio Transcriber',
-    desc: 'Record microphone or upload audio to Fountain screenplay dialogue',
+    desc: 'Dojo transcription unavailable · type screenplay dialogue manually',
     href: '#ai-transcribe',
     aiStation: 'transcribe',
     category: 'actors',
@@ -78,7 +78,7 @@ const ATLAS_ITEMS: AtlasItem[] = [
   {
     id: 'ai-scout-desk',
     label: 'Location & Cultural Scout (Maps + Search)',
-    desc: 'Scout filming locations via Google Maps & industry intel via Search',
+    desc: 'Dojo research unavailable · continue with manual location research',
     href: '#ai-scout',
     aiStation: 'scout',
     category: 'watch',
@@ -87,7 +87,7 @@ const ATLAS_ITEMS: AtlasItem[] = [
   {
     id: 'live-cinema-search',
     label: 'Live Cinema News, Reviews & Film Data',
-    desc: 'Real-time Google Search Grounding for critic reviews, festival news & box office',
+    desc: 'Dojo research unavailable · no live AI search',
     href: '#cinema-search',
     action: 'cinema-search',
     category: 'watch',
